@@ -49,9 +49,6 @@ export function DashboardShell({
             <p className="text-base font-semibold leading-none tracking-tight text-white">
               MeetPoint
             </p>
-            <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-300/90">
-              {t.shellTagline}
-            </p>
           </div>
         </div>
 
