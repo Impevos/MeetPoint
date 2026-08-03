@@ -1,0 +1,610 @@
+import { useState } from "react";
+import { supabase } from "../lib/supabase";
+
+interface LoginProps {
+  onSignUp: () => void;
+  onForgotPassword: () => void;
+}
+
+export default function Login({
+  onSignUp,
+  onForgotPassword,
+}: LoginProps) {
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+
+  async function login() {
+
+    setError("");
+
+    if (!email || !password) {
+      setError("Please fill in both email and password.");
+      return;
+    }
+
+
+    setLoading(true);
+
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+
+    setLoading(false);
+
+
+    if (error) {
+      setError("Invalid email or password. Please try again.");
+    }
+
+  }
+
+
+
+  return (
+
+<div className="min-h-screen bg-background flex">
+
+
+{/* LEFT PANEL */}
+
+<div 
+className="
+hidden 
+lg:flex 
+lg:w-1/2 
+relative 
+overflow-hidden 
+items-center 
+justify-center 
+bg-surface-container-low
+"
+>
+
+
+{/* Background Blur */}
+
+<div
+className="
+absolute 
+-top-32 
+-left-32 
+w-96 
+h-96 
+rounded-full 
+bg-primary/10 
+blur-3xl
+"
+/>
+
+
+<div
+className="
+absolute 
+bottom-0 
+right-0 
+w-[420px] 
+h-[420px] 
+rounded-full 
+bg-primary/10 
+blur-3xl
+"
+/>
+
+
+
+{/* Abstract Shapes */}
+
+<div 
+className="
+absolute 
+inset-0 
+flex 
+items-center 
+justify-center 
+opacity-40
+"
+>
+
+
+<div className="
+relative 
+w-[420px] 
+h-[420px]
+">
+
+
+<div 
+className="
+absolute 
+inset-0 
+rounded-full 
+border 
+border-primary/20
+"
+/>
+
+
+
+<div 
+className="
+absolute 
+top-10 
+left-10 
+w-24 
+h-24 
+rounded-full 
+border 
+border-primary/30
+"
+/>
+
+
+
+<div 
+className="
+absolute 
+bottom-10 
+right-10 
+w-20 
+h-20 
+rounded-full 
+border 
+border-primary/30
+"
+/>
+
+
+
+
+<div 
+className="
+absolute 
+top-24 
+right-16 
+w-4 
+h-4 
+rounded-full 
+bg-primary
+"
+/>
+
+
+
+
+<div 
+className="
+absolute 
+bottom-20 
+left-20 
+w-3 
+h-3 
+rounded-full 
+bg-primary
+"
+/>
+
+
+
+
+<div 
+className="
+absolute 
+left-1/2 
+top-1/2 
+-translate-x-1/2 
+-translate-y-1/2 
+w-44 
+h-44 
+rounded-full 
+bg-primary/10
+"
+/>
+
+
+
+</div>
+
+
+</div>
+
+
+
+
+{/* Logo */}
+
+<div className="relative z-10">
+
+<h1
+className="
+text-7xl
+font-bold
+tracking-tight
+text-primary
+"
+>
+
+MeetPoint
+
+</h1>
+
+
+
+
+
+</div>
+
+
+</div>
+
+
+
+{/* RIGHT PANEL */}
+
+
+<div className="
+flex-1 
+flex 
+items-center 
+justify-center 
+px-6 
+py-10
+">
+
+
+<div className="
+w-full
+max-w-md
+rounded-2xl
+bg-surface-container-lowest
+border
+border-outline-variant
+shadow-xl
+p-10
+">
+
+
+
+<h2 className="
+text-3xl
+font-semibold
+text-on-surface
+mb-2
+">
+
+Welcome Back
+
+</h2>
+
+
+
+<p className="
+text-on-surface-variant
+mb-8
+">
+
+Sign in to continue.
+
+</p>
+
+
+
+
+
+{/* EMAIL */}
+
+<div className="mb-5">
+
+<label className="
+block
+mb-2
+text-sm
+font-medium
+text-on-surface
+">
+
+Email
+
+</label>
+
+
+<input
+
+type="email"
+
+placeholder="info@gmail.com"
+
+value={email}
+
+onChange={(e)=>setEmail(e.target.value)}
+
+className="
+w-full
+h-12
+rounded-lg
+border
+border-outline-variant
+bg-surface-container-low
+px-4
+text-on-surface
+focus:outline-none
+focus:ring-4
+focus:ring-primary/20
+focus:border-primary
+transition
+"
+
+/>
+
+
+</div>
+
+
+
+
+
+
+
+{/* PASSWORD */}
+
+
+<div className="mb-6">
+
+
+<label className="
+block
+mb-2
+text-sm
+font-medium
+text-on-surface
+">
+
+Password
+
+</label>
+
+
+
+<div className="relative">
+
+
+<input
+
+type={showPassword ? "text":"password"}
+
+placeholder="••••••••"
+
+value={password}
+
+onChange={(e)=>setPassword(e.target.value)}
+
+className="
+w-full
+h-12
+rounded-lg
+border
+border-outline-variant
+bg-surface-container-low
+px-4
+pr-12
+focus:outline-none
+focus:ring-4
+focus:ring-primary/20
+focus:border-primary
+transition
+"
+
+/>
+
+
+
+<button
+
+type="button"
+
+onClick={()=>setShowPassword(!showPassword)}
+
+className="
+absolute
+right-4
+top-1/2
+-translate-y-1/2
+"
+
+>
+
+👁
+
+</button>
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+{
+error &&
+
+<div className="
+mb-4
+rounded-lg
+bg-error-container
+px-4
+py-3
+">
+
+<p className="
+text-sm
+text-on-error-container
+">
+
+{error}
+
+</p>
+
+</div>
+
+}
+
+
+
+
+
+
+<button
+
+onClick={login}
+
+disabled={loading}
+
+className="
+w-full
+h-12
+rounded-lg
+bg-primary
+text-on-primary
+font-semibold
+hover:opacity-90
+transition
+"
+
+>
+
+{
+loading
+?
+"Please wait..."
+:
+"Login"
+}
+
+
+</button>
+
+
+
+
+
+
+<button
+
+onClick={onForgotPassword}
+
+className="
+mt-4
+w-full
+text-center
+text-sm
+text-primary
+hover:underline
+"
+
+>
+
+Forgot password?
+
+</button>
+
+
+
+
+
+<div className="flex items-center my-8">
+
+
+<div className="
+flex-1
+h-px
+bg-outline-variant
+">
+</div>
+
+
+<span className="
+mx-4
+text-xs
+uppercase
+tracking-wider
+text-outline
+">
+
+or
+
+</span>
+
+
+<div className="
+flex-1
+h-px
+bg-outline-variant
+">
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+<p className="
+text-center
+text-sm
+text-on-surface-variant
+">
+
+
+Don't have an account?
+
+
+<button
+
+onClick={onSignUp}
+
+className="
+ml-2
+font-semibold
+text-primary
+hover:underline
+"
+
+>
+
+Sign Up
+
+</button>
+
+
+</p>
+
+
+
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+  )
+
+}
