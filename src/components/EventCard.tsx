@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { formatAttendees, formatPrice, type EventCategory, type EventItem } from '../data/events'
 
 type BadgeVariant = 'neutral' | 'primary' | 'tertiary'
@@ -43,7 +44,8 @@ function EventCard({
   showAttendees?: boolean
 }) {
   return (
-    <div
+    <Link
+      to={`/events/${event.id}`}
       className={`bg-surface-lowest border border-outline-variant rounded-2xl overflow-hidden shadow-glow interactive-card flex flex-col group cursor-pointer ${
         large ? 'lg:col-span-2' : ''
       }`}
@@ -92,7 +94,7 @@ function EventCard({
           )}
         </div>
       </div>
-    </div>
+    </Link>
   )
 }
 

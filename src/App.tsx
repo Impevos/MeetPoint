@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import BrowseEvents from './components/BrowseEvents'
+import EventDetails from './components/EventDetails'
 import LandingPage from './components/LandingPage'
 
 function App() {
@@ -8,6 +9,7 @@ function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/events" element={<BrowseEvents />} />
+        <Route path="/events/:eventId" element={<EventDetails />} />
       </Routes>
     </BrowserRouter>
   )
