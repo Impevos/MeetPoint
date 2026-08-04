@@ -2,6 +2,15 @@ export type EventCategory = 'Tech' | 'Workshop' | 'Music' | 'Business' | 'Art' |
 
 export const EVENT_CATEGORIES: EventCategory[] = ['Tech', 'Workshop', 'Music', 'Business', 'Art', 'Sports']
 
+export type EventOrganizer = {
+  name: string
+  /** Organizatör kartındaki kısa tanıtım satırı */
+  tagline: string
+  avatar: string
+  /** Detay sayfasında katılımcılara gösterilen organizatör mesajı */
+  message: string
+}
+
 export type EventItem = {
   id: string
   title: string
@@ -12,10 +21,17 @@ export type EventItem = {
   date: string
   /** Filtreleme ve sıralama için ISO başlangıç tarihi */
   startDate: string
+  /** Detay sayfasında tarihin altında gösterilen saat aralığı */
+  time: string
   location: string
+  /** Detay sayfasındaki mekan adı */
+  venue: string
   /** 0 = ücretsiz */
   price: number
   attendees: number
+  /** Katılımcı üst sınırı — attendees bu değere ulaşınca etkinlik dolu sayılır */
+  capacity: number
+  organizer: EventOrganizer
   /** Kategori rozetinin solunda çıkan ek rozet */
   highlight?: string
 }
@@ -31,9 +47,19 @@ export const EVENTS: EventItem[] = [
     category: 'Tech',
     date: 'Aug 3-5',
     startDate: '2026-08-03',
+    time: '9:00 AM - 6:00 PM PST',
     location: 'San Francisco, CA',
+    venue: 'Moscone Center',
     price: 199,
     attendees: 2400,
+    capacity: 3000,
+    organizer: {
+      name: 'DesignTech Collective',
+      tagline: 'Conferences for builders since 2016',
+      avatar: 'https://picsum.photos/seed/designtech-collective/200/200',
+      message:
+        'Doors open at 8:00 AM on day one — come early if you want a seat at the keynote. Bring a laptop for the afternoon workshop tracks.',
+    },
     highlight: 'Tomorrow',
   },
   {
@@ -46,9 +72,19 @@ export const EVENTS: EventItem[] = [
     category: 'Workshop',
     date: 'Aug 6',
     startDate: '2026-08-06',
+    time: '1:00 PM - 5:00 PM PST',
     location: 'Portland, OR',
+    venue: 'Riverside Clay Studio',
     price: 0,
     attendees: 48,
+    capacity: 50,
+    organizer: {
+      name: 'Riverside Clay Studio',
+      tagline: 'Community pottery studio in SE Portland',
+      avatar: 'https://picsum.photos/seed/riverside-clay/200/200',
+      message:
+        'Clay, tools, and firing are all included — just wear something you do not mind getting messy. Pieces are ready for pickup two weeks later.',
+    },
   },
   {
     id: 'indie-night-live',
@@ -58,9 +94,18 @@ export const EVENTS: EventItem[] = [
     category: 'Music',
     date: 'Aug 5',
     startDate: '2026-08-05',
+    time: '8:00 PM - 1:00 AM EST',
     location: 'Brooklyn, NY',
+    venue: 'The Warehouse on Wythe',
     price: 35,
     attendees: 920,
+    capacity: 1000,
+    organizer: {
+      name: 'Nightshift Presents',
+      tagline: 'Live shows across Brooklyn and Queens',
+      avatar: 'https://picsum.photos/seed/nightshift-presents/200/200',
+      message: 'Strictly 18+, ID required at the door. The surprise headliner goes on at midnight — do not leave early.',
+    },
   },
   {
     id: 'ai-product-conf',
@@ -71,9 +116,19 @@ export const EVENTS: EventItem[] = [
     category: 'Tech',
     date: 'Aug 8',
     startDate: '2026-08-08',
+    time: '10:00 AM - 7:00 PM CST',
     location: 'Austin, TX',
+    venue: 'Palmer Events Center',
     price: 149,
     attendees: 1850,
+    capacity: 2000,
+    organizer: {
+      name: 'Applied AI Group',
+      tagline: 'Practitioner-led events on shipping AI',
+      avatar: 'https://picsum.photos/seed/applied-ai-group/200/200',
+      message:
+        'Every talk ends with a live teardown, so bring questions about your own product. Slides are shared with attendees the same evening.',
+    },
   },
   {
     id: 'urban-sketching',
@@ -83,9 +138,19 @@ export const EVENTS: EventItem[] = [
     category: 'Art',
     date: 'Aug 9',
     startDate: '2026-08-09',
+    time: '2:00 PM - 5:00 PM CST',
     location: 'Chicago, IL',
+    venue: 'Millennium Park — North Gate',
     price: 25,
     attendees: 120,
+    capacity: 120,
+    organizer: {
+      name: 'Chicago Sketch Society',
+      tagline: 'Weekly drawing walks, open to everyone',
+      avatar: 'https://picsum.photos/seed/chicago-sketch/200/200',
+      message:
+        'We meet at the north gate and walk about two kilometers over the afternoon — comfortable shoes help. Sketchbooks and pencils are provided.',
+    },
   },
   {
     id: 'startup-pitch-day',
@@ -95,9 +160,19 @@ export const EVENTS: EventItem[] = [
     category: 'Business',
     date: 'Aug 14',
     startDate: '2026-08-14',
+    time: '6:00 PM - 9:30 PM EST',
     location: 'New York, NY',
+    venue: 'Flatiron Founders Hall',
     price: 0,
     attendees: 640,
+    capacity: 800,
+    organizer: {
+      name: 'Seedstage NYC',
+      tagline: 'Connecting first-time founders with capital',
+      avatar: 'https://picsum.photos/seed/seedstage-nyc/200/200',
+      message:
+        'Pitches start at 6:30 PM sharp. If you are a founder hoping for feedback, stay for the open networking hour afterwards.',
+    },
   },
   {
     id: 'design-systems-workshop',
@@ -108,9 +183,19 @@ export const EVENTS: EventItem[] = [
     category: 'Workshop',
     date: 'Aug 19',
     startDate: '2026-08-19',
+    time: '9:00 AM - 4:00 PM UTC',
     location: 'Remote',
+    venue: 'Online — link sent before the session',
     price: 89,
     attendees: 310,
+    capacity: 400,
+    organizer: {
+      name: 'Tokens & Co.',
+      tagline: 'Design system training for product teams',
+      avatar: 'https://picsum.photos/seed/tokens-and-co/200/200',
+      message:
+        'The join link goes out 24 hours in advance. Install Figma and Node 20 beforehand so you can follow the build along live.',
+    },
   },
   {
     id: 'sunrise-half-marathon',
@@ -120,9 +205,19 @@ export const EVENTS: EventItem[] = [
     category: 'Sports',
     date: 'Aug 23',
     startDate: '2026-08-23',
+    time: '5:30 AM - 11:00 AM PST',
     location: 'San Diego, CA',
+    venue: 'Mission Bay Park',
     price: 60,
     attendees: 3100,
+    capacity: 3500,
+    organizer: {
+      name: 'Coastline Race Series',
+      tagline: 'Road and trail races along the Pacific',
+      avatar: 'https://picsum.photos/seed/coastline-race/200/200',
+      message:
+        'Packet pickup is the day before at Mission Bay Park. Pace groups from 1:30 to 2:45 line up behind the start banner.',
+    },
   },
   {
     id: 'jazz-in-the-park',
@@ -132,9 +227,18 @@ export const EVENTS: EventItem[] = [
     category: 'Music',
     date: 'Aug 30',
     startDate: '2026-08-30',
+    time: '6:00 PM - 11:00 PM CST',
     location: 'New Orleans, LA',
+    venue: 'Louis Armstrong Park',
     price: 0,
     attendees: 5400,
+    capacity: 6000,
+    organizer: {
+      name: 'Crescent City Sounds',
+      tagline: 'Free neighbourhood music nights',
+      avatar: 'https://picsum.photos/seed/crescent-city-sounds/200/200',
+      message: 'Bring a blanket and come hungry — twelve food trucks line the east lawn from 5:00 PM. The event runs rain or shine.',
+    },
   },
   {
     id: 'modern-art-after-hours',
@@ -144,9 +248,19 @@ export const EVENTS: EventItem[] = [
     category: 'Art',
     date: 'Sep 3',
     startDate: '2026-09-03',
+    time: '7:00 PM - 10:00 PM PST',
     location: 'Los Angeles, CA',
+    venue: 'LA Museum of Contemporary Art',
     price: 20,
     attendees: 460,
+    capacity: 500,
+    organizer: {
+      name: 'MOCA Public Programs',
+      tagline: 'Evening talks and tours at the museum',
+      avatar: 'https://picsum.photos/seed/moca-public-programs/200/200',
+      message:
+        'Tours leave the atrium every 30 minutes and the last one starts at 9:00 PM. Photography without flash is welcome.',
+    },
   },
   {
     id: 'growth-marketing-summit',
@@ -156,9 +270,19 @@ export const EVENTS: EventItem[] = [
     category: 'Business',
     date: 'Sep 10-11',
     startDate: '2026-09-10',
+    time: '9:30 AM - 5:30 PM PST',
     location: 'Seattle, WA',
+    venue: 'Bell Harbor Conference Center',
     price: 249,
     attendees: 780,
+    capacity: 900,
+    organizer: {
+      name: 'Northwest Growth Lab',
+      tagline: 'Operator-run marketing summits',
+      avatar: 'https://picsum.photos/seed/northwest-growth-lab/200/200',
+      message:
+        'Day two is entirely workshop format with a cap of 40 people per room — pick your sessions early once the schedule opens.',
+    },
   },
   {
     id: 'rust-systems-bootcamp',
@@ -168,14 +292,28 @@ export const EVENTS: EventItem[] = [
     category: 'Tech',
     date: 'Sep 17-18',
     startDate: '2026-09-17',
+    time: '10:00 AM - 6:00 PM UTC',
     location: 'Remote',
+    venue: 'Online — link sent before the session',
     price: 129,
     attendees: 540,
+    capacity: 600,
+    organizer: {
+      name: 'Ferrous Workshops',
+      tagline: 'Systems programming, taught hands-on',
+      avatar: 'https://picsum.photos/seed/ferrous-workshops/200/200',
+      message:
+        'Install the latest stable Rust toolchain before Saturday — we start writing code in the first twenty minutes and there is no setup time.',
+    },
   },
 ]
 
 /** Landing page'de öne çıkarılan etkinlikler (ilki geniş kart) */
 export const FEATURED_EVENT_IDS = ['global-dev-summit', 'mastering-ceramics']
+
+export function getEventById(id: string) {
+  return EVENTS.find((event) => event.id === id)
+}
 
 export function formatPrice(price: number) {
   return price === 0 ? 'Free' : `$${price}`
