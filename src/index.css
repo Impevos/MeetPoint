@@ -49,21 +49,21 @@ body {
 }
 
 /*
- * credit_card.png üzerinde basılı örnek değerler var. Kart yüzeyi düz #202221
- * olduğu için basılı alanları aynı renkle maskeleyip canlı değerleri
- * üzerine yazıyoruz. Ölçüler görselin (525x358) yüzdesi, yazı boyutları ise
- * kart genişliğine bağlı olsun diye cqw cinsinden.
+ * credit_card.png'deki basılı örnek değerler (kart no, CVC, tarih, isim)
+ * görselden silindi; buradaki alanlar canlı değerleri aynı konumlara yazıyor.
+ * Ölçüler görselin yüzdesi, yazı boyutları ise kart genişliğine bağlı olsun
+ * diye cqw cinsinden.
  */
 .credit-card-preview {
   container-type: inline-size;
   position: relative;
+  filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.18));
 }
 
 .credit-card-field {
   position: absolute;
   display: flex;
   align-items: center;
-  background-color: #202221;
   color: #ffffff;
   font-family: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Consolas, monospace;
   white-space: nowrap;
