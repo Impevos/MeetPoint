@@ -48,6 +48,64 @@ body {
     0 0 0 1px rgba(70, 72, 212, 0.1);
 }
 
+/*
+ * credit_card.png üzerinde basılı örnek değerler var. Kart yüzeyi düz #202221
+ * olduğu için basılı alanları aynı renkle maskeleyip canlı değerleri
+ * üzerine yazıyoruz. Ölçüler görselin (525x358) yüzdesi, yazı boyutları ise
+ * kart genişliğine bağlı olsun diye cqw cinsinden.
+ */
+.credit-card-preview {
+  container-type: inline-size;
+  position: relative;
+}
+
+.credit-card-field {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  background-color: #202221;
+  color: #ffffff;
+  font-family: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Consolas, monospace;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.credit-card-number {
+  left: 11.4%;
+  top: 53.6%;
+  width: 76.2%;
+  height: 10.1%;
+  font-size: 5.6cqw;
+  letter-spacing: 0.3cqw;
+}
+
+.credit-card-cvc {
+  left: 11.4%;
+  top: 65.6%;
+  width: 13.3%;
+  height: 7.5%;
+  font-size: 2.9cqw;
+  letter-spacing: 0.2cqw;
+}
+
+.credit-card-expiry {
+  left: 74.3%;
+  top: 70.4%;
+  width: 13%;
+  height: 7.8%;
+  font-size: 3.2cqw;
+  letter-spacing: 0.2cqw;
+}
+
+.credit-card-name {
+  left: 11.4%;
+  top: 83.2%;
+  width: 52.4%;
+  height: 8.4%;
+  font-size: 3.6cqw;
+  letter-spacing: 0.15cqw;
+}
+
 .bg-grid-pattern {
   background-image:
     linear-gradient(to right, rgba(118, 117, 134, 0.1) 1px, transparent 1px),
