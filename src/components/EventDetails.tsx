@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import Footer from './Footer'
 import TopNavBar from './TopNavBar'
 import { formatAttendees, formatPrice, getEventById } from '../data/events'
@@ -42,15 +41,15 @@ function EventNotFound() {
 
 function EventDetails() {
   const { eventId } = useParams()
+  const navigate = useNavigate()
   const event = eventId ? getEventById(eventId) : undefined
-  const [joined, setJoined] = useState(false)
 
   if (!event) return <EventNotFound />
 
-  const joinedCount = event.attendees + (joined ? 1 : 0)
+  const joinedCount = event.attendees
   const spotsLeft = Math.max(event.capacity - joinedCount, 0)
   const filledPercent = Math.min(Math.round((joinedCount / event.capacity) * 100), 100)
-  const isFull = spotsLeft === 0 && !joined
+  const isFull = spotsLeft === 0
   const almostFull = !isFull && spotsLeft <= event.capacity * 0.1
 
   return (
@@ -203,32 +202,20 @@ function EventDetails() {
               <button
                 type="button"
                 disabled={isFull}
-                onClick={() => setJoined((current) => !current)}
+                onClick={() => navigate(`/events/${event.id}/tickets`)}
                 className={`w-full h-14 rounded-xl font-label-md text-label-md flex items-center justify-center gap-2 transition-all ${
                   isFull
                     ? 'bg-surface-variant text-on-surface-variant cursor-not-allowed'
-                    : joined
-                      ? 'bg-surface-lowest text-primary border border-primary hover:bg-surface-container-low'
-                      : 'bg-primary text-on-primary hover:shadow-[0_4px_12px_rgba(96,99,238,0.3)]'
+                    : 'bg-primary text-on-primary hover:shadow-[0_4px_12px_rgba(96,99,238,0.3)]'
                 }`}
               >
-                {isFull ? (
-                  'Event full'
-                ) : joined ? (
-                  <>
-                    <span className="material-symbols-outlined text-[20px]">check_circle</span> You're going
-                  </>
-                ) : (
-                  'Join this event'
-                )}
+                {isFull ? 'Event full' : 'Join this event'}
               </button>
 
               <p className="font-body-sm text-body-sm text-on-surface-variant text-center">
-                {joined
-                  ? 'Tap again to give up your spot.'
-                  : isFull
-                    ? 'Follow the organizer to hear about the next one.'
-                    : 'Free cancellation any time before the event starts.'}
+                {isFull
+                  ? 'Follow the organizer to hear about the next one.'
+                  : 'Free cancellation any time before the event starts.'}
               </p>
             </div>
           </aside>
