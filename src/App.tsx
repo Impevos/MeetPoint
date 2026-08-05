@@ -1,3 +1,13 @@
+import { Routes, Route } from 'react-router-dom'
+import LandingPage from './components/LandingPage'
+import AdminRoute from './components/AdminRoute'
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/admin" element={<AdminRoute />} />
+    </Routes>
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import BrowseEvents from './components/BrowseEvents'
 import EventDetails from './components/EventDetails'
