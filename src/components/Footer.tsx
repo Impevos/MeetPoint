@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import Logo from './Logo'
 
 function Footer() {
@@ -20,9 +21,12 @@ function Footer() {
         <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">
           Pricing
         </a>
-        <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">
+        <Link
+          className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors"
+          to="/faq"
+        >
           Organizer FAQ
-        </a>
+        </Link>
       </div>
       <div className="flex flex-col gap-3">
         <span className="font-label-md text-label-md text-on-surface mb-1">Support</span>
