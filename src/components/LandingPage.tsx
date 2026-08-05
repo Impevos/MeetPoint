@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import DatePicker from './DatePicker'
 import EventCard from './EventCard'
 import Footer from './Footer'
 import TopNavBar from './TopNavBar'
@@ -13,10 +14,12 @@ function LandingPage() {
 
       <main className="flex-grow flex flex-col items-center w-full">
         {/* Hero Section with Search */}
-        <section className="w-full relative flex flex-col items-center justify-center pt-32 pb-24 px-margin-mobile md:px-margin-desktop bg-surface-container-low overflow-hidden">
-          <div className="absolute inset-0 bg-grid-pattern opacity-50" />
-          <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-primary/5 to-transparent pointer-events-none" />
-          <div className="absolute -top-24 -left-24 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+        <section className="w-full relative flex flex-col items-center justify-center pt-32 pb-24 px-margin-mobile md:px-margin-desktop bg-surface-container-low">
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            <div className="absolute inset-0 bg-grid-pattern opacity-50" />
+            <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-primary/5 to-transparent" />
+            <div className="absolute -top-24 -left-24 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
+          </div>
           <div className="relative z-10 max-w-container-max w-full flex flex-col items-center text-center space-y-stack-md">
             <span className="px-3 py-1 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm border border-primary/20">
               The platform for modern events
@@ -34,28 +37,26 @@ function LandingPage() {
               <div className="flex-1 w-full flex items-center px-4 h-12 rounded-xl bg-surface hover:bg-surface-variant/50 transition-colors border border-transparent focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">
                 <span className="material-symbols-outlined text-outline mr-2">search</span>
                 <input
-                  className="w-full bg-transparent border-none focus:ring-0 text-body-md text-on-surface placeholder:text-outline font-body-md h-full"
+                  className="w-full bg-transparent border-none outline-none focus:ring-0 text-body-md text-on-surface placeholder:text-outline font-body-md h-full"
                   placeholder="Search events by name..."
                   type="text"
+                  autoComplete="off"
                 />
               </div>
               <div className="hidden md:block w-[1px] h-8 bg-outline-variant" />
               <div className="flex-1 w-full flex items-center px-4 h-12 rounded-xl bg-surface hover:bg-surface-variant/50 transition-colors border border-transparent focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">
                 <span className="material-symbols-outlined text-outline mr-2">location_on</span>
                 <input
-                  className="w-full bg-transparent border-none focus:ring-0 text-body-md text-on-surface placeholder:text-outline font-body-md h-full"
+                  className="w-full bg-transparent border-none outline-none focus:ring-0 text-body-md text-on-surface placeholder:text-outline font-body-md h-full"
                   placeholder="Location"
                   type="text"
+                  autoComplete="off"
                 />
               </div>
               <div className="hidden md:block w-[1px] h-8 bg-outline-variant" />
               <div className="flex-1 w-full flex items-center px-4 h-12 rounded-xl bg-surface hover:bg-surface-variant/50 transition-colors border border-transparent focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">
                 <span className="material-symbols-outlined text-outline mr-2">calendar_today</span>
-                <input
-                  className="w-full bg-transparent border-none focus:ring-0 text-body-md text-on-surface placeholder:text-outline font-body-md h-full"
-                  placeholder="Any date"
-                  type="text"
-                />
+                <DatePicker />
               </div>
               <Link
                 to="/events"

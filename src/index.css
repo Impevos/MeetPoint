@@ -112,3 +112,18 @@ body {
     linear-gradient(to bottom, rgba(118, 117, 134, 0.1) 1px, transparent 1px);
   background-size: 24px 24px;
 }
+
+/* Prevent the browser's yellow autofill highlight from showing inside search fields */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #0b1c30;
+  transition: background-color 9999s ease-in-out 0s;
+  box-shadow: 0 0 0 1000px transparent inset;
+}
+
+.meetpoint-datepicker .rdp-root {
+  --rdp-accent-color: #4648d4;
+  --rdp-accent-background-color: #e5eeff;
+  --rdp-today-color: #4648d4;
+}
