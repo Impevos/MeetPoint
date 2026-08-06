@@ -1,22 +1,21 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
+import { useNavigate } from "react-router-dom";
 
-interface ResetPasswordProps {
-  onBackToLogin: () => void;
-}
 
-export default function ResetPassword({
-  onBackToLogin,
-}: ResetPasswordProps) {
+export default function ResetPassword() {
 
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+
+  const navigate = useNavigate();
 
 
 
@@ -76,10 +75,11 @@ export default function ResetPassword({
     }
     else{
 
-      setMessage(
-        "Password updated successfully!"
-      );
+      setMessage("Password updated successfully!");
 
+      setTimeout(() => {
+        navigate("/login");
+      }, 1500);
     }
 
 
@@ -93,6 +93,28 @@ return (
 
 <div className="min-h-screen bg-background flex">
 
+<button
+  onClick={() => navigate("/login")}
+  className="
+    absolute
+    top-3
+    left-4
+    z-50
+    flex
+    items-center
+    justify-center
+    w-10
+    h-10
+    rounded-full
+    text-primary
+    hover:bg-primary/10
+    transition
+  "
+>
+  <span className="material-symbols-outlined text-3xl">
+    arrow_back
+  </span>
+</button>
 
 {/* LEFT PANEL */}
 
@@ -178,6 +200,7 @@ py-10
 >
 
 
+
 <div
 className="
 w-full
@@ -220,7 +243,12 @@ Enter your new password below.
 
 </p>
 
-
+<form
+  onSubmit={(e) => {
+    e.preventDefault();
+    updatePassword();
+  }}
+>
 
 
 
@@ -228,6 +256,8 @@ Enter your new password below.
 <div className="mb-5">
 
 <label
+
+htmlFor="password"
 className="
 block
 mb-2
@@ -240,45 +270,53 @@ text-on-surface
 New Password
 
 </label>
+<div className="relative">
 
+  <input
+    id="password"
+    type={showPassword ? "text" : "password"}
+    placeholder="••••••••"
+    value={password}
+    onChange={(e) => setPassword(e.target.value)}
+    className="
+      w-full
+      h-12
+      rounded-lg
+      border
+      border-outline-variant
+      bg-surface-container-low
+      px-4
+      pr-12
+      focus:outline-none
+      focus:ring-4
+      focus:ring-primary/20
+      focus:border-primary
+    "
+  />
 
-<input
+  <button
+    type="button"
+    onClick={() => setShowPassword(!showPassword)}
+    className="
+      absolute
+      right-4
+      top-1/2
+      -translate-y-1/2
+    "
+  >
+    👁
+  </button>
 
-type="password"
-
-placeholder="••••••••"
-
-value={password}
-
-onChange={(e)=>setPassword(e.target.value)}
-
-className="
-w-full
-h-12
-rounded-lg
-border
-border-outline-variant
-bg-surface-container-low
-px-4
-focus:outline-none
-focus:ring-4
-focus:ring-primary/20
-focus:border-primary
-"
-/>
+</div>
 
 
 </div>
 
 
-
-
-
-
-
 <div className="mb-6">
 
 <label
+htmlFor="confirmPassword"
 className="
 block
 mb-2
@@ -294,30 +332,44 @@ Confirm Password
 
 
 
-<input
+<div className="relative">
 
-type="password"
+  <input
+    id="confirmPassword"
+    type={showConfirmPassword ? "text" : "password"}
+    placeholder="••••••••"
+    value={confirmPassword}
+    onChange={(e) => setConfirmPassword(e.target.value)}
+    className="
+      w-full
+      h-12
+      rounded-lg
+      border
+      border-outline-variant
+      bg-surface-container-low
+      px-4
+      pr-12
+      focus:outline-none
+      focus:ring-4
+      focus:ring-primary/20
+      focus:border-primary
+    "
+  />
 
-placeholder="••••••••"
+  <button
+    type="button"
+    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+    className="
+      absolute
+      right-4
+      top-1/2
+      -translate-y-1/2
+    "
+  >
+    👁
+  </button>
 
-value={confirmPassword}
-
-onChange={(e)=>setConfirmPassword(e.target.value)}
-
-className="
-w-full
-h-12
-rounded-lg
-border
-border-outline-variant
-bg-surface-container-low
-px-4
-focus:outline-none
-focus:ring-4
-focus:ring-primary/20
-focus:border-primary
-"
-/>
+</div>
 
 
 </div>
@@ -390,7 +442,7 @@ py-3
 
 <button
 
-onClick={updatePassword}
+type="submit"
 
 disabled={loading}
 
@@ -417,33 +469,7 @@ loading
 
 </button>
 
-
-
-
-
-
-<button
-
-onClick={onBackToLogin}
-
-className="
-mt-5
-w-full
-text-center
-text-sm
-text-primary
-hover:underline
-"
-
->
-
-Back to Login
-
-</button>
-
-
-
-
+</form>
 
 </div>
 

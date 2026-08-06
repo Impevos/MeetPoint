@@ -1,13 +1,9 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 
-interface ForgotPasswordProps {
-  onBackToLogin: () => void;
-}
 
-export default function ForgotPassword({
-  onBackToLogin,
-}: ForgotPasswordProps) {
+
+export default function ForgotPassword() {
 
 
   const [email, setEmail] = useState("");
@@ -17,7 +13,6 @@ export default function ForgotPassword({
   const [message, setMessage] = useState("");
 
   const [loading, setLoading] = useState(false);
-
 
 
   async function resetPassword() {
@@ -36,7 +31,12 @@ export default function ForgotPassword({
 
     }
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+    if (!emailRegex.test(email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
 
     setLoading(true);
 
@@ -45,7 +45,7 @@ export default function ForgotPassword({
     const { error } = await supabase.auth.resetPasswordForEmail(
       email,
       {
-        redirectTo: window.location.origin,
+        redirectTo: `${window.location.origin}/reset-password`,
       }
     );
 
@@ -57,17 +57,21 @@ export default function ForgotPassword({
 
     if (error) {
 
-      setError(
-        "Something went wrong. Please try again."
-      );
+  console.log(error);
 
-    } else {
+  if (error.message.toLowerCase().includes("rate limit")) {
+    setError("Too many reset requests. Please wait a few minutes and try again.");
+  } else {
+    setError(error.message);
+  }
 
-      setMessage(
-        "If an account exists for this email, a password reset link has been sent."
-      );
+} else {
 
-    }
+  setMessage(
+    "If an account exists for this email, a password reset link has been sent."
+  );
+
+}
 
 
   }
@@ -78,7 +82,6 @@ export default function ForgotPassword({
 return (
 
 <div className="min-h-screen bg-background flex">
-
 
 
 {/* LEFT PANEL */}
@@ -276,6 +279,7 @@ py-10
 >
 
 
+
 <div
 className="
 w-full
@@ -328,6 +332,7 @@ Enter your email and we will send you a reset link.
 
 
 <label
+htmlFor="email"
 className="
 block
 mb-2
@@ -344,6 +349,8 @@ Email
 
 
 <input
+
+id="email"
 
 type="email"
 
@@ -437,6 +444,8 @@ py-3
 
 <button
 
+type="button"
+
 onClick={resetPassword}
 
 disabled={loading}
@@ -464,34 +473,6 @@ loading
 
 
 </button>
-
-
-
-
-
-
-
-<button
-
-onClick={onBackToLogin}
-
-className="
-mt-5
-w-full
-text-center
-text-sm
-text-primary
-hover:underline
-"
-
->
-
-Back to Login
-
-</button>
-
-
-
 
 
 

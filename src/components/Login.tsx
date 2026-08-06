@@ -1,15 +1,8 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
-interface LoginProps {
-  onSignUp: () => void;
-  onForgotPassword: () => void;
-}
-
-export default function Login({
-  onSignUp,
-  onForgotPassword,
-}: LoginProps) {
+export default function Login() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -18,8 +11,12 @@ export default function Login({
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  const navigate = useNavigate();
 
-  async function login() {
+  async function login(e: React.FormEvent) {
+
+    e.preventDefault(); // Sayfanın yenilenmesini engeller
+
 
     setError("");
 
@@ -28,6 +25,12 @@ export default function Login({
       return;
     }
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
 
     setLoading(true);
 
@@ -43,6 +46,8 @@ export default function Login({
 
     if (error) {
       setError("Invalid email or password. Please try again.");
+    }else {
+      navigate("/dashboard");
     }
 
   }
@@ -51,7 +56,8 @@ export default function Login({
 
   return (
 
-<div className="min-h-screen bg-background flex">
+<div className="relative min-h-screen bg-background flex">
+
 
 
 {/* LEFT PANEL */}
@@ -260,6 +266,7 @@ py-10
 ">
 
 
+
 <div className="
 w-full
 max-w-md
@@ -297,13 +304,15 @@ Sign in to continue.
 
 
 
-
+<form onSubmit={login}>
 
 {/* EMAIL */}
 
 <div className="mb-5">
 
-<label className="
+<label 
+htmlFor="email"
+className="
 block
 mb-2
 text-sm
@@ -317,6 +326,8 @@ Email
 
 
 <input
+
+id="email"
 
 type="email"
 
@@ -359,7 +370,10 @@ transition
 <div className="mb-6">
 
 
-<label className="
+<label 
+
+htmlFor="password"
+className="
 block
 mb-2
 text-sm
@@ -377,6 +391,8 @@ Password
 
 
 <input
+
+id="password"
 
 type={showPassword ? "text":"password"}
 
@@ -467,7 +483,7 @@ text-on-error-container
 
 <button
 
-onClick={login}
+type="submit"
 
 disabled={loading}
 
@@ -502,7 +518,8 @@ loading
 
 <button
 
-onClick={onForgotPassword}
+type="button"
+onClick={() => navigate("/forgot-password")}
 
 className="
 mt-4
@@ -575,7 +592,7 @@ Don't have an account?
 
 <button
 
-onClick={onSignUp}
+onClick={() => navigate("/signup")}
 
 className="
 ml-2
@@ -595,7 +612,7 @@ Sign Up
 
 
 
-
+</form>
 
 </div>
 

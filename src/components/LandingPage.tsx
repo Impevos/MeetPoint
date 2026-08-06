@@ -110,7 +110,10 @@ function EventCard({ event }: { event: FeaturedEvent }) {
   )
 }
 
+import { useNavigate } from "react-router-dom";
+
 function LandingPage() {
+  const navigate = useNavigate();
   return (
     <div className="font-body-md text-body-md bg-background min-h-screen flex flex-col pt-16">
       {/* TopNavBar */}
@@ -138,15 +141,18 @@ function LandingPage() {
           >
             <span className="material-symbols-outlined">search</span>
           </button>
-          <a className="text-primary font-label-md text-label-md hover:text-primary-container transition-colors font-semibold" href="#">
+          <button
+            onClick={() => navigate("/login")}
+            className="text-primary font-label-md text-label-md hover:text-primary-container transition-colors font-semibold"
+          >
             Log In
-          </a>
-          <a
+          </button>
+          <button
+            onClick={() => navigate("/signup")}
             className="bg-primary text-on-primary font-label-md text-label-md px-4 py-2 rounded-lg hover:shadow-[inset_0_0_10px_rgba(255,255,255,0.2)] transition-all"
-            href="#"
           >
             Sign Up
-          </a>
+          </button>
         </div>
       </header>
 
