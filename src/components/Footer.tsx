@@ -1,8 +1,10 @@
+import Logo from './Logo'
+
 function Footer() {
   return (
     <footer className="w-full py-stack-xl px-margin-mobile md:px-margin-desktop grid grid-cols-1 md:grid-cols-4 gap-gutter bg-surface-container-highest border-t border-outline-variant mt-auto">
       <div className="flex flex-col gap-4">
-        <span className="font-display font-bold text-primary text-headline-md">MeetPoint</span>
+        <Logo className="text-primary" />
         <p className="font-body-sm text-body-sm text-on-surface-variant max-w-xs">
           The premium platform for discovering and organizing modern events.
         </p>
