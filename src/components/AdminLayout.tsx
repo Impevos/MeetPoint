@@ -4,6 +4,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 const NAV_ITEMS = [
   { label: 'Dashboard', icon: 'dashboard', to: '/admin', end: true },
   { label: 'Users', icon: 'group', to: '/admin/users', end: false },
+  { label: 'Workers', icon: 'badge', to: '/admin/workers', end: false },
   { label: 'Events', icon: 'event', to: '/admin/events', end: false },
   { label: 'Finance', icon: 'payments', to: '/admin/finance', end: false },
   { label: 'Reports', icon: 'report', to: '/admin/reports', end: false },

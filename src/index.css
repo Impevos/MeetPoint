@@ -127,3 +127,14 @@ input:-webkit-autofill:focus {
   --rdp-accent-background-color: #e5eeff;
   --rdp-today-color: #4648d4;
 }
+
+.meetpoint-datepicker .rdp-day-assigned button {
+  background-color: #4648d4;
+  color: #ffffff;
+  cursor: not-allowed;
+}
+
+.meetpoint-datepicker .rdp-day-unavailable button {
+  background-color: #ffdad6;
+  color: #93000a;
+}
