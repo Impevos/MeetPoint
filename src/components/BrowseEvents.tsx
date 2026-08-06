@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import EventCard from './EventCard'
 import Footer from './Footer'
 import TopNavBar from './TopNavBar'
@@ -45,9 +46,23 @@ function FilterSection({ title, children }: { title: string; children: React.Rea
 }
 
 function BrowseEvents() {
+
+  const [searchParams] = useSearchParams();
+  const categoryFromUrl = searchParams.get("category");
   const [search, setSearch] = useState('')
   const [location, setLocation] = useState('')
-  const [categories, setCategories] = useState<EventCategory[]>([])
+
+  const normalizedCategory = EVENT_CATEGORIES.find(
+  (category) =>
+    category.toLowerCase() === categoryFromUrl?.toLowerCase()
+);
+
+
+  const [categories, setCategories] = useState<EventCategory[]>(
+    normalizedCategory
+      ? [normalizedCategory]
+      : []
+  );
   const [price, setPrice] = useState<PriceFilter>('all')
   const [dateRange, setDateRange] = useState<DateFilter>('any')
   const [sort, setSort] = useState<SortOption>('popular')

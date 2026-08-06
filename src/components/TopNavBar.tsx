@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
+import TopNavBarCategories from "./TopNavBarCategories";
 import Logo from './Logo'
 
 const ACTIVE_LINK = 'text-primary font-bold border-b-2 border-primary pb-1 font-label-md text-label-md transition-colors'
@@ -15,9 +16,7 @@ function TopNavBar() {
           <NavLink className={({ isActive }) => (isActive ? ACTIVE_LINK : INACTIVE_LINK)} to="/events">
             Events
           </NavLink>
-          <a className={INACTIVE_LINK} href="#">
-            Categories
-          </a>
+          <TopNavBarCategories />
         </nav>
       </div>
       <div className="flex items-center gap-stack-md">
