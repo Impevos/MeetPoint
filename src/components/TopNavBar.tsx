@@ -1,10 +1,66 @@
-import { Link, NavLink } from 'react-router-dom'
-import Logo from './Logo'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth'
+import { supabase } from '../lib/supabase'
 
 const ACTIVE_LINK = 'text-primary font-bold border-b-2 border-primary pb-1 font-label-md text-label-md transition-colors'
 const INACTIVE_LINK = 'text-on-surface-variant font-label-md text-label-md hover:text-primary transition-colors'
 
+function ProfileMenu({ email }: { email: string }) {
+  const navigate = useNavigate()
+  const [open, setOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const initial = email.charAt(0).toUpperCase()
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  async function handleLogOut() {
+    await supabase.auth.signOut()
+    setOpen(false)
+    navigate('/')
+  }
+
+  return (
+    <div className="relative" ref={containerRef}>
+      <button
+        type="button"
+        onClick={() => setOpen((wasOpen) => !wasOpen)}
+        aria-label="Account menu"
+        className="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label-md text-label-md font-bold"
+      >
+        {initial}
+      </button>
+
+      {open && (
+        <div className="absolute right-0 top-full mt-2 w-56 bg-surface-lowest rounded-xl shadow-modal border border-outline-variant overflow-hidden z-30">
+          <div className="px-4 py-3 border-b border-outline-variant">
+            <p className="font-body-sm text-body-sm text-on-surface-variant truncate">{email}</p>
+          </div>
+          <button
+            type="button"
+            onClick={handleLogOut}
+            className="w-full text-left px-4 py-3 flex items-center gap-2 text-on-surface-variant hover:bg-surface-variant font-label-md text-label-md transition-colors"
+          >
+            <span className="material-symbols-outlined text-[20px]">logout</span>
+            Log Out
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function TopNavBar() {
+  const { session, loading } = useAuth()
+
   return (
     <header className="fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16 bg-surface-lowest shadow-sm border-b border-outline-variant">
       <div className="flex items-center gap-stack-lg">
@@ -28,18 +84,33 @@ function TopNavBar() {
         >
           <span className="material-symbols-outlined">search</span>
         </Link>
-        <Link
-          className="text-primary font-label-md text-label-md hover:text-primary-container transition-colors font-semibold"
-          to="/login"
-        >
-          Log In
-        </Link>
-        <Link
-          className="bg-primary text-on-primary font-label-md text-label-md px-4 py-2 rounded-lg hover:shadow-[inset_0_0_10px_rgba(255,255,255,0.2)] transition-all"
-          to="/signup"
-        >
-          Sign Up
-        </Link>
+
+        {!loading && session ? (
+          <>
+            <button
+              type="button"
+              aria-label="Notifications"
+              className="hidden md:flex items-center justify-center w-10 h-10 rounded-full hover:bg-surface-variant text-on-surface-variant transition-colors"
+            >
+              <span className="material-symbols-outlined">notifications</span>
+            </button>
+            <ProfileMenu email={session.user.email ?? 'Account'} />
+          </>
+        ) : (
+          !loading && (
+            <>
+              <a className="text-primary font-label-md text-label-md hover:text-primary-container transition-colors font-semibold" href="#">
+                Log In
+              </a>
+              <a
+                className="bg-primary text-on-primary font-label-md text-label-md px-4 py-2 rounded-lg hover:shadow-[inset_0_0_10px_rgba(255,255,255,0.2)] transition-all"
+                href="#"
+              >
+                Sign Up
+              </a>
+            </>
+          )
+        )}
       </div>
     </header>
   )
