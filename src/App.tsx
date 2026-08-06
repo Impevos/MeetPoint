@@ -1,5 +1,11 @@
 import { Route, Routes } from 'react-router-dom'
+import AdminEvents from './components/AdminEvents'
+import AdminFinance from './components/AdminFinance'
+import AdminPanel from './components/AdminPanel'
+import AdminReports from './components/AdminReports'
 import AdminRoute from './components/AdminRoute'
+import AdminSettings from './components/AdminSettings'
+import AdminUsers from './components/AdminUsers'
 import BrowseEvents from './components/BrowseEvents'
 import EventDetails from './components/EventDetails'
 import LandingPage from './components/LandingPage'
@@ -28,7 +34,14 @@ function App() {
       <Route path="/organizer-onboarding" element={<OrganizerOnboarding />} />
 
       {/* Event Routes */}
-      <Route path="/admin" element={<AdminRoute />} />
+      <Route path="/admin" element={<AdminRoute />}>
+        <Route index element={<AdminPanel />} />
+        <Route path="users" element={<AdminUsers />} />
+        <Route path="events" element={<AdminEvents />} />
+        <Route path="finance" element={<AdminFinance />} />
+        <Route path="reports" element={<AdminReports />} />
+        <Route path="settings" element={<AdminSettings />} />
+      </Route>
       <Route path="/events" element={<BrowseEvents />} />
       <Route path="/events/:eventId" element={<EventDetails />} />
       <Route path="/events/:eventId/tickets" element={<SelectTicket />} />

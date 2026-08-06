@@ -1,6 +1,6 @@
 import { useState } from 'react'
+import AdminLayout from './AdminLayout'
 import AdminLogin from './AdminLogin'
-import AdminPanel from './AdminPanel'
 
 const AUTH_KEY = 'meetpoint_admin_auth'
 
@@ -19,7 +19,7 @@ function AdminRoute() {
   }
 
   return (
-    <AdminPanel
+    <AdminLayout
       onLogout={() => {
         sessionStorage.removeItem(AUTH_KEY)
         setAuthenticated(false)
