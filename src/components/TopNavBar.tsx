@@ -100,15 +100,18 @@ function TopNavBar() {
         ) : (
           !loading && (
             <>
-              <a className="text-primary font-label-md text-label-md hover:text-primary-container transition-colors font-semibold" href="#">
+              <Link
+                className="text-primary font-label-md text-label-md hover:text-primary-container transition-colors font-semibold"
+                to="/login"
+              >
                 Log In
-              </a>
-              <a
+              </Link>
+              <Link
                 className="bg-primary text-on-primary font-label-md text-label-md px-4 py-2 rounded-lg hover:shadow-[inset_0_0_10px_rgba(255,255,255,0.2)] transition-all"
-                href="#"
+                to="/signup"
               >
                 Sign Up
-              </a>
+              </Link>
             </>
           )
         )}
