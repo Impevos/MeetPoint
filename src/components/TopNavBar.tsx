@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../lib/supabase'
+import Logo from './Logo'
 
 const ACTIVE_LINK = 'text-primary font-bold border-b-2 border-primary pb-1 font-label-md text-label-md transition-colors'
 const INACTIVE_LINK = 'text-on-surface-variant font-label-md text-label-md hover:text-primary transition-colors'
