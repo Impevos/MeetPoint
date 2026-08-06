@@ -7,9 +7,13 @@ import { EVENTS, FEATURED_EVENT_IDS } from '../data/events'
 
 const FEATURED_EVENTS = EVENTS.filter((event) => FEATURED_EVENT_IDS.includes(event.id))
 
+
+
 function LandingPage() {
+  
   return (
     <div className="font-body-md text-body-md bg-background min-h-screen flex flex-col pt-16">
+
       <TopNavBar />
 
       <main className="flex-grow flex flex-col items-center w-full">
