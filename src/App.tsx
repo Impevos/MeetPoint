@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import AdminRoute from './components/AdminRoute'
 import BrowseEvents from './components/BrowseEvents'
 import EventDetails from './components/EventDetails'
@@ -6,18 +6,35 @@ import LandingPage from './components/LandingPage'
 import PaymentInformation from './components/PaymentInformation'
 import SelectTicket from './components/SelectTicket'
 
+import Login from "./components/Login";
+import SignUp from "./components/SignUp";
+import ForgotPassword from "./components/ForgotPassword";
+import ResetPassword from "./components/ResetPassword";
+import OrganizerOnboarding from "./components/OrganizerOnboarding";
+
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/admin" element={<AdminRoute />} />
-        <Route path="/events" element={<BrowseEvents />} />
-        <Route path="/events/:eventId" element={<EventDetails />} />
-        <Route path="/events/:eventId/tickets" element={<SelectTicket />} />
-        <Route path="/events/:eventId/payment" element={<PaymentInformation />} />
-      </Routes>
-    </BrowserRouter>
+    
+    <Routes>
+
+      <Route path="/" element={<LandingPage />} />
+
+      {/* Auth Routes */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<SignUp />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/organizer-onboarding" element={<OrganizerOnboarding />} />
+
+      {/* Event Routes */}
+      <Route path="/admin" element={<AdminRoute />} />
+      <Route path="/events" element={<BrowseEvents />} />
+      <Route path="/events/:eventId" element={<EventDetails />} />
+      <Route path="/events/:eventId/tickets" element={<SelectTicket />} />
+      <Route path="/events/:eventId/payment" element={<PaymentInformation />} />
+
+    </Routes>
+    
   )
 }
 
