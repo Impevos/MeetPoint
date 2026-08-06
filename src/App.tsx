@@ -1,6 +1,11 @@
-import { Routes, Route } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import AdminRoute from './components/AdminRoute'
+import BrowseEvents from './components/BrowseEvents'
+import EventDetails from './components/EventDetails'
+import LandingPage from './components/LandingPage'
+import PaymentInformation from './components/PaymentInformation'
+import SelectTicket from './components/SelectTicket'
 
-import LandingPage from "./components/LandingPage";
 import Login from "./components/Login";
 import SignUp from "./components/SignUp";
 import ForgotPassword from "./components/ForgotPassword";
@@ -9,21 +14,28 @@ import OrganizerOnboarding from "./components/OrganizerOnboarding";
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<LandingPage />} />
+    <BrowserRouter>
+      <Routes>
 
-      <Route path="/login" element={ <Login /> } />
+        <Route path="/" element={<LandingPage />} />
 
-      <Route path="/signup" element={ <SignUp /> } />
+        {/* Auth Routes */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<SignUp />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/organizer-onboarding" element={<OrganizerOnboarding />} />
 
-      <Route path="/forgot-password" element={ <ForgotPassword /> } />
+        {/* Event Routes */}
+        <Route path="/admin" element={<AdminRoute />} />
+        <Route path="/events" element={<BrowseEvents />} />
+        <Route path="/events/:eventId" element={<EventDetails />} />
+        <Route path="/events/:eventId/tickets" element={<SelectTicket />} />
+        <Route path="/events/:eventId/payment" element={<PaymentInformation />} />
 
-      <Route path="/reset-password" element={ <ResetPassword /> } />
-
-      <Route path="/organizer-onboarding" element={ <OrganizerOnboarding /> } />
-
-    </Routes>
-  );
+      </Routes>
+    </BrowserRouter>
+  )
 }
 
-export default App;
+export default App

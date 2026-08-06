@@ -48,9 +48,82 @@ body {
     0 0 0 1px rgba(70, 72, 212, 0.1);
 }
 
+/*
+ * credit_card.png'deki basılı örnek değerler (kart no, CVC, tarih, isim)
+ * görselden silindi; buradaki alanlar canlı değerleri aynı konumlara yazıyor.
+ * Ölçüler görselin yüzdesi, yazı boyutları ise kart genişliğine bağlı olsun
+ * diye cqw cinsinden.
+ */
+.credit-card-preview {
+  container-type: inline-size;
+  position: relative;
+  filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.18));
+}
+
+.credit-card-field {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  color: #ffffff;
+  font-family: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Consolas, monospace;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.credit-card-number {
+  left: 11.4%;
+  top: 53.6%;
+  width: 76.2%;
+  height: 10.1%;
+  font-size: 5.6cqw;
+  letter-spacing: 0.3cqw;
+}
+
+.credit-card-cvc {
+  left: 11.4%;
+  top: 65.6%;
+  width: 13.3%;
+  height: 7.5%;
+  font-size: 2.9cqw;
+  letter-spacing: 0.2cqw;
+}
+
+.credit-card-expiry {
+  left: 74.3%;
+  top: 70.4%;
+  width: 13%;
+  height: 7.8%;
+  font-size: 3.2cqw;
+  letter-spacing: 0.2cqw;
+}
+
+.credit-card-name {
+  left: 11.4%;
+  top: 83.2%;
+  width: 52.4%;
+  height: 8.4%;
+  font-size: 3.6cqw;
+  letter-spacing: 0.15cqw;
+}
+
 .bg-grid-pattern {
   background-image:
     linear-gradient(to right, rgba(118, 117, 134, 0.1) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(118, 117, 134, 0.1) 1px, transparent 1px);
   background-size: 24px 24px;
+}
+
+/* Prevent the browser's yellow autofill highlight from showing inside search fields */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #0b1c30;
+  transition: background-color 9999s ease-in-out 0s;
+  box-shadow: 0 0 0 1000px transparent inset;
+}
+
+.meetpoint-datepicker .rdp-root {
+  --rdp-accent-color: #4648d4;
+  --rdp-accent-background-color: #e5eeff;
+  --rdp-today-color: #4648d4;
 }

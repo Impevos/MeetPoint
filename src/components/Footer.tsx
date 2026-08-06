@@ -1,0 +1,50 @@
+function Footer() {
+  return (
+    <footer className="w-full py-stack-xl px-margin-mobile md:px-margin-desktop grid grid-cols-1 md:grid-cols-4 gap-gutter bg-surface-container-highest border-t border-outline-variant mt-auto">
+      <div className="flex flex-col gap-4">
+        <span className="font-display font-bold text-primary text-headline-md">MeetPoint</span>
+        <p className="font-body-sm text-body-sm text-on-surface-variant max-w-xs">
+          The premium platform for discovering and organizing modern events.
+        </p>
+        <span className="font-body-sm text-body-sm text-on-surface-variant mt-4">
+          © 2024 MeetPoint SaaS. All rights reserved.
+        </span>
+      </div>
+      <div className="flex flex-col gap-3">
+        <span className="font-label-md text-label-md text-on-surface mb-1">Product</span>
+        <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">
+          About Us
+        </a>
+        <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">
+          Pricing
+        </a>
+        <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">
+          Organizer FAQ
+        </a>
+      </div>
+      <div className="flex flex-col gap-3">
+        <span className="font-label-md text-label-md text-on-surface mb-1">Support</span>
+        <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">
+          Help Center
+        </a>
+        <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">
+          Contact
+        </a>
+        <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">
+          Status
+        </a>
+      </div>
+      <div className="flex flex-col gap-3">
+        <span className="font-label-md text-label-md text-on-surface mb-1">Legal</span>
+        <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">
+          Terms of Service
+        </a>
+        <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">
+          Privacy Policy
+        </a>
+      </div>
+    </footer>
+  )
+}
+
+export default Footer
