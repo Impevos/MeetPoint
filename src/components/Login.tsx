@@ -47,7 +47,7 @@ export default function Login() {
     if (error) {
       setError("Invalid email or password. Please try again.");
     }else {
-      navigate("/dashboard");
+      navigate("/");
     }
 
   }

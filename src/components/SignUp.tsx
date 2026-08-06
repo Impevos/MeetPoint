@@ -64,7 +64,7 @@ export default function SignUp() {
 
     } else {
 
-      navigate("/login");
+      navigate("/");
 
     }
   }
