@@ -138,3 +138,234 @@ input:-webkit-autofill:focus {
   background-color: #ffdad6;
   color: #93000a;
 }
+
+/* ─── MEET-6 organizer only (MeetPoint Design System) ─── */
+.meet6 {
+  background-color: #f8f9ff;
+  color: #0b1c30;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.meet6-brand-panel {
+  background-image: linear-gradient(145deg, #213145 0%, #2a2f7a 48%, #4648d4 130%);
+  color: #fff;
+}
+.meet6-gradient {
+  background-image: linear-gradient(135deg, #4648d4 0%, #6063ee 100%);
+}
+.meet6-eyebrow {
+  font-family: Geist, ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 16px;
+  text-transform: uppercase;
+  color: #4648d4;
+}
+.meet6-display {
+  font-family: Geist, ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.meet6-transition {
+  transition:
+    color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.meet6-card {
+  background-color: #ffffff;
+  border: 1px solid #c7c4d7;
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  color: #0b1c30;
+}
+.meet6-input {
+  background-color: #ffffff;
+  border: 1px solid #c7c4d7;
+  border-radius: 0.5rem;
+  color: #0b1c30;
+}
+.meet6-input::placeholder {
+  color: #767586;
+}
+.meet6-input:focus {
+  border-color: #4648d4;
+  box-shadow: 0 0 0 2px rgba(70, 72, 212, 0.2);
+}
+
+.meet6-btn-primary {
+  background-color: #4648d4;
+  color: #ffffff;
+  border-radius: 0.5rem;
+  font-family: Geist, ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 20px;
+}
+.meet6-btn-primary:hover:not(:disabled) {
+  background-color: #6063ee;
+}
+.meet6-btn-primary:disabled {
+  opacity: 0.5;
+}
+.meet6-btn-secondary {
+  background-color: transparent;
+  border: 1px solid #c7c4d7;
+  color: #4648d4;
+  border-radius: 0.5rem;
+  font-family: Geist, ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 20px;
+}
+.meet6-btn-secondary:hover:not(:disabled) {
+  border-color: rgba(70, 72, 212, 0.35);
+  background-color: #eff4ff;
+}
+.meet6-btn-secondary:disabled {
+  opacity: 0.5;
+}
+
+.meet6-stat-indigo {
+  background: #eff4ff;
+  color: #4648d4;
+}
+.meet6-stat-emerald {
+  background: #d1fae5;
+  color: #065f46;
+}
+.meet6-stat-sapphire {
+  background: #e5eeff;
+  color: #2f2ebe;
+}
+.meet6-stat-amber {
+  background: #ffdad6;
+  color: #904900;
+}
+.meet6-success-btn {
+  background-color: #10b981;
+}
+.meet6-success-btn:hover {
+  filter: brightness(1.05);
+}
+
+/* Dark — inverse surface + inverse-primary accents */
+.meet6--dark {
+  background-color: #0f1724;
+  color: #eaf1ff;
+}
+.meet6--dark .text-on-surface {
+  color: #eaf1ff;
+}
+.meet6--dark .text-on-surface-variant {
+  color: #94a3b8;
+}
+.meet6--dark .text-primary {
+  color: #c0c1ff;
+}
+.meet6--dark .bg-surface,
+.meet6--dark.bg-surface {
+  background-color: #0f1724;
+}
+.meet6--dark .bg-surface-lowest,
+.meet6--dark .bg-surface-lowest\/90,
+.meet6--dark .bg-surface-container-lowest {
+  background-color: #162032;
+}
+.meet6--dark .bg-surface-container,
+.meet6--dark .bg-surface-container-low,
+.meet6--dark .bg-surface-container-low\/70 {
+  background-color: #1a2740;
+}
+.meet6--dark .border-outline-variant {
+  border-color: #2a3a50;
+}
+.meet6--dark .border-primary\/10,
+.meet6--dark .border-primary\/20,
+.meet6--dark .border-primary\/25,
+.meet6--dark .border-primary\/30 {
+  border-color: rgba(192, 193, 255, 0.35);
+}
+.meet6--dark .bg-primary\/10 {
+  background-color: rgba(70, 72, 212, 0.28);
+}
+.meet6--dark .meet6-card {
+  background-color: #162032;
+  border-color: #2a3a50;
+  color: #eaf1ff;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.25);
+}
+.meet6--dark .meet6-header {
+  background-color: rgba(22, 32, 50, 0.92);
+  border-color: #2a3a50;
+}
+.meet6--dark .meet6-input {
+  background-color: #0b1220;
+  border-color: #3d4f66;
+  color: #eaf1ff;
+}
+.meet6--dark .meet6-input::placeholder {
+  color: #7b8ba3;
+}
+.meet6--dark .meet6-input:focus {
+  border-color: #c0c1ff;
+  box-shadow: 0 0 0 2px rgba(192, 193, 255, 0.2);
+}
+.meet6--dark .meet6-eyebrow {
+  color: #c0c1ff;
+}
+.meet6--dark .meet6-btn-primary {
+  background-color: #4648d4;
+  color: #ffffff;
+}
+.meet6--dark .meet6-btn-primary:hover:not(:disabled) {
+  background-color: #6063ee;
+}
+.meet6--dark .meet6-btn-secondary {
+  border-color: #2a3a50;
+  color: #c0c1ff;
+}
+.meet6--dark .meet6-btn-secondary:hover:not(:disabled) {
+  border-color: rgba(192, 193, 255, 0.4);
+  background-color: #1a2740;
+}
+.meet6--dark .meet6-banner {
+  border-color: #2a3a50;
+  background: #1a2740;
+  color: #94a3b8;
+}
+.meet6--dark .meet6-stat-indigo {
+  background: #1e2a4a;
+  color: #c0c1ff;
+}
+.meet6--dark .meet6-stat-emerald {
+  background: #0f2e22;
+  color: #6ee7b7;
+}
+.meet6--dark .meet6-stat-sapphire {
+  background: #1a2744;
+  color: #a5b4fc;
+}
+.meet6--dark .meet6-stat-amber {
+  background: #3a2418;
+  color: #fdba74;
+}
+.meet6--dark .meet6-empty {
+  background: rgba(22, 32, 50, 0.7);
+  border-color: rgba(192, 193, 255, 0.28);
+  color: #94a3b8;
+}
+.meet6--dark .meet6-modal {
+  background-color: #162032;
+  border-color: #2a3a50;
+  color: #eaf1ff;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+}
