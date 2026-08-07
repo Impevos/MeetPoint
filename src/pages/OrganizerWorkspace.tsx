@@ -650,7 +650,7 @@ function OrganizerWorkspace() {
           </div>
 
           <nav className="flex flex-1 flex-col gap-2">
-            <NavLink to="/dashboard" end className={({ isActive }) => (isActive ? sidebarActive : sidebarInactive)}>
+            <NavLink to="/organizer" end className={({ isActive }) => (isActive ? sidebarActive : sidebarInactive)}>
               {({ isActive }) => (
                 <>
                   <span
@@ -663,7 +663,7 @@ function OrganizerWorkspace() {
                 </>
               )}
             </NavLink>
-            <NavLink to="/profile" className={({ isActive }) => (isActive ? sidebarActive : sidebarInactive)}>
+            <NavLink to="/organizer/profile" className={({ isActive }) => (isActive ? sidebarActive : sidebarInactive)}>
               {({ isActive }) => (
                 <>
                   <span
@@ -699,12 +699,12 @@ function OrganizerWorkspace() {
           <header className="sticky top-0 z-20 border-b border-outline-variant bg-surface-lowest/95 backdrop-blur-md">
             <div className="flex h-14 items-center justify-between gap-4 px-margin-mobile sm:h-16 md:px-margin-desktop">
               <div className="flex items-center gap-2 lg:hidden">
-                <Link to="/dashboard" className="text-lg font-semibold text-primary">
+                <Link to="/organizer" className="text-lg font-semibold text-primary">
                   MeetPoint
                 </Link>
                 <nav className="flex gap-1">
                   <Link
-                    to="/dashboard"
+                    to="/organizer"
                     className={`rounded-lg px-2.5 py-1.5 text-sm font-medium ${
                       section === 'dashboard' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'
                     }`}
@@ -712,7 +712,7 @@ function OrganizerWorkspace() {
                     {c.overview}
                   </Link>
                   <Link
-                    to="/profile"
+                    to="/organizer/profile"
                     className={`rounded-lg px-2.5 py-1.5 text-sm font-medium ${
                       section === 'profile' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'
                     }`}
@@ -733,7 +733,7 @@ function OrganizerWorkspace() {
                 <button
                   type="button"
                   aria-label={c.settings}
-                  onClick={() => navigate('/settings')}
+                  onClick={() => navigate('/organizer/settings')}
                   className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition ${
                     section === 'settings'
                       ? 'border-primary/30 bg-primary/10 text-primary'
@@ -758,14 +758,14 @@ function OrganizerWorkspace() {
                   subtitle={`${c.overviewDesc} ${c.metricsWaiting}`}
                 >
                   <Link
-                    to="/profile"
+                    to="/organizer/profile"
                     className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 font-label-md text-label-md text-on-primary shadow-sm transition-colors hover:bg-surface-tint"
                   >
                     {c.goToProfile}
                     <span className="material-symbols-outlined text-[18px]">arrow_outward</span>
                   </Link>
                   <Link
-                    to="/settings"
+                    to="/organizer/settings"
                     className={`rounded-lg border border-outline-variant px-4 py-2 font-label-md text-label-md text-on-surface shadow-sm transition-colors hover:bg-surface-variant ${
                       isDark ? 'bg-surface-container-lowest' : 'bg-white'
                     }`}

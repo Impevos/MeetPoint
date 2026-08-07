@@ -13,6 +13,7 @@ import LandingPage from './components/LandingPage'
 import OrganizerFaq from './components/OrganizerFaq'
 import PaymentInformation from './components/PaymentInformation'
 import SelectTicket from './components/SelectTicket'
+import OrganizerWorkspace from './pages/OrganizerWorkspace'
 
 import Login from "./components/Login";
 import SignUp from "./components/SignUp";
@@ -20,7 +21,6 @@ import ForgotPassword from "./components/ForgotPassword";
 import ResetPassword from "./components/ResetPassword";
 import OrganizerOnboarding from "./components/OrganizerOnboarding";
 import WorkerRoute from './components/WorkerRoute'
-import OrganizerWorkspace from './pages/OrganizerWorkspace'
 
 function App() {
   return (
@@ -54,9 +54,9 @@ function App() {
       <Route path="/worker" element={<WorkerRoute />} />
 
       {/* MEET-6 Organizer workspace */}
-      <Route path="/dashboard" element={<OrganizerWorkspace />} />
-      <Route path="/profile" element={<OrganizerWorkspace />} />
-      <Route path="/settings" element={<OrganizerWorkspace />} />
+      <Route path="/organizer" element={<OrganizerWorkspace />} />
+      <Route path="/organizer/profile" element={<OrganizerWorkspace />} />
+      <Route path="/organizer/settings" element={<OrganizerWorkspace />} />
 
     </Routes>
     
