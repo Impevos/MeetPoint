@@ -24,8 +24,8 @@ export const WORKERS: WorkerAccount[] = [
   {
     id: 'w-1',
     name: 'Marcus Webb',
-    email: 'marcus.webb@meetpoint.io',
-    accessCode: 'entry2024',
+    email: 'a@meetpoint.io',
+    accessCode: 'a',
     status: 'Active',
     type: 'Staff',
     assignedEventIds: ['global-dev-summit', 'ai-product-conf'],
