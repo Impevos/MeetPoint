@@ -48,10 +48,18 @@ function ProfileMenu({ email }: { email: string }) {
         <div className="px-4 py-3 border-b border-outline-variant">
         <p className="font-body-sm text-body-sm text-on-surface-variant truncate">{email}</p>
         </div>
+        <Link
+        to="/dashboard"
+        onClick={() => setOpen(false)}
+        className="w-full text-left px-4 py-3 flex items-center gap-2 text-on-surface-variant hover:bg-surface-variant font-label-md text-label-md transition-colors"
+        >
+        <span className="material-symbols-outlined text-[20px]">person</span>
+        Profile
+        </Link>
         <button
         type="button"
         onClick={handleLogOut}
-        className="w-full text-left px-4 py-3 flex items-center gap-2 text-on-surface-variant hover:bg-surface-variant font-label-md text-label-md transition-colors"
+        className="w-full text-left px-4 py-3 flex items-center gap-2 text-on-surface-variant hover:bg-surface-variant font-label-md text-label-md transition-colors border-t border-outline-variant"
         >
         <span className="material-symbols-outlined text-[20px]">logout</span>
         Log Out
