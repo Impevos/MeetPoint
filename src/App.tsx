@@ -14,6 +14,8 @@ import OrganizerFaq from './components/OrganizerFaq'
 import PaymentInformation from './components/PaymentInformation'
 import SelectTicket from './components/SelectTicket'
 
+
+
 import Login from "./components/Login";
 import SignUp from "./components/SignUp";
 import ForgotPassword from "./components/ForgotPassword";
