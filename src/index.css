@@ -369,3 +369,43 @@ input:-webkit-autofill:focus {
   color: #eaf1ff;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
 }
+
+/* Organizer workspace — dark mode for AdminUI / Tailwind surfaces */
+.meet6--dark .bg-white {
+  background-color: #162032;
+  color: #eaf1ff;
+}
+.meet6--dark .bg-surface-lowest\/95 {
+  background-color: rgba(22, 32, 50, 0.95);
+}
+.meet6--dark .hover\:bg-surface-variant:hover {
+  background-color: #1a2740;
+}
+.meet6--dark .hover\:bg-surface-container-low:hover {
+  background-color: #1e2a4a;
+}
+.meet6--dark .bg-emerald-50 {
+  background-color: rgba(15, 46, 34, 0.85);
+}
+.meet6--dark .text-emerald-600,
+.meet6--dark .text-emerald-700 {
+  color: #6ee7b7;
+}
+.meet6--dark .bg-primary-container {
+  background-color: #4648d4;
+  color: #ffffff;
+}
+.meet6--dark input,
+.meet6--dark select,
+.meet6--dark textarea {
+  background-color: #0b1220;
+  border-color: #3d4f66;
+  color: #eaf1ff;
+}
+.meet6--dark input::placeholder,
+.meet6--dark textarea::placeholder {
+  color: #7b8ba3;
+}
+.meet6--dark .divide-outline-variant > :not([hidden]) ~ :not([hidden]) {
+  border-color: #2a3a50;
+}

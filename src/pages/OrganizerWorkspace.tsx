@@ -11,6 +11,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import { EmptyState, PageHeader, Panel, StatCardView, ADMIN_BUTTON_GHOST, ADMIN_BUTTON_PRIMARY, ADMIN_INPUT } from '../components/AdminUI'
 
 type Lang = 'tr' | 'en'
 type Section = 'dashboard' | 'profile' | 'settings'
@@ -25,13 +26,6 @@ const METRIC_COLORS: Record<MetricId, string> = {
   tickets: '#10b981',
   attendees: '#6063ee',
   checkins: '#904900',
-}
-
-const METRIC_TONES: Record<MetricId, string> = {
-  events: 'meet6-stat-indigo',
-  tickets: 'meet6-stat-emerald',
-  attendees: 'meet6-stat-sapphire',
-  checkins: 'meet6-stat-amber',
 }
 
 type ProfileData = {
@@ -393,11 +387,46 @@ function OrganizerWorkspace() {
     }
   }, [metricId])
 
-  const metrics: { id: MetricId; label: string; icon: string; color: string; tone: string }[] = [
-    { id: 'events', label: c.activeEvents, icon: 'calendar_month', color: METRIC_COLORS.events, tone: METRIC_TONES.events },
-    { id: 'tickets', label: c.ticketsSold, icon: 'confirmation_number', color: METRIC_COLORS.tickets, tone: METRIC_TONES.tickets },
-    { id: 'attendees', label: c.attendees, icon: 'group', color: METRIC_COLORS.attendees, tone: METRIC_TONES.attendees },
-    { id: 'checkins', label: c.todayCheckins, icon: 'qr_code_2', color: METRIC_COLORS.checkins, tone: METRIC_TONES.checkins },
+  const metrics: {
+    id: MetricId
+    label: string
+    icon: string
+    color: string
+    iconBg: string
+    iconColor: string
+  }[] = [
+    {
+      id: 'events',
+      label: c.activeEvents,
+      icon: 'calendar_month',
+      color: METRIC_COLORS.events,
+      iconBg: 'bg-primary/10',
+      iconColor: 'text-primary',
+    },
+    {
+      id: 'tickets',
+      label: c.ticketsSold,
+      icon: 'confirmation_number',
+      color: METRIC_COLORS.tickets,
+      iconBg: 'bg-emerald-50',
+      iconColor: 'text-emerald-700',
+    },
+    {
+      id: 'attendees',
+      label: c.attendees,
+      icon: 'group',
+      color: METRIC_COLORS.attendees,
+      iconBg: 'bg-primary-container/10',
+      iconColor: 'text-primary',
+    },
+    {
+      id: 'checkins',
+      label: c.todayCheckins,
+      icon: 'qr_code_2',
+      color: METRIC_COLORS.checkins,
+      iconBg: 'bg-tertiary-container/10',
+      iconColor: 'text-tertiary',
+    },
   ]
 
   const selectedMetric = metrics.find((m) => m.id === metricId) ?? null
@@ -510,18 +539,16 @@ function OrganizerWorkspace() {
     setToast(c.deleteDone)
   }
 
-  const inputClass =
-    'meet6-input mt-stack-sm h-10 w-full px-3 text-body-sm outline-none meet6-transition'
-  const cardClass = 'meet6-card'
+  const inputClass = `${ADMIN_INPUT} mt-stack-sm w-full`
   const labelClass = 'block font-label-md text-label-md text-on-surface'
-  const navBtn = (active: boolean) =>
-    `meet6-transition flex items-center gap-2.5 rounded-lg px-3 py-2.5 font-label-md text-label-md ${
-      active
-        ? 'border border-white/15 bg-white/15 text-white'
-        : 'text-white/70 hover:bg-white/10 hover:text-white'
-    }`
+  const btnPrimary = `${ADMIN_BUTTON_PRIMARY} h-10 px-4 disabled:opacity-50`
+  const btnSecondary = `${ADMIN_BUTTON_GHOST} h-10 px-4 disabled:opacity-50`
+  const sidebarActive =
+    'flex items-center gap-3 px-3 py-2 bg-primary-container text-on-primary-container rounded-lg font-bold font-label-md text-label-md transition-all'
+  const sidebarInactive =
+    'flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-variant rounded-lg font-label-md text-label-md transition-all'
   const themeBtn = (mode: ThemeMode) =>
-    `rounded-lg border px-4 py-3 font-label-md text-label-md meet6-transition ${
+    `rounded-lg border px-4 py-3 font-label-md text-label-md transition-colors ${
       settings.theme === mode
         ? 'border-primary bg-surface-container-low text-primary'
         : 'border-outline-variant text-on-surface-variant hover:border-primary/30 hover:bg-surface-container-low'
@@ -562,7 +589,7 @@ function OrganizerWorkspace() {
         <div className="space-y-stack-sm">
           <p className="font-label-md text-label-md text-on-surface">{label}</p>
           <div className="flex flex-wrap gap-stack-sm">
-            <label className="meet6-btn-secondary inline-flex h-9 cursor-pointer items-center px-3">
+            <label className={`${ADMIN_BUTTON_GHOST} inline-flex h-9 cursor-pointer items-center px-3`}>
               {c.uploadPhoto}
               <input
                 type="file"
@@ -609,47 +636,67 @@ function OrganizerWorkspace() {
   }
 
   return (
-    <div className={`meet6 min-h-screen ${isDark ? 'meet6--dark' : ''}`}>
-      <div className="min-h-screen lg:grid lg:grid-cols-[16.5rem_1fr]">
-        <aside className="meet6-brand-panel hidden border-r border-white/10 lg:flex lg:flex-col">
-          <div className="flex h-16 items-center gap-2.5 border-b border-white/10 px-5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/15 text-sm font-bold text-white">
+    <div className={`min-h-screen bg-surface ${isDark ? 'meet6 meet6--dark' : ''}`}>
+      <div className="min-h-screen lg:grid lg:grid-cols-[16rem_1fr]">
+        <aside className="hidden h-screen w-64 shrink-0 flex-col border-r border-outline-variant bg-surface-container-low p-stack-md lg:sticky lg:top-0 lg:flex">
+          <div className="mb-stack-xl flex items-center gap-3 px-2">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary font-display text-headline-md font-bold text-on-primary">
               M
-            </span>
-            <p className="text-base font-semibold tracking-tight text-white">MeetPoint</p>
+            </div>
+            <div>
+              <h1 className="font-display text-headline-md font-bold leading-tight text-primary">MeetPoint</h1>
+              <p className="font-label-sm text-label-sm text-on-surface-variant">{c.workspace}</p>
+            </div>
           </div>
 
-          <nav className="flex flex-1 flex-col gap-0.5 p-3">
-            <NavLink to="/dashboard" end className={({ isActive }) => navBtn(isActive)}>
-              <span className="material-symbols-outlined text-[18px]">dashboard</span>
-              {c.overview}
+          <nav className="flex flex-1 flex-col gap-2">
+            <NavLink to="/dashboard" end className={({ isActive }) => (isActive ? sidebarActive : sidebarInactive)}>
+              {({ isActive }) => (
+                <>
+                  <span
+                    className="material-symbols-outlined"
+                    style={isActive ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                  >
+                    dashboard
+                  </span>
+                  {c.overview}
+                </>
+              )}
             </NavLink>
-            <NavLink to="/profile" className={({ isActive }) => navBtn(isActive)}>
-              <span className="material-symbols-outlined text-[18px]">person</span>
-              {c.profile}
+            <NavLink to="/profile" className={({ isActive }) => (isActive ? sidebarActive : sidebarInactive)}>
+              {({ isActive }) => (
+                <>
+                  <span
+                    className="material-symbols-outlined"
+                    style={isActive ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                  >
+                    person
+                  </span>
+                  {c.profile}
+                </>
+              )}
             </NavLink>
           </nav>
 
-          <div className="space-y-2 border-t border-white/10 p-4">
-            <div className="rounded-lg border border-white/10 bg-white/10 px-3 py-2.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-white/50">{c.workspace}</p>
-              <p className="mt-1 truncate text-sm font-medium text-white">{profile.orgName || 'MeetPoint'}</p>
-              <p className="mt-1 text-[11px] font-semibold text-emerald-300/90">{c.demoMode}</p>
+          <div className="mt-auto space-y-2 border-t border-outline-variant pt-4">
+            <div className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5">
+              <p className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">{c.workspace}</p>
+              <p className="mt-1 truncate font-label-md text-label-md text-on-surface">{profile.orgName || 'MeetPoint'}</p>
+              <p className="mt-1 font-label-sm text-label-sm text-emerald-700">{c.demoMode}</p>
             </div>
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="meet6-transition flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-white/70 hover:bg-white/10 hover:text-white"
+              className={`${sidebarInactive} w-full text-left`}
             >
-              <span className="material-symbols-outlined text-[18px]">logout</span>
+              <span className="material-symbols-outlined">logout</span>
               {c.signOut}
             </button>
           </div>
         </aside>
 
         <div className="flex min-w-0 flex-col">
-          <header className="meet6-header sticky top-0 z-20 border-b border-outline-variant/60 bg-surface-lowest/90 backdrop-blur-md">
-            <div className="h-0.5 meet6-gradient" />
+          <header className="sticky top-0 z-20 border-b border-outline-variant bg-surface-lowest/95 backdrop-blur-md">
             <div className="flex h-14 items-center justify-between gap-4 px-margin-mobile sm:h-16 md:px-margin-desktop">
               <div className="flex items-center gap-2 lg:hidden">
                 <Link to="/dashboard" className="text-lg font-semibold text-primary">
@@ -700,91 +747,67 @@ function OrganizerWorkspace() {
           </header>
 
           <main className="mx-auto w-full max-w-container-max flex-1 px-margin-mobile py-stack-lg md:px-margin-desktop sm:py-stack-xl">
-            <div className="meet6-banner mb-stack-lg rounded-2xl border border-outline-variant bg-surface-container-low px-4 py-3 text-body-sm text-on-surface-variant">
+            <div className="mb-stack-lg rounded-2xl border border-outline-variant bg-surface-container-low px-4 py-3 font-body-sm text-body-sm text-on-surface-variant">
               {c.demoBanner}
             </div>
 
             {section === 'dashboard' && (
               <div className="space-y-stack-xl">
-                <section className="meet6-brand-panel relative overflow-hidden rounded-2xl border border-white/10 p-6 sm:p-8 lg:p-10">
-                  <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-                    <div className="max-w-2xl space-y-stack-sm">
-                      <p className="meet6-eyebrow text-white/70">{c.overviewEyebrow}</p>
-                      <h1 className="meet6-display text-white">{c.overview}</h1>
-                      <p className="text-body-md text-white/85">{c.overviewDesc}</p>
-                      <p className="font-label-sm text-label-sm text-emerald-200/90">{c.metricsWaiting}</p>
-                    </div>
-                    <div className="flex flex-wrap gap-stack-sm">
-                      <Link
-                        to="/profile"
-                        className="meet6-success-btn inline-flex items-center gap-1.5 rounded-lg px-4 py-2 font-label-md text-label-md text-white shadow-lifted"
-                      >
-                        {c.goToProfile}
-                        <span className="material-symbols-outlined text-[16px]">arrow_outward</span>
-                      </Link>
-                      <Link
-                        to="/settings"
-                        className="inline-flex items-center rounded-lg border border-white/25 bg-white/10 px-4 py-2 font-label-md text-label-md text-white hover:bg-white/15"
-                      >
-                        {c.settings}
-                      </Link>
-                    </div>
-                  </div>
-                </section>
+                <PageHeader
+                  title={c.overview}
+                  subtitle={`${c.overviewDesc} ${c.metricsWaiting}`}
+                >
+                  <Link
+                    to="/profile"
+                    className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 font-label-md text-label-md text-on-primary shadow-sm transition-colors hover:bg-surface-tint"
+                  >
+                    {c.goToProfile}
+                    <span className="material-symbols-outlined text-[18px]">arrow_outward</span>
+                  </Link>
+                  <Link
+                    to="/settings"
+                    className={`rounded-lg border border-outline-variant px-4 py-2 font-label-md text-label-md text-on-surface shadow-sm transition-colors hover:bg-surface-variant ${
+                      isDark ? 'bg-surface-container-lowest' : 'bg-white'
+                    }`}
+                  >
+                    {c.settings}
+                  </Link>
+                </PageHeader>
 
-                <section className="grid grid-cols-1 gap-gutter sm:grid-cols-2 lg:grid-cols-4">
+                <section className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-4">
                   {metrics.map((m) => (
                     <button
                       key={m.id}
                       type="button"
                       onClick={() => openMetric(m.id)}
-                      className={`${cardClass} interactive-card p-5 text-left`}
+                      aria-label={c.openMetric}
+                      className="interactive-card w-full text-left"
                     >
-                      <div className="flex items-center justify-between gap-3">
-                        <p className="font-label-md text-label-md text-on-surface-variant">{m.label}</p>
-                        <span className={`inline-flex h-10 w-10 items-center justify-center rounded-2xl ${m.tone}`}>
-                          <span className="material-symbols-outlined">{m.icon}</span>
-                        </span>
-                      </div>
-                      <div className="mt-stack-md flex items-end justify-between gap-2">
-                        <div>
-                          <p className="font-display text-headline-md text-on-surface">0</p>
-                          <p className="mt-stack-xs font-label-sm text-label-sm text-on-surface-variant">{c.noDataYet}</p>
-                        </div>
-                        <span
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-primary/20 text-primary"
-                          aria-label={c.openMetric}
-                        >
-                          <span className="material-symbols-outlined text-[18px]">north_east</span>
-                        </span>
-                      </div>
+                      <StatCardView
+                        stat={{
+                          label: m.label,
+                          value: '0',
+                          icon: m.icon,
+                          iconBg: m.iconBg,
+                          iconColor: m.iconColor,
+                        }}
+                      />
                     </button>
                   ))}
                 </section>
 
-                <section className={cardClass}>
-                  <div className="h-1 meet6-gradient" />
-                  <div className="p-5 sm:p-6">
-                    <h2 className="font-display text-headline-md text-on-surface">{c.recentActivity}</h2>
-                    <div className="meet6-empty mt-stack-md flex min-h-[10rem] items-center justify-center rounded-2xl border border-dashed border-primary/25 bg-surface-container-low/70 px-6 py-10 text-center text-body-sm text-on-surface-variant">
-                      {c.activityEmpty}
-                    </div>
-                  </div>
-                </section>
+                <Panel title={c.recentActivity}>
+                  <EmptyState message={c.activityEmpty} />
+                </Panel>
               </div>
             )}
 
             {section === 'profile' && (
-              <form id="meet6-profile-form" onSubmit={saveProfile} className="space-y-stack-lg pb-28">
-                <div>
-                  <p className="meet6-eyebrow">{lang === 'tr' ? 'HESAP' : 'ACCOUNT'}</p>
-                  <h1 className="mt-stack-xs font-display text-headline-lg text-on-surface">{c.profileTitle}</h1>
-                  <p className="mt-stack-xs text-body-md text-on-surface-variant">{c.profileDesc}</p>
-                </div>
+              <form id="organizer-profile-form" onSubmit={saveProfile} className="space-y-stack-xl pb-28">
+                <PageHeader title={c.profileTitle} subtitle={c.profileDesc} />
 
-                <div className={cardClass}>
-                  <div className="h-1.5 meet6-gradient" />
-                  <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
+                <Panel padded>
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                     {profile.avatarUrl ? (
                       <img
                         src={profile.avatarUrl}
@@ -801,13 +824,13 @@ function OrganizerWorkspace() {
                       <p className="text-body-sm text-on-surface-variant">{profile.email}</p>
                     </div>
                   </div>
-                </div>
+                </Panel>
 
                 <div className="grid gap-stack-sm sm:grid-cols-2">
                   <button
                     type="button"
                     onClick={() => setProfileTab('personal')}
-                    className={`flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-left meet6-transition ${
+                    className={`flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition-colors ${
                       profileTab === 'personal'
                         ? 'border-primary/30 bg-surface-container-low'
                         : 'border-outline-variant bg-surface-container-lowest hover:border-primary/25 hover:bg-surface-container-low'
@@ -824,7 +847,7 @@ function OrganizerWorkspace() {
                   <button
                     type="button"
                     onClick={() => setProfileTab('organization')}
-                    className={`flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-left meet6-transition ${
+                    className={`flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition-colors ${
                       profileTab === 'organization'
                         ? 'border-primary/30 bg-surface-container-low'
                         : 'border-outline-variant bg-surface-container-lowest hover:border-primary/25 hover:bg-surface-container-low'
@@ -840,7 +863,7 @@ function OrganizerWorkspace() {
                   </button>
                 </div>
 
-                <div className={`${cardClass} p-5 sm:p-6`}>
+                <Panel padded>
                   {profileTab === 'personal' ? (
                     <div className="space-y-stack-md">
                       <div>
@@ -945,33 +968,27 @@ function OrganizerWorkspace() {
                       {fieldError}
                     </p>
                   ) : null}
-                </div>
+                </Panel>
               </form>
             )}
 
             {section === 'settings' && (
-              <div className="space-y-stack-lg">
-                <div>
-                  <p className="meet6-eyebrow">{lang === 'tr' ? 'AYARLAR' : 'SETTINGS'}</p>
-                  <h1 className="mt-stack-xs font-display text-headline-lg text-on-surface">{c.settingsTitle}</h1>
-                  <p className="mt-stack-xs text-body-md text-on-surface-variant">{c.settingsDesc}</p>
-                </div>
+              <div className="space-y-stack-xl">
+                <PageHeader title={c.settingsTitle} subtitle={c.settingsDesc} />
 
-                <div className={`${cardClass} p-5 sm:p-6`}>
-                  <h2 className="font-display text-headline-md text-on-surface">{c.language}</h2>
+                <Panel title={c.language} padded>
                   <select
-                    className={`${inputClass} mt-stack-md max-w-md`}
+                    className={`${inputClass} max-w-md`}
                     value={lang}
                     onChange={(e) => setLang(e.target.value as Lang)}
                   >
                     <option value="tr">Türkçe</option>
                     <option value="en">English</option>
                   </select>
-                </div>
+                </Panel>
 
-                <div className={`${cardClass} p-5 sm:p-6`}>
-                  <h2 className="font-display text-headline-md text-on-surface">{c.theme}</h2>
-                  <div className="mt-stack-md flex flex-wrap gap-stack-sm">
+                <Panel title={c.theme} padded>
+                  <div className="flex flex-wrap gap-stack-sm">
                     <button type="button" onClick={() => patchSettings({ theme: 'light' })} className={themeBtn('light')}>
                       {c.light}
                     </button>
@@ -982,32 +999,30 @@ function OrganizerWorkspace() {
                       {c.system}
                     </button>
                   </div>
-                </div>
+                </Panel>
 
-                <div className={`${cardClass} space-y-stack-md p-5 sm:p-6`}>
-                  <h2 className="font-display text-headline-md text-on-surface">{c.notifications}</h2>
-                  <ToggleRow
-                    label={c.notifyEmail}
-                    checked={settings.notifyEmail}
-                    onChange={(v) => patchSettings({ notifyEmail: v })}
-                  />
-                  <ToggleRow
-                    label={c.notifyPush}
-                    checked={settings.notifyPush}
-                    onChange={(v) => patchSettings({ notifyPush: v })}
-                  />
-                  <ToggleRow
-                    label={c.notifyMarketing}
-                    checked={settings.notifyMarketing}
-                    onChange={(v) => patchSettings({ notifyMarketing: v })}
-                  />
-                </div>
-
-                <div className={`${cardClass} space-y-stack-md p-5 sm:p-6`}>
-                  <div>
-                    <h2 className="font-display text-headline-md text-on-surface">{c.security}</h2>
-                    <p className="mt-stack-xs text-body-sm text-on-surface-variant">{c.changePassword}</p>
+                <Panel title={c.notifications} padded>
+                  <div className="space-y-stack-md">
+                    <ToggleRow
+                      label={c.notifyEmail}
+                      checked={settings.notifyEmail}
+                      onChange={(v) => patchSettings({ notifyEmail: v })}
+                    />
+                    <ToggleRow
+                      label={c.notifyPush}
+                      checked={settings.notifyPush}
+                      onChange={(v) => patchSettings({ notifyPush: v })}
+                    />
+                    <ToggleRow
+                      label={c.notifyMarketing}
+                      checked={settings.notifyMarketing}
+                      onChange={(v) => patchSettings({ notifyMarketing: v })}
+                    />
                   </div>
+                </Panel>
+
+                <Panel title={c.security} padded>
+                  <p className="mb-stack-md text-body-sm text-on-surface-variant">{c.changePassword}</p>
                   <form onSubmit={savePassword} className="grid max-w-md gap-stack-md">
                     <label className={labelClass}>
                       {c.currentPassword}
@@ -1039,21 +1054,22 @@ function OrganizerWorkspace() {
                         onChange={(e) => setPasswordForm({ ...passwordForm, confirm: e.target.value })}
                       />
                     </label>
-                    <button type="submit" className="meet6-btn-primary h-10 w-fit px-4">
+                    <button type="submit" className={`${btnPrimary} w-fit`}>
                       {c.savePassword}
                     </button>
                   </form>
-                  <ToggleRow
-                    label={`${c.twoFactor} — ${c.twoFactorHint}`}
-                    checked={settings.twoFactor}
-                    onChange={(v) => patchSettings({ twoFactor: v })}
-                  />
-                </div>
+                  <div className="mt-stack-md">
+                    <ToggleRow
+                      label={`${c.twoFactor} — ${c.twoFactorHint}`}
+                      checked={settings.twoFactor}
+                      onChange={(v) => patchSettings({ twoFactor: v })}
+                    />
+                  </div>
+                </Panel>
 
-                <div className={`${cardClass} space-y-stack-md p-5 sm:p-6`}>
-                  <h2 className="font-display text-headline-md text-on-surface">{c.privacy}</h2>
+                <Panel title={c.privacy} padded>
                   <div className="flex flex-wrap gap-stack-sm">
-                    <button type="button" onClick={exportProfile} className="meet6-btn-secondary h-10 px-4">
+                    <button type="button" onClick={exportProfile} className={btnSecondary}>
                       {c.exportData}
                     </button>
                     <button
@@ -1064,7 +1080,7 @@ function OrganizerWorkspace() {
                       {c.deleteAccount}
                     </button>
                   </div>
-                </div>
+                </Panel>
               </div>
             )}
           </main>
@@ -1079,34 +1095,27 @@ function OrganizerWorkspace() {
 
       {section === 'profile' && typeof document !== 'undefined'
         ? createPortal(
-            <div className={isDark ? 'meet6 meet6--dark' : 'meet6'}>
-              <div
-                className="fixed z-[60] px-4 md:px-10"
-                style={{ left: 0, right: 0, bottom: 16 }}
-              >
-                <div className="mx-auto w-full max-w-container-max lg:ml-[16.5rem]">
-                  <div className="flex flex-col items-stretch gap-3 rounded-2xl border border-primary/20 bg-surface-container-lowest p-4 shadow-modal sm:flex-row sm:items-center sm:justify-end sm:gap-4 sm:px-5">
-                    <p className="order-2 text-center font-label-sm text-label-sm text-on-surface-variant sm:order-1 sm:mr-auto sm:text-left">
-                      {dirty ? c.unsaved : c.noChanges}
-                    </p>
-                    <div className="order-1 flex justify-end gap-stack-sm sm:order-2">
-                      <button
-                        type="button"
-                        disabled={!dirty}
-                        onClick={discard}
-                        className="meet6-btn-secondary h-10 px-4"
-                      >
-                        {c.discard}
-                      </button>
-                      <button
-                        type="submit"
-                        form="meet6-profile-form"
-                        disabled={!dirty}
-                        className="meet6-btn-primary h-10 px-4"
-                      >
-                        {c.update}
-                      </button>
-                    </div>
+            <div
+              className="fixed z-[60] px-4 md:px-10"
+              style={{ left: 0, right: 0, bottom: 16 }}
+            >
+              <div className="mx-auto w-full max-w-container-max lg:ml-[16rem]">
+                <div className="flex flex-col items-stretch gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-modal sm:flex-row sm:items-center sm:justify-end sm:gap-4 sm:px-5">
+                  <p className="order-2 text-center font-label-sm text-label-sm text-on-surface-variant sm:order-1 sm:mr-auto sm:text-left">
+                    {dirty ? c.unsaved : c.noChanges}
+                  </p>
+                  <div className="order-1 flex justify-end gap-stack-sm sm:order-2">
+                    <button type="button" disabled={!dirty} onClick={discard} className={btnSecondary}>
+                      {c.discard}
+                    </button>
+                    <button
+                      type="submit"
+                      form="organizer-profile-form"
+                      disabled={!dirty}
+                      className={btnPrimary}
+                    >
+                      {c.update}
+                    </button>
                   </div>
                 </div>
               </div>
@@ -1126,16 +1135,15 @@ function OrganizerWorkspace() {
           <div
             role="dialog"
             aria-modal="true"
-            className="meet6-modal relative z-[101] my-auto flex w-full max-w-3xl max-h-[min(90vh,52rem)] flex-col overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-modal"
+            className="relative z-[101] my-auto flex w-full max-w-3xl max-h-[min(90vh,52rem)] flex-col overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-modal"
           >
-            <div className="h-1 shrink-0" style={{ background: `linear-gradient(90deg, ${selectedMetric.color}, transparent)` }} />
             <header className="flex shrink-0 items-start justify-between gap-3 border-b border-outline-variant px-5 py-4 sm:px-6">
               <div className="flex min-w-0 items-start gap-3">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-surface-container-low text-primary">
+                <span className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl ${selectedMetric.iconBg} ${selectedMetric.iconColor}`}>
                   <span className="material-symbols-outlined">{selectedMetric.icon}</span>
                 </span>
                 <div className="min-w-0">
-                  <p className="meet6-eyebrow">{rangeLabel(metricRange)}</p>
+                  <p className="font-label-sm text-label-sm uppercase tracking-wider text-primary">{rangeLabel(metricRange)}</p>
                   <h2 className="truncate font-display text-headline-md text-on-surface">{selectedMetric.label}</h2>
                   <p className="mt-stack-xs text-body-sm text-on-surface-variant">{c.metricsWaiting}</p>
                 </div>
@@ -1226,7 +1234,7 @@ function OrganizerWorkspace() {
 
             <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-outline-variant px-5 py-3 sm:px-6">
               <p className="font-label-sm text-label-sm text-on-surface-variant">{c.metricModalHint}</p>
-              <button type="button" onClick={() => setMetricId(null)} className="meet6-btn-secondary h-9 px-3">
+              <button type="button" onClick={() => setMetricId(null)} className={`${btnSecondary} h-9 px-3`}>
                 {c.metricModalClose}
               </button>
             </footer>
