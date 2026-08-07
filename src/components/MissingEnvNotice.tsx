@@ -2,10 +2,13 @@ import { isSupabaseConfigured } from '../lib/supabase'
 
 /**
  * Ortam değişkenleri eksikken uygulama sessizce boş ekrana düşüyordu.
- * Bu bant, sorunun ne olduğunu ve nasıl çözüleceğini doğrudan ekranda gösterir.
+ * Bu bant, geliştiricinin sorunu ve çözümünü doğrudan ekranda görmesi için.
+ *
+ * Yalnızca geliştirme ortamında gösterilir — üretimde ziyaretçilere kurulum
+ * talimatı göstermek doğru olmaz, orada sorun konsol hatasından takip edilir.
  */
 function MissingEnvNotice() {
-  if (isSupabaseConfigured) return null
+  if (!import.meta.env.DEV || isSupabaseConfigured) return null
 
   return (
     <div className="fixed bottom-0 inset-x-0 z-[60] bg-error-container text-on-error-container px-margin-mobile md:px-margin-desktop py-3 flex items-start gap-3 border-t border-error/30 shadow-modal">
