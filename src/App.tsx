@@ -20,6 +20,7 @@ import ForgotPassword from "./components/ForgotPassword";
 import ResetPassword from "./components/ResetPassword";
 import OrganizerOnboarding from "./components/OrganizerOnboarding";
 import WorkerRoute from './components/WorkerRoute'
+import UserProfile from './components/UserProfile'
 
 function App() {
   return (
@@ -51,6 +52,7 @@ function App() {
       <Route path="/events/:eventId/payment" element={<PaymentInformation />} />
       <Route path="/organizer-faq" element={<OrganizerFaq />} />
       <Route path="/worker" element={<WorkerRoute />} />
+      <Route path="/dashboard" element={<UserProfile />} />
 
     </Routes>
     
