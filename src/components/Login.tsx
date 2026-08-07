@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import { getWorkerByEmail } from "../data/workers";
+
+const ADMIN_USERNAME = "admin";
+const ADMIN_PASSWORD = "admin";
+const ADMIN_AUTH_KEY = "meetpoint_admin_auth";
+const WORKER_AUTH_KEY = "meetpoint_worker_auth";
 
 export default function Login() {
 
@@ -25,16 +31,31 @@ export default function Login() {
       return;
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    setLoading(true);
 
-    if (!emailRegex.test(email)) {
-      setError("Please enter a valid email address.");
+    // Static admin credentials (no Supabase account behind these).
+    if (email === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+      sessionStorage.setItem(ADMIN_AUTH_KEY, "true");
+      setLoading(false);
+      navigate("/");
       return;
     }
 
-    setLoading(true);
+    // Worker accounts are also static, keyed by email + access code.
+    const worker = getWorkerByEmail(email);
+    if (worker && worker.accessCode === password) {
+      if (worker.status === "Passive") {
+        setError("This worker account is no longer active. Contact an admin.");
+        setLoading(false);
+        return;
+      }
+      sessionStorage.setItem(WORKER_AUTH_KEY, worker.id);
+      setLoading(false);
+      navigate("/");
+      return;
+    }
 
-
+    // Everyone else (regular users and organizers) is a real Supabase account.
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password,
@@ -310,7 +331,7 @@ Sign in to continue.
 
 <div className="mb-5">
 
-<label 
+<label
 htmlFor="email"
 className="
 block
@@ -320,7 +341,7 @@ font-medium
 text-on-surface
 ">
 
-Email
+Email or Username
 
 </label>
 
@@ -329,9 +350,11 @@ Email
 
 id="email"
 
-type="email"
+type="text"
 
-placeholder="info@gmail.com"
+autoComplete="username"
+
+placeholder="info@gmail.com or admin"
 
 value={email}
 
