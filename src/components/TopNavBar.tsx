@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../lib/supabase'
+import DiscoverModal from "./DiscoverModal";
 import Logo from './Logo'
 
 const ACTIVE_LINK = 'text-primary font-bold border-b-2 border-primary pb-1 font-label-md text-label-md transition-colors'
@@ -12,6 +13,8 @@ function ProfileMenu({ email }: { email: string }) {
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const initial = email.charAt(0).toUpperCase()
+
+  
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -42,17 +45,17 @@ function ProfileMenu({ email }: { email: string }) {
 
       {open && (
         <div className="absolute right-0 top-full mt-2 w-56 bg-surface-lowest rounded-xl shadow-modal border border-outline-variant overflow-hidden z-30">
-          <div className="px-4 py-3 border-b border-outline-variant">
-            <p className="font-body-sm text-body-sm text-on-surface-variant truncate">{email}</p>
-          </div>
-          <button
-            type="button"
-            onClick={handleLogOut}
-            className="w-full text-left px-4 py-3 flex items-center gap-2 text-on-surface-variant hover:bg-surface-variant font-label-md text-label-md transition-colors"
-          >
-            <span className="material-symbols-outlined text-[20px]">logout</span>
-            Log Out
-          </button>
+        <div className="px-4 py-3 border-b border-outline-variant">
+        <p className="font-body-sm text-body-sm text-on-surface-variant truncate">{email}</p>
+        </div>
+        <button
+        type="button"
+        onClick={handleLogOut}
+        className="w-full text-left px-4 py-3 flex items-center gap-2 text-on-surface-variant hover:bg-surface-variant font-label-md text-label-md transition-colors"
+        >
+        <span className="material-symbols-outlined text-[20px]">logout</span>
+        Log Out
+        </button>
         </div>
       )}
     </div>
@@ -61,6 +64,7 @@ function ProfileMenu({ email }: { email: string }) {
 
 function TopNavBar() {
   const { session, loading } = useAuth()
+  const [discoverOpen, setDiscoverOpen] = useState(false);
 
   return (
     <header className="fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16 bg-surface-lowest shadow-sm border-b border-outline-variant">
@@ -72,9 +76,16 @@ function TopNavBar() {
           <NavLink className={({ isActive }) => (isActive ? ACTIVE_LINK : INACTIVE_LINK)} to="/events">
             Events
           </NavLink>
-          <a className={INACTIVE_LINK} href="#">
-            Categories
-          </a>
+
+          <button
+          type="button"
+          onClick={() => setDiscoverOpen(true)}
+          className={INACTIVE_LINK}
+        >
+          Discover
+        </button>
+
+          
         </nav>
       </div>
       <div className="flex items-center gap-stack-md">
@@ -116,6 +127,11 @@ function TopNavBar() {
           )
         )}
       </div>
+
+      <DiscoverModal
+  open={discoverOpen}
+  onClose={() => setDiscoverOpen(false)}
+/>
     </header>
   )
 }
