@@ -30,9 +30,12 @@ function Footer() {
       </div>
       <div className="flex flex-col gap-3">
         <span className="font-label-md text-label-md text-on-surface mb-1">Support</span>
-        <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">
+        <Link
+          className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors"
+          to="/help"
+        >
           Help Center
-        </a>
+        </Link>
         <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">
           Contact
         </a>

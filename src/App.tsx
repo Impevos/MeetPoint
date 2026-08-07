@@ -9,6 +9,7 @@ import AdminUsers from './components/AdminUsers'
 import AdminWorkers from './components/AdminWorkers'
 import BrowseEvents from './components/BrowseEvents'
 import EventDetails from './components/EventDetails'
+import HelpCenter from './components/HelpCenter'
 import LandingPage from './components/LandingPage'
 import OrganizerFaq from './components/OrganizerFaq'
 import PaymentInformation from './components/PaymentInformation'
@@ -50,6 +51,7 @@ function App() {
       <Route path="/events/:eventId/tickets" element={<SelectTicket />} />
       <Route path="/events/:eventId/payment" element={<PaymentInformation />} />
       <Route path="/organizer-faq" element={<OrganizerFaq />} />
+      <Route path="/help" element={<HelpCenter />} />
       <Route path="/worker" element={<WorkerRoute />} />
 
     </Routes>
