@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { getWorkerByEmail } from "../data/workers";
+import { LogoMark } from "./Logo";
 
 const ADMIN_USERNAME = "admin";
 const ADMIN_PASSWORD = "admin";
@@ -248,14 +249,15 @@ bg-primary/10
 
 {/* Logo */}
 
-<div className="relative z-10">
+<div className="relative z-10 flex items-center gap-4 text-primary">
+
+<LogoMark className="w-16 h-16" />
 
 <h1
 className="
 text-7xl
 font-bold
 tracking-tight
-text-primary
 "
 >
 

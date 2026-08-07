@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import Logo from "./Logo";
 
 export default function OrganizerOnboarding() {
     const navigate = useNavigate();
@@ -126,6 +127,10 @@ export default function OrganizerOnboarding() {
             p-10
           "
         >
+
+          <Link className="inline-flex text-primary mb-stack-lg" to="/" aria-label="MeetPoint home">
+            <Logo />
+          </Link>
 
           <h2 className="text-3xl font-semibold text-on-surface mb-2">
             Complete Organizer Profile
