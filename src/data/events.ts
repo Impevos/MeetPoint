@@ -1,6 +1,19 @@
-export type EventCategory = 'Tech' | 'Workshop' | 'Music' | 'Business' | 'Art' | 'Sports'
+export type EventCategory =
+  | 'Tech'
+  | 'Workshop'
+  | 'Music'
+  | 'Business'
+  | 'Art'
+  | 'Sports'
 
-export const EVENT_CATEGORIES: EventCategory[] = ['Tech', 'Workshop', 'Music', 'Business', 'Art', 'Sports']
+export const EVENT_CATEGORIES: EventCategory[] = [
+  'Tech',
+  'Workshop',
+  'Music',
+  'Business',
+  'Art',
+  'Sports',
+]
 
 export type EventOrganizer = {
   name: string
@@ -17,22 +30,30 @@ export type EventItem = {
   description: string
   image: string
   category: EventCategory
+
   /** Kart üzerinde gösterilen tarih metni */
   date: string
+
   /** Filtreleme ve sıralama için ISO başlangıç tarihi */
   startDate: string
+
   /** Detay sayfasında tarihin altında gösterilen saat aralığı */
   time: string
+
   location: string
-  /** Detay sayfasındaki mekan adı */
   venue: string
+
   /** 0 = ücretsiz */
   price: number
+
   attendees: number
-  /** Katılımcı üst sınırı — attendees bu değere ulaşınca etkinlik dolu sayılır */
+
+  /** Katılımcı üst sınırı */
   capacity: number
+
   organizer: EventOrganizer
-  /** Kategori rozetinin solunda çıkan ek rozet */
+
+  /** Kategori rozetinin yanında çıkan ek rozet */
   highlight?: string
 }
 
@@ -56,12 +77,14 @@ export const EVENTS: EventItem[] = [
     organizer: {
       name: 'DesignTech Collective',
       tagline: 'Conferences for builders since 2016',
-      avatar: 'https://picsum.photos/seed/designtech-collective/200/200',
+      avatar:
+        'https://picsum.photos/seed/designtech-collective/200/200',
       message:
         'Doors open at 8:00 AM on day one — come early if you want a seat at the keynote. Bring a laptop for the afternoon workshop tracks.',
     },
     highlight: 'Tomorrow',
   },
+
   {
     id: 'mastering-ceramics',
     title: 'Mastering Ceramics',
@@ -81,16 +104,20 @@ export const EVENTS: EventItem[] = [
     organizer: {
       name: 'Riverside Clay Studio',
       tagline: 'Community pottery studio in SE Portland',
-      avatar: 'https://picsum.photos/seed/riverside-clay/200/200',
+      avatar:
+        'https://picsum.photos/seed/riverside-clay/200/200',
       message:
         'Clay, tools, and firing are all included — just wear something you do not mind getting messy. Pieces are ready for pickup two weeks later.',
     },
   },
+
   {
     id: 'indie-night-live',
     title: 'Indie Night Live',
-    description: 'Four rising indie bands, one warehouse stage, and a late-night set from a surprise headliner.',
-    image: 'https://picsum.photos/seed/indie-night-live/800/600',
+    description:
+      'Four rising indie bands, one warehouse stage, and a late-night set from a surprise headliner.',
+    image:
+      'https://picsum.photos/seed/indie-night-live/800/600',
     category: 'Music',
     date: 'Aug 5',
     startDate: '2026-08-05',
@@ -103,16 +130,20 @@ export const EVENTS: EventItem[] = [
     organizer: {
       name: 'Nightshift Presents',
       tagline: 'Live shows across Brooklyn and Queens',
-      avatar: 'https://picsum.photos/seed/nightshift-presents/200/200',
-      message: 'Strictly 18+, ID required at the door. The surprise headliner goes on at midnight — do not leave early.',
+      avatar:
+        'https://picsum.photos/seed/nightshift-presents/200/200',
+      message:
+        'Strictly 18+, ID required at the door. The surprise headliner goes on at midnight — do not leave early.',
     },
   },
+
   {
     id: 'ai-product-conf',
     title: 'AI Product Conference',
     description:
       'How teams are shipping AI features that people actually use — case studies, evaluation strategies, and live product teardowns.',
-    image: 'https://picsum.photos/seed/ai-product-conf/800/600',
+    image:
+      'https://picsum.photos/seed/ai-product-conf/800/600',
     category: 'Tech',
     date: 'Aug 8',
     startDate: '2026-08-08',
@@ -125,16 +156,20 @@ export const EVENTS: EventItem[] = [
     organizer: {
       name: 'Applied AI Group',
       tagline: 'Practitioner-led events on shipping AI',
-      avatar: 'https://picsum.photos/seed/applied-ai-group/200/200',
+      avatar:
+        'https://picsum.photos/seed/applied-ai-group/200/200',
       message:
         'Every talk ends with a live teardown, so bring questions about your own product. Slides are shared with attendees the same evening.',
     },
   },
+
   {
     id: 'urban-sketching',
     title: 'Urban Sketching Walk',
-    description: 'A guided afternoon of drawing the city skyline. Materials included, no experience necessary.',
-    image: 'https://picsum.photos/seed/urban-sketching/800/600',
+    description:
+      'A guided afternoon of drawing the city skyline. Materials included, no experience necessary.',
+    image:
+      'https://picsum.photos/seed/urban-sketching/800/600',
     category: 'Art',
     date: 'Aug 9',
     startDate: '2026-08-09',
@@ -147,16 +182,20 @@ export const EVENTS: EventItem[] = [
     organizer: {
       name: 'Chicago Sketch Society',
       tagline: 'Weekly drawing walks, open to everyone',
-      avatar: 'https://picsum.photos/seed/chicago-sketch/200/200',
+      avatar:
+        'https://picsum.photos/seed/chicago-sketch/200/200',
       message:
         'We meet at the north gate and walk about two kilometers over the afternoon — comfortable shoes help. Sketchbooks and pencils are provided.',
     },
   },
+
   {
     id: 'startup-pitch-day',
     title: 'Startup Pitch Day',
-    description: 'Twelve early-stage founders pitch to a panel of investors, followed by open networking.',
-    image: 'https://picsum.photos/seed/startup-pitch-day/800/600',
+    description:
+      'Twelve early-stage founders pitch to a panel of investors, followed by open networking.',
+    image:
+      'https://picsum.photos/seed/startup-pitch-day/800/600',
     category: 'Business',
     date: 'Aug 14',
     startDate: '2026-08-14',
@@ -169,17 +208,20 @@ export const EVENTS: EventItem[] = [
     organizer: {
       name: 'Seedstage NYC',
       tagline: 'Connecting first-time founders with capital',
-      avatar: 'https://picsum.photos/seed/seedstage-nyc/200/200',
+      avatar:
+        'https://picsum.photos/seed/seedstage-nyc/200/200',
       message:
         'Pitches start at 6:30 PM sharp. If you are a founder hoping for feedback, stay for the open networking hour afterwards.',
     },
   },
+
   {
     id: 'design-systems-workshop',
     title: 'Design Systems Workshop',
     description:
       'Build a token-driven design system from scratch in one day — theming, component APIs, and handoff to engineering.',
-    image: 'https://picsum.photos/seed/design-systems-workshop/800/600',
+    image:
+      'https://picsum.photos/seed/design-systems-workshop/800/600',
     category: 'Workshop',
     date: 'Aug 19',
     startDate: '2026-08-19',
@@ -192,16 +234,20 @@ export const EVENTS: EventItem[] = [
     organizer: {
       name: 'Tokens & Co.',
       tagline: 'Design system training for product teams',
-      avatar: 'https://picsum.photos/seed/tokens-and-co/200/200',
+      avatar:
+        'https://picsum.photos/seed/tokens-and-co/200/200',
       message:
         'The join link goes out 24 hours in advance. Install Figma and Node 20 beforehand so you can follow the build along live.',
     },
   },
+
   {
     id: 'sunrise-half-marathon',
     title: 'Sunrise Half Marathon',
-    description: 'A coastal 21K starting at first light, with pace groups for every level and a beachfront finish.',
-    image: 'https://picsum.photos/seed/sunrise-half-marathon/800/600',
+    description:
+      'A coastal 21K starting at first light, with pace groups for every level and a beachfront finish.',
+    image:
+      'https://picsum.photos/seed/sunrise-half-marathon/800/600',
     category: 'Sports',
     date: 'Aug 23',
     startDate: '2026-08-23',
@@ -214,16 +260,20 @@ export const EVENTS: EventItem[] = [
     organizer: {
       name: 'Coastline Race Series',
       tagline: 'Road and trail races along the Pacific',
-      avatar: 'https://picsum.photos/seed/coastline-race/200/200',
+      avatar:
+        'https://picsum.photos/seed/coastline-race/200/200',
       message:
         'Packet pickup is the day before at Mission Bay Park. Pace groups from 1:30 to 2:45 line up behind the start banner.',
     },
   },
+
   {
     id: 'jazz-in-the-park',
     title: 'Jazz in the Park',
-    description: 'An open-air evening of brass, blues, and food trucks in the heart of the city.',
-    image: 'https://picsum.photos/seed/jazz-in-the-park/800/600',
+    description:
+      'An open-air evening of brass, blues, and food trucks in the heart of the city.',
+    image:
+      'https://picsum.photos/seed/jazz-in-the-park/800/600',
     category: 'Music',
     date: 'Aug 30',
     startDate: '2026-08-30',
@@ -236,15 +286,20 @@ export const EVENTS: EventItem[] = [
     organizer: {
       name: 'Crescent City Sounds',
       tagline: 'Free neighbourhood music nights',
-      avatar: 'https://picsum.photos/seed/crescent-city-sounds/200/200',
-      message: 'Bring a blanket and come hungry — twelve food trucks line the east lawn from 5:00 PM. The event runs rain or shine.',
+      avatar:
+        'https://picsum.photos/seed/crescent-city-sounds/200/200',
+      message:
+        'Bring a blanket and come hungry — twelve food trucks line the east lawn from 5:00 PM. The event runs rain or shine.',
     },
   },
+
   {
     id: 'modern-art-after-hours',
     title: 'Modern Art After Hours',
-    description: 'The museum stays open late for a curator-led tour of the new contemporary wing.',
-    image: 'https://picsum.photos/seed/modern-art-after-hours/800/600',
+    description:
+      'The museum stays open late for a curator-led tour of the new contemporary wing.',
+    image:
+      'https://picsum.photos/seed/modern-art-after-hours/800/600',
     category: 'Art',
     date: 'Sep 3',
     startDate: '2026-09-03',
@@ -257,16 +312,20 @@ export const EVENTS: EventItem[] = [
     organizer: {
       name: 'MOCA Public Programs',
       tagline: 'Evening talks and tours at the museum',
-      avatar: 'https://picsum.photos/seed/moca-public-programs/200/200',
+      avatar:
+        'https://picsum.photos/seed/moca-public-programs/200/200',
       message:
         'Tours leave the atrium every 30 minutes and the last one starts at 9:00 PM. Photography without flash is welcome.',
     },
   },
+
   {
     id: 'growth-marketing-summit',
     title: 'Growth Marketing Summit',
-    description: 'Two days of retention, pricing, and lifecycle marketing tactics from operators who ran them.',
-    image: 'https://picsum.photos/seed/growth-marketing-summit/800/600',
+    description:
+      'Two days of retention, pricing, and lifecycle marketing tactics from operators who ran them.',
+    image:
+      'https://picsum.photos/seed/growth-marketing-summit/800/600',
     category: 'Business',
     date: 'Sep 10-11',
     startDate: '2026-09-10',
@@ -279,16 +338,20 @@ export const EVENTS: EventItem[] = [
     organizer: {
       name: 'Northwest Growth Lab',
       tagline: 'Operator-run marketing summits',
-      avatar: 'https://picsum.photos/seed/northwest-growth-lab/200/200',
+      avatar:
+        'https://picsum.photos/seed/northwest-growth-lab/200/200',
       message:
         'Day two is entirely workshop format with a cap of 40 people per room — pick your sessions early once the schedule opens.',
     },
   },
+
   {
     id: 'rust-systems-bootcamp',
     title: 'Rust Systems Bootcamp',
-    description: 'A weekend of ownership, lifetimes, and async internals — bring a laptop and a working toolchain.',
-    image: 'https://picsum.photos/seed/rust-systems-bootcamp/800/600',
+    description:
+      'A weekend of ownership, lifetimes, and async internals — bring a laptop and a working toolchain.',
+    image:
+      'https://picsum.photos/seed/rust-systems-bootcamp/800/600',
     category: 'Tech',
     date: 'Sep 17-18',
     startDate: '2026-09-17',
@@ -301,15 +364,13 @@ export const EVENTS: EventItem[] = [
     organizer: {
       name: 'Ferrous Workshops',
       tagline: 'Systems programming, taught hands-on',
-      avatar: 'https://picsum.photos/seed/ferrous-workshops/200/200',
+      avatar:
+        'https://picsum.photos/seed/ferrous-workshops/200/200',
       message:
         'Install the latest stable Rust toolchain before Saturday — we start writing code in the first twenty minutes and there is no setup time.',
     },
   },
 ]
-
-/** Landing page'de öne çıkarılan etkinlikler (ilki geniş kart) */
-export const FEATURED_EVENT_IDS = ['global-dev-summit', 'mastering-ceramics']
 
 export function getEventById(id: string) {
   return EVENTS.find((event) => event.id === id)
@@ -320,5 +381,7 @@ export function formatPrice(price: number) {
 }
 
 export function formatAttendees(attendees: number) {
-  return attendees >= 1000 ? `${(attendees / 1000).toFixed(1)}k` : `${attendees}`
+  return attendees >= 1000
+    ? `${(attendees / 1000).toFixed(1)}k`
+    : `${attendees}`
 }
