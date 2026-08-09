@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from 'motion/react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 
 import DatePicker from './DatePicker'
 import Footer from './Footer'
@@ -68,36 +68,116 @@ const SURPRISE_MESSAGES = [
   },
 ]
 
+function formatDateForUrl(date: Date) {
+  const year = date.getFullYear()
+
+  const month = String(
+    date.getMonth() + 1,
+  ).padStart(2, '0')
+
+  const day = String(
+    date.getDate(),
+  ).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
 export default function LandingPage() {
-  const [showMessage, setShowMessage] = useState(false)
+  const navigate = useNavigate()
+
+  const [showMessage, setShowMessage] =
+    useState(false)
+
+  // -------------------------------------------------------
+  // SEARCH FILTERS
+  // -------------------------------------------------------
+
+  const [search, setSearch] = useState('')
+  const [location, setLocation] = useState('')
+
+  const [selectedDate, setSelectedDate] =
+    useState<Date | undefined>(undefined)
 
   const [selectedMessage, setSelectedMessage] =
     useState(SURPRISE_MESSAGES[0])
 
+  // -------------------------------------------------------
+  // EXPLORE
+  // -------------------------------------------------------
+
+  const handleExplore = () => {
+    const params = new URLSearchParams()
+
+    const trimmedSearch = search.trim()
+    const trimmedLocation = location.trim()
+
+    if (trimmedSearch) {
+      params.set(
+        'search',
+        trimmedSearch,
+      )
+    }
+
+    if (trimmedLocation) {
+      params.set(
+        'location',
+        trimmedLocation,
+      )
+    }
+
+    if (selectedDate) {
+      params.set(
+        'date',
+        formatDateForUrl(selectedDate),
+      )
+    }
+
+    const queryString = params.toString()
+
+    if (queryString) {
+      navigate(`/events?${queryString}`)
+    } else {
+      navigate('/events')
+    }
+  }
+
+  // -------------------------------------------------------
+  // SURPRISE
+  // -------------------------------------------------------
+
   const handleSurprise = () => {
     const randomIndex = Math.floor(
-      Math.random() * SURPRISE_MESSAGES.length,
+      Math.random() *
+        SURPRISE_MESSAGES.length,
     )
 
-    setSelectedMessage(SURPRISE_MESSAGES[randomIndex])
+    setSelectedMessage(
+      SURPRISE_MESSAGES[randomIndex],
+    )
+
     setShowMessage(true)
   }
 
   const handleAgain = () => {
     let randomIndex = Math.floor(
-      Math.random() * SURPRISE_MESSAGES.length,
+      Math.random() *
+        SURPRISE_MESSAGES.length,
     )
 
     while (
       SURPRISE_MESSAGES.length > 1 &&
-      SURPRISE_MESSAGES[randomIndex] === selectedMessage
+      SURPRISE_MESSAGES[randomIndex] ===
+        selectedMessage
     ) {
       randomIndex = Math.floor(
-        Math.random() * SURPRISE_MESSAGES.length,
+        Math.random() *
+          SURPRISE_MESSAGES.length,
       )
     }
 
-    setSelectedMessage(SURPRISE_MESSAGES[randomIndex])
+    setSelectedMessage(
+      SURPRISE_MESSAGES[randomIndex],
+    )
   }
 
   const closeMessage = () => {
@@ -146,7 +226,9 @@ export default function LandingPage() {
               lg:gap-10
             "
           >
-            {/* HERO TEXT */}
+            {/* =================================================
+                HERO TEXT
+            ================================================= */}
 
             <motion.div
               initial={{
@@ -270,12 +352,15 @@ export default function LandingPage() {
                   sm:text-lg
                 "
               >
-                Find events worth remembering. Explore
-                technology, music, art, workshops, business
-                and more — all in one place.
+                Find events worth remembering.
+                Explore technology, music, art,
+                workshops, business and more —
+                all in one place.
               </p>
 
-              {/* SEARCH */}
+              {/* =================================================
+                  SEARCH
+              ================================================= */}
 
               <motion.div
                 initial={{
@@ -302,7 +387,7 @@ export default function LandingPage() {
                 "
               >
                 <div className="flex flex-col gap-2 lg:flex-row">
-                  {/* Search */}
+                  {/* SEARCH */}
 
                   <div
                     className="
@@ -328,6 +413,19 @@ export default function LandingPage() {
                       type="text"
                       placeholder="Search events..."
                       autoComplete="off"
+                      value={search}
+                      onChange={(event) =>
+                        setSearch(
+                          event.target.value,
+                        )
+                      }
+                      onKeyDown={(event) => {
+                        if (
+                          event.key === 'Enter'
+                        ) {
+                          handleExplore()
+                        }
+                      }}
                       className="
                         h-full
                         w-full
@@ -342,7 +440,7 @@ export default function LandingPage() {
                     />
                   </div>
 
-                  {/* Location */}
+                  {/* LOCATION */}
 
                   <div
                     className="
@@ -368,6 +466,19 @@ export default function LandingPage() {
                       type="text"
                       placeholder="Location"
                       autoComplete="off"
+                      value={location}
+                      onChange={(event) =>
+                        setLocation(
+                          event.target.value,
+                        )
+                      }
+                      onKeyDown={(event) => {
+                        if (
+                          event.key === 'Enter'
+                        ) {
+                          handleExplore()
+                        }
+                      }}
                       className="
                         h-full
                         w-full
@@ -382,12 +493,12 @@ export default function LandingPage() {
                     />
                   </div>
 
-                  {/* Date */}
+                  {/* DATE */}
 
                   <div
                     className="
                       flex
-                      h-12
+                      h-9
                       min-w-0
                       flex-1
                       items-center
@@ -405,14 +516,20 @@ export default function LandingPage() {
                     </span>
 
                     <div className="min-w-0 flex-1">
-                      <DatePicker />
+                      <DatePicker
+                        selected={selectedDate}
+                        onSelect={
+                          setSelectedDate
+                        }
+                      />
                     </div>
                   </div>
 
-                  {/* Explore */}
+                  {/* EXPLORE */}
 
-                  <Link
-                    to="/events"
+                  <button
+                    type="button"
+                    onClick={handleExplore}
                     className="
                       flex
                       h-12
@@ -440,7 +557,7 @@ export default function LandingPage() {
                     <span className="material-symbols-outlined ml-1.5 text-[18px]">
                       arrow_forward
                     </span>
-                  </Link>
+                  </button>
                 </div>
               </motion.div>
 
@@ -459,7 +576,9 @@ export default function LandingPage() {
                 ].map((category) => (
                   <Link
                     key={category}
-                    to="/events"
+                    to={`/events?search=${encodeURIComponent(
+                      category,
+                    )}`}
                     className="
                       rounded-full
                       border
@@ -482,11 +601,11 @@ export default function LandingPage() {
               </div>
             </motion.div>
 
-            {/* FLOATING EVENT CARDS */}
+            {/* =================================================
+                FLOATING EVENT CARDS
+            ================================================= */}
 
             <div className="relative hidden h-[540px] lg:block">
-              {/* Glow */}
-
               <motion.div
                 className="
                   absolute
@@ -511,133 +630,145 @@ export default function LandingPage() {
                 }}
               />
 
-              {/* Cards */}
+              {HERO_EVENTS.map(
+                (event, index) => {
+                  const positions = [
+                    'left-2 top-20 rotate-[-7deg]',
+                    'right-0 top-3 rotate-[6deg]',
+                    'left-28 bottom-3 rotate-[-2deg]',
+                  ]
 
-              {HERO_EVENTS.map((event, index) => {
-                const positions = [
-                  'left-2 top-20 rotate-[-7deg]',
-                  'right-0 top-3 rotate-[6deg]',
-                  'left-28 bottom-3 rotate-[-2deg]',
-                ]
-
-                return (
-                  <motion.div
-                    key={event.id}
-                    className={`absolute w-[250px] ${positions[index]}`}
-                    initial={{
-                      opacity: 0,
-                      y: 50,
-                      filter: 'blur(8px)',
-                    }}
-                    animate={{
-                      opacity: 1,
-                      y: [0, -12, 0],
-                      filter: 'blur(0px)',
-                    }}
-                    transition={{
-                      opacity: {
-                        delay: 0.35 + index * 0.15,
-                        duration: 0.7,
-                      },
-                      filter: {
-                        delay: 0.35 + index * 0.15,
-                        duration: 0.7,
-                      },
-                      y: {
-                        delay: 1 + index * 0.2,
-                        duration: 5 + index,
-                        repeat: Infinity,
-                        ease: 'easeInOut',
-                      },
-                    }}
-                    whileHover={{
-                      scale: 1.06,
-                      rotate: 0,
-                      zIndex: 30,
-                    }}
-                  >
-                    <Link to={`/events/${event.id}`}>
-                      <div
-                        className="
-                          overflow-hidden
-                          rounded-[26px]
-                          border
-                          border-white/80
-                          bg-white/85
-                          p-2
-                          shadow-[0_25px_70px_rgba(73,58,140,0.18)]
-                          backdrop-blur-xl
-                        "
+                  return (
+                    <motion.div
+                      key={event.id}
+                      className={`absolute w-[250px] ${positions[index]}`}
+                      initial={{
+                        opacity: 0,
+                        y: 50,
+                        filter: 'blur(8px)',
+                      }}
+                      animate={{
+                        opacity: 1,
+                        y: [0, -12, 0],
+                        filter: 'blur(0px)',
+                      }}
+                      transition={{
+                        opacity: {
+                          delay:
+                            0.35 +
+                            index * 0.15,
+                          duration: 0.7,
+                        },
+                        filter: {
+                          delay:
+                            0.35 +
+                            index * 0.15,
+                          duration: 0.7,
+                        },
+                        y: {
+                          delay:
+                            1 +
+                            index * 0.2,
+                          duration:
+                            5 + index,
+                          repeat:
+                            Infinity,
+                          ease: 'easeInOut',
+                        },
+                      }}
+                      whileHover={{
+                        scale: 1.06,
+                        rotate: 0,
+                        zIndex: 30,
+                      }}
+                    >
+                      <Link
+                        to={`/events/${event.id}`}
                       >
-                        <div className="relative h-40 overflow-hidden rounded-[20px]">
-                          <motion.img
-                            src={event.image}
-                            alt={event.title}
-                            className="h-full w-full object-cover"
-                            whileHover={{
-                              scale: 1.08,
-                            }}
-                            transition={{
-                              duration: 0.6,
-                            }}
-                          />
+                        <div
+                          className="
+                            overflow-hidden
+                            rounded-[26px]
+                            border
+                            border-white/80
+                            bg-white/85
+                            p-2
+                            shadow-[0_25px_70px_rgba(73,58,140,0.18)]
+                            backdrop-blur-xl
+                          "
+                        >
+                          <div className="relative h-40 overflow-hidden rounded-[20px]">
+                            <motion.img
+                              src={event.image}
+                              alt={event.title}
+                              className="h-full w-full object-cover"
+                              whileHover={{
+                                scale: 1.08,
+                              }}
+                              transition={{
+                                duration: 0.6,
+                              }}
+                            />
 
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
 
-                          <span
-                            className="
-                              absolute
-                              left-3
-                              top-3
-                              rounded-full
-                              border
-                              border-white/40
-                              bg-white/80
-                              px-2.5
-                              py-1
-                              text-[10px]
-                              font-bold
-                              uppercase
-                              tracking-wider
-                              text-violet-700
-                              backdrop-blur-md
-                            "
-                          >
-                            {event.category}
-                          </span>
-                        </div>
-
-                        <div className="p-3">
-                          <div className="font-display text-base font-bold leading-tight text-slate-900">
-                            {event.title}
-                          </div>
-
-                          <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
-                            <span className="material-symbols-outlined text-[15px]">
-                              location_on
-                            </span>
-
-                            <span className="truncate">
-                              {event.location}
+                            <span
+                              className="
+                                absolute
+                                left-3
+                                top-3
+                                rounded-full
+                                border
+                                border-white/40
+                                bg-white/80
+                                px-2.5
+                                py-1
+                                text-[10px]
+                                font-bold
+                                uppercase
+                                tracking-wider
+                                text-violet-700
+                                backdrop-blur-md
+                              "
+                            >
+                              {event.category}
                             </span>
                           </div>
-                        </div>
-                      </div>
-                    </Link>
-                  </motion.div>
-                )
-              })}
 
-              
+                          <div className="p-3">
+                            <div className="font-display text-base font-bold leading-tight text-slate-900">
+                              {event.title}
+                            </div>
+
+                            <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
+                              <span className="material-symbols-outlined text-[15px]">
+                                location_on
+                              </span>
+
+                              <span className="truncate">
+                                {event.location}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </Link>
+                    </motion.div>
+                  )
+                },
+              )}
             </div>
           </div>
         </section>
 
-        {/* FEATURED EVENTS */}
+        {/* =====================================================
+            FEATURED EVENTS
+        ===================================================== */}
 
         <FeaturedEvents />
 
-        {/* INTERACTIVE MESSAGE CTA */}
+        {/* =====================================================
+            INTERACTIVE MESSAGE CTA
+        ===================================================== */}
 
         <section className="w-full px-5 py-24 sm:px-8 lg:px-10">
           <motion.div
@@ -677,11 +808,7 @@ export default function LandingPage() {
               md:py-20
             "
           >
-            {/* Grid */}
-
             <div className="bg-grid-pattern absolute inset-0 opacity-10" />
-
-            {/* Decorative glow */}
 
             <motion.div
               className="
@@ -727,11 +854,11 @@ export default function LandingPage() {
               }}
             />
 
-            {/* PARTICLES */}
-
             <AnimatePresence>
               {showMessage &&
-                Array.from({ length: 14 }).map(
+                Array.from({
+                  length: 14,
+                }).map(
                   (_, index) => (
                     <motion.span
                       key={index}
@@ -743,13 +870,23 @@ export default function LandingPage() {
                       }}
                       animate={{
                         opacity: [0, 1, 0],
-                        scale: [0, 1, 0.5],
+                        scale: [
+                          0,
+                          1,
+                          0.5,
+                        ],
                         x:
-                          Math.cos(index * 2.1) *
-                          (100 + index * 8),
+                          Math.cos(
+                            index * 2.1,
+                          ) *
+                          (100 +
+                            index * 8),
                         y:
-                          Math.sin(index * 2.1) *
-                          (80 + index * 7),
+                          Math.sin(
+                            index * 2.1,
+                          ) *
+                          (80 +
+                            index * 7),
                       }}
                       exit={{
                         opacity: 0,
@@ -757,7 +894,8 @@ export default function LandingPage() {
                       }}
                       transition={{
                         duration: 0.8,
-                        delay: index * 0.015,
+                        delay:
+                          index * 0.015,
                         ease: 'easeOut',
                       }}
                       className="
@@ -776,8 +914,6 @@ export default function LandingPage() {
                   ),
                 )}
             </AnimatePresence>
-
-            {/* CONTENT */}
 
             <motion.div
               layout
@@ -803,7 +939,11 @@ export default function LandingPage() {
                     <motion.div
                       animate={{
                         y: [-4, 4, -4],
-                        rotate: [-3, 3, -3],
+                        rotate: [
+                          -3,
+                          3,
+                          -3,
+                        ],
                       }}
                       transition={{
                         duration: 4,
@@ -831,11 +971,10 @@ export default function LandingPage() {
                     </h2>
 
                     <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-white/75 sm:text-base">
-                      Sometimes the best experiences
-                      are the ones you didn't plan for.
+                      Sometimes the best
+                      experiences are the ones
+                      you didn't plan for.
                     </p>
-
-                    {/* SHOW ME SOMETHING */}
 
                     <motion.button
                       type="button"
@@ -856,7 +995,8 @@ export default function LandingPage() {
                       transition={{
                         boxShadow: {
                           duration: 2.5,
-                          repeat: Infinity,
+                          repeat:
+                            Infinity,
                           ease: 'easeInOut',
                         },
                       }}
@@ -878,8 +1018,6 @@ export default function LandingPage() {
                         shadow-xl
                       "
                     >
-                      {/* Shine */}
-
                       <motion.span
                         className="
                           absolute
@@ -903,8 +1041,17 @@ export default function LandingPage() {
 
                       <motion.span
                         animate={{
-                          rotate: [0, 15, -15, 0],
-                          scale: [1, 1.15, 1],
+                          rotate: [
+                            0,
+                            15,
+                            -15,
+                            0,
+                          ],
+                          scale: [
+                            1,
+                            1.15,
+                            1,
+                          ],
                         }}
                         transition={{
                           duration: 2,
@@ -962,12 +1109,15 @@ export default function LandingPage() {
                     }}
                     transition={{
                       duration: 0.32,
-                      ease: [0.16, 1, 0.3, 1],
+                      ease: [
+                        0.16,
+                        1,
+                        0.3,
+                        1,
+                      ],
                     }}
                     className="relative"
                   >
-                    {/* Glow */}
-
                     <motion.div
                       className="
                         pointer-events-none
@@ -983,8 +1133,16 @@ export default function LandingPage() {
                         blur-[80px]
                       "
                       animate={{
-                        scale: [1, 1.2, 1],
-                        opacity: [0.2, 0.4, 0.2],
+                        scale: [
+                          1,
+                          1.2,
+                          1,
+                        ],
+                        opacity: [
+                          0.2,
+                          0.4,
+                          0.2,
+                        ],
                       }}
                       transition={{
                         duration: 2.5,
@@ -992,8 +1150,6 @@ export default function LandingPage() {
                         ease: 'easeInOut',
                       }}
                     />
-
-                    {/* Icon */}
 
                     <motion.div
                       initial={{
@@ -1017,8 +1173,6 @@ export default function LandingPage() {
                     >
                       ✦
                     </motion.div>
-
-                    {/* Message */}
 
                     <motion.h2
                       initial={{
@@ -1051,11 +1205,11 @@ export default function LandingPage() {
                       <br />
 
                       <span className="text-white/70">
-                        {selectedMessage.highlight}
+                        {
+                          selectedMessage.highlight
+                        }
                       </span>
                     </motion.h2>
-
-                    {/* Description */}
 
                     <motion.p
                       initial={{
@@ -1082,10 +1236,10 @@ export default function LandingPage() {
                         sm:text-base
                       "
                     >
-                      {selectedMessage.description}
+                      {
+                        selectedMessage.description
+                      }
                     </motion.p>
-
-                    {/* Buttons */}
 
                     <div
                       className="
@@ -1098,8 +1252,6 @@ export default function LandingPage() {
                         gap-3
                       "
                     >
-                      {/* Again */}
-
                       <motion.button
                         type="button"
                         onClick={handleAgain}
@@ -1126,8 +1278,6 @@ export default function LandingPage() {
                       >
                         ✦ Again
                       </motion.button>
-
-                      {/* Close */}
 
                       <motion.button
                         type="button"

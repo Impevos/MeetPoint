@@ -1,8 +1,12 @@
 import { motion } from 'motion/react'
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+
 import EventCard from './EventCard'
 import Footer from './Footer'
 import TopNavBar from './TopNavBar'
+import DatePicker from './DatePicker'
+
 import {
   EVENTS,
   EVENT_CATEGORIES,
@@ -17,39 +21,75 @@ const PRICE_OPTIONS: {
   value: PriceFilter
   label: string
 }[] = [
-  { value: 'all', label: 'Any price' },
-  { value: 'free', label: 'Free' },
-  { value: 'paid', label: 'Paid' },
+  {
+    value: 'all',
+    label: 'Any price',
+  },
+  {
+    value: 'free',
+    label: 'Free',
+  },
+  {
+    value: 'paid',
+    label: 'Paid',
+  },
 ]
 
 const DATE_OPTIONS: {
   value: DateFilter
   label: string
 }[] = [
-  { value: 'any', label: 'Any date' },
-  { value: 'week', label: 'Next 7 days' },
-  { value: 'month', label: 'Next 30 days' },
+  {
+    value: 'any',
+    label: 'Any date',
+  },
+  {
+    value: 'week',
+    label: 'Next 7 days',
+  },
+  {
+    value: 'month',
+    label: 'Next 30 days',
+  },
 ]
 
 const SORT_OPTIONS: {
   value: SortOption
   label: string
 }[] = [
-  { value: 'popular', label: 'Most popular' },
-  { value: 'date', label: 'Soonest' },
-  { value: 'price', label: 'Lowest price' },
+  {
+    value: 'popular',
+    label: 'Most popular',
+  },
+  {
+    value: 'date',
+    label: 'Soonest',
+  },
+  {
+    value: 'price',
+    label: 'Lowest price',
+  },
 ]
 
 const POPULAR_COUNT = 3
 
 function daysFromToday(startDate: string) {
-  const start = new Date(`${startDate}T00:00:00`).getTime()
+  const start = new Date(
+    `${startDate}T00:00:00`,
+  ).getTime()
 
   const today = new Date()
-  today.setHours(0, 0, 0, 0)
+
+  today.setHours(
+    0,
+    0,
+    0,
+    0,
+  )
 
   return Math.round(
-    (start - today.getTime()) / 86_400_000,
+    (start - today.getTime()) /
+      86_400_000,
   )
 }
 
@@ -62,7 +102,12 @@ function FilterSection({
 }) {
   return (
     <motion.div
-      className="border-t border-slate-200/80 pt-5 mt-5"
+      className="
+        border-t
+        border-slate-200/80
+        pt-5
+        mt-5
+      "
       initial={{
         opacity: 0,
         y: 12,
@@ -75,28 +120,17 @@ function FilterSection({
         duration: 0.45,
       }}
     >
-      <div className="mb-3 flex items-center gap-2">
-        <span
-          className="
-            h-1.5
-            w-1.5
-            rounded-full
-            bg-violet-500
-            shadow-[0_0_8px_rgba(139,92,246,0.55)]
-          "
-        />
-
-        <h3
-          className="
-            text-[11px]
-            font-bold
-            uppercase
-            tracking-[0.16em]
-            text-slate-500
-          "
-        >
-          {title}
-        </h3>
+      <div
+        className="
+          mb-3
+          text-xs
+          font-bold
+          uppercase
+          tracking-wider
+          text-slate-400
+        "
+      >
+        {title}
       </div>
 
       <div className="space-y-1">
@@ -107,29 +141,105 @@ function FilterSection({
 }
 
 function BrowseEvents() {
-  const [search, setSearch] = useState('')
-  const [location, setLocation] = useState('')
-  const [categories, setCategories] = useState<EventCategory[]>([])
-  const [price, setPrice] = useState<PriceFilter>('all')
+  // =========================================================
+  // URL PARAMS
+  // =========================================================
+
+  const [searchParams] =
+    useSearchParams()
+
+  const initialSearch =
+    searchParams.get('search') ?? ''
+
+  const initialLocation =
+    searchParams.get('location') ?? ''
+
+  const initialDate =
+    searchParams.get('date')
+
+  // =========================================================
+  // INITIAL DATE
+  // =========================================================
+
+  const initialSelectedDate =
+    initialDate
+      ? (() => {
+          const parsedDate =
+            new Date(
+              `${initialDate}T00:00:00`,
+            )
+
+          return Number.isNaN(
+            parsedDate.getTime(),
+          )
+            ? undefined
+            : parsedDate
+        })()
+      : undefined
+
+  // =========================================================
+  // FILTER STATES
+  // =========================================================
+
+  const [search, setSearch] =
+    useState(initialSearch)
+
+  const [location, setLocation] =
+    useState(initialLocation)
+
+  const [categories, setCategories] =
+    useState<EventCategory[]>([])
+
+  const [price, setPrice] =
+    useState<PriceFilter>('all')
+
   const [dateRange, setDateRange] =
-    useState<DateFilter>('any')
+    useState<DateFilter>(
+      initialSelectedDate
+        ? 'any'
+        : 'any',
+    )
+
+  const [selectedDate, setSelectedDate] =
+    useState<Date | undefined>(
+      initialSelectedDate,
+    )
+
   const [sort, setSort] =
     useState<SortOption>('popular')
 
+  // =========================================================
+  // ACTIVE FILTERS
+  // =========================================================
+
   const hasActiveFilters =
-    search !== '' ||
-    location !== '' ||
+    search.trim() !== '' ||
+    location.trim() !== '' ||
     categories.length > 0 ||
     price !== 'all' ||
-    dateRange !== 'any'
+    dateRange !== 'any' ||
+    selectedDate !== undefined
 
-  function toggleCategory(category: EventCategory) {
+  // =========================================================
+  // CATEGORY
+  // =========================================================
+
+  function toggleCategory(
+    category: EventCategory,
+  ) {
     setCategories((current) =>
       current.includes(category)
-        ? current.filter((item) => item !== category)
+        ? current.filter(
+            (item) =>
+              item !== category,
+          )
         : [...current, category],
     )
   }
+
+  // =========================================================
+  // CLEAR
+  // =========================================================
 
   function clearFilters() {
     setSearch('')
@@ -137,124 +247,222 @@ function BrowseEvents() {
     setCategories([])
     setPrice('all')
     setDateRange('any')
+    setSelectedDate(undefined)
+    setSort('popular')
   }
 
-  const popularEvents = useMemo(
-    () =>
-      [...EVENTS]
-        .sort(
-          (a, b) =>
-            b.attendees - a.attendees,
-        )
-        .slice(0, POPULAR_COUNT),
-    [],
-  )
+  // =========================================================
+  // POPULAR EVENTS
+  // =========================================================
 
-  const visibleEvents = useMemo(() => {
-    const query = search
-      .trim()
-      .toLowerCase()
-
-    const locationQuery = location
-      .trim()
-      .toLowerCase()
-
-    const filtered = EVENTS.filter(
-      (event) => {
-        if (
-          query &&
-          !`${event.title} ${event.description}`
-            .toLowerCase()
-            .includes(query)
-        ) {
-          return false
-        }
-
-        if (
-          locationQuery &&
-          !event.location
-            .toLowerCase()
-            .includes(locationQuery)
-        ) {
-          return false
-        }
-
-        if (
-          categories.length > 0 &&
-          !categories.includes(
-            event.category,
+  const popularEvents =
+    useMemo(
+      () =>
+        [...EVENTS]
+          .sort(
+            (a, b) =>
+              b.attendees -
+              a.attendees,
           )
-        ) {
-          return false
-        }
-
-        if (
-          price === 'free' &&
-          event.price !== 0
-        ) {
-          return false
-        }
-
-        if (
-          price === 'paid' &&
-          event.price === 0
-        ) {
-          return false
-        }
-
-        if (dateRange !== 'any') {
-          const days = daysFromToday(
-            event.startDate,
-          )
-
-          const limit =
-            dateRange === 'week'
-              ? 7
-              : 30
-
-          if (
-            days < 0 ||
-            days > limit
-          ) {
-            return false
-          }
-        }
-
-        return true
-      },
+          .slice(
+            0,
+            POPULAR_COUNT,
+          ),
+      [],
     )
 
-    return filtered.sort((a, b) => {
-      if (sort === 'date') {
-        return a.startDate.localeCompare(
-          b.startDate,
+  // =========================================================
+  // FILTER EVENTS
+  // =========================================================
+
+  const visibleEvents =
+    useMemo(() => {
+      const query =
+        search
+          .trim()
+          .toLowerCase()
+
+      const locationQuery =
+        location
+          .trim()
+          .toLowerCase()
+
+      const filtered =
+        EVENTS.filter(
+          (event) => {
+            // -----------------------------------------------
+            // SEARCH
+            // -----------------------------------------------
+
+            if (
+              query &&
+              !`${event.title} ${event.description} ${event.category}`
+                .toLowerCase()
+                .includes(query)
+            ) {
+              return false
+            }
+
+            // -----------------------------------------------
+            // LOCATION
+            // -----------------------------------------------
+
+            if (
+              locationQuery &&
+              !event.location
+                .toLowerCase()
+                .includes(
+                  locationQuery,
+                )
+            ) {
+              return false
+            }
+
+            // -----------------------------------------------
+            // CATEGORY
+            // -----------------------------------------------
+
+            if (
+              categories.length >
+                0 &&
+              !categories.includes(
+                event.category,
+              )
+            ) {
+              return false
+            }
+
+            // -----------------------------------------------
+            // PRICE
+            // -----------------------------------------------
+
+            if (
+              price === 'free' &&
+              event.price !== 0
+            ) {
+              return false
+            }
+
+            if (
+              price === 'paid' &&
+              event.price === 0
+            ) {
+              return false
+            }
+
+            // -----------------------------------------------
+            // EXACT DATE FROM CALENDAR
+            // -----------------------------------------------
+
+            if (selectedDate) {
+              const year =
+                selectedDate.getFullYear()
+
+              const month =
+                String(
+                  selectedDate.getMonth() +
+                    1,
+                ).padStart(2, '0')
+
+              const day =
+                String(
+                  selectedDate.getDate(),
+                ).padStart(2, '0')
+
+              const selectedDateString =
+                `${year}-${month}-${day}`
+
+              if (
+                event.startDate !==
+                selectedDateString
+              ) {
+                return false
+              }
+            }
+
+            // -----------------------------------------------
+            // DATE RANGE
+            // -----------------------------------------------
+
+            if (
+              !selectedDate &&
+              dateRange !== 'any'
+            ) {
+              const days =
+                daysFromToday(
+                  event.startDate,
+                )
+
+              const limit =
+                dateRange ===
+                'week'
+                  ? 7
+                  : 30
+
+              if (
+                days < 0 ||
+                days > limit
+              ) {
+                return false
+              }
+            }
+
+            return true
+          },
         )
-      }
 
-      if (sort === 'price') {
-        return a.price - b.price
-      }
+      // =====================================================
+      // SORT
+      // =====================================================
 
-      return (
-        b.attendees - a.attendees
+      return filtered.sort(
+        (a, b) => {
+          if (
+            sort === 'date'
+          ) {
+            return a.startDate.localeCompare(
+              b.startDate,
+            )
+          }
+
+          if (
+            sort === 'price'
+          ) {
+            return (
+              a.price -
+              b.price
+            )
+          }
+
+          return (
+            b.attendees -
+            a.attendees
+          )
+        },
       )
-    })
-  }, [
-    search,
-    location,
-    categories,
-    price,
-    dateRange,
-    sort,
-  ])
+    }, [
+      search,
+      location,
+      categories,
+      price,
+      dateRange,
+      selectedDate,
+      sort,
+    ])
 
   return (
     <div className="min-h-screen flex flex-col">
+      {/* ===================================================
+          NAVBAR
+      =================================================== */}
+
       <TopNavBar />
 
       <main className="flex-grow flex flex-col items-center w-full">
+        {/* ===================================================
+            HEADER
+        =================================================== */}
 
-        {/* HEADER */}
         <section
           className="
             w-full
@@ -345,7 +553,10 @@ function BrowseEvents() {
               </motion.p>
             </div>
 
-            {/* SEARCH */}
+            {/* =================================================
+                SEARCH
+            ================================================= */}
+
             <motion.div
               initial={{
                 opacity: 0,
@@ -374,6 +585,8 @@ function BrowseEvents() {
                 border-outline-variant
               "
             >
+              {/* SEARCH */}
+
               <div
                 className="
                   flex-1
@@ -427,6 +640,8 @@ function BrowseEvents() {
               </div>
 
               <div className="hidden md:block w-[1px] h-8 bg-outline-variant" />
+
+              {/* LOCATION */}
 
               <div
                 className="
@@ -483,7 +698,10 @@ function BrowseEvents() {
           </div>
         </section>
 
-        {/* CONTENT */}
+        {/* ===================================================
+            CONTENT
+        =================================================== */}
+
         <div
           className="
             w-full
@@ -498,8 +716,10 @@ function BrowseEvents() {
             items-start
           "
         >
+          {/* =================================================
+              FILTER SIDEBAR
+          ================================================= */}
 
-          {/* FILTER SIDEBAR */}
           <motion.aside
             initial={{
               opacity: 0,
@@ -524,22 +744,17 @@ function BrowseEvents() {
               group
               relative
               w-full
-
               lg:sticky
               lg:top-20
-
               max-h-[calc(100vh-110px)]
-
               overflow-y-auto
               overflow-x-hidden
-
               bg-white
               border
               border-slate-200/80
               rounded-3xl
               shadow-sm
               p-6
-
               [&::-webkit-scrollbar]:w-1.5
               [&::-webkit-scrollbar-track]:bg-transparent
               [&::-webkit-scrollbar-thumb]:rounded-full
@@ -547,8 +762,6 @@ function BrowseEvents() {
               hover:[&::-webkit-scrollbar-thumb]:bg-violet-400
             "
           >
-
-            {/* Decorative glow */}
             <div
               className="
                 pointer-events-none
@@ -567,8 +780,8 @@ function BrowseEvents() {
             />
 
             <div className="relative z-10">
-
               {/* FILTER HEADER */}
+
               <div
                 className="
                   flex
@@ -629,7 +842,9 @@ function BrowseEvents() {
                 {hasActiveFilters && (
                   <motion.button
                     type="button"
-                    onClick={clearFilters}
+                    onClick={
+                      clearFilters
+                    }
                     initial={{
                       opacity: 0,
                       scale: 0.9,
@@ -658,7 +873,10 @@ function BrowseEvents() {
                 )}
               </div>
 
-              {/* CATEGORY */}
+              {/* =================================================
+                  CATEGORY
+              ================================================= */}
+
               <FilterSection title="Category">
                 {EVENT_CATEGORIES.map(
                   (
@@ -672,7 +890,9 @@ function BrowseEvents() {
 
                     return (
                       <motion.label
-                        key={category}
+                        key={
+                          category
+                        }
                         initial={{
                           opacity: 0,
                           x: -10,
@@ -691,61 +911,26 @@ function BrowseEvents() {
                         whileHover={{
                           x: 4,
                         }}
-                        className={`
-                          group/item
-                          relative
-                          flex
-                          items-center
-                          gap-3
-                          cursor-pointer
-                          rounded-xl
-                          px-3
-                          py-2.5
-                          text-sm
-                          transition-all
-                          duration-300
-                          ${
-                            selected
-                              ? 'bg-violet-50 text-violet-700'
-                              : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
-                          }
-                        `}
+                        className={`group/item relative flex items-center gap-3 cursor-pointer rounded-xl px-3 py-2.5 text-sm transition-all duration-300 ${
+                          selected
+                            ? 'bg-violet-50 text-violet-700'
+                            : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
+                        }`}
                       >
                         <span
-                          className={`
-                            absolute
-                            left-0
-                            h-5
-                            w-[3px]
-                            rounded-full
-                            bg-violet-500
-                            transition-all
-                            duration-300
-                            ${
-                              selected
-                                ? 'opacity-100 scale-y-100'
-                                : 'opacity-0 scale-y-0'
-                            }
-                          `}
+                          className={`absolute left-0 h-5 w-[3px] rounded-full bg-violet-500 transition-all duration-300 ${
+                            selected
+                              ? 'opacity-100 scale-y-100'
+                              : 'opacity-0 scale-y-0'
+                          }`}
                         />
 
                         <span
-                          className={`
-                            flex
-                            h-4
-                            w-4
-                            items-center
-                            justify-center
-                            rounded-md
-                            border
-                            transition-all
-                            duration-300
-                            ${
-                              selected
-                                ? 'border-violet-500 bg-violet-500 shadow-[0_0_10px_rgba(139,92,246,0.3)]'
-                                : 'border-slate-300 bg-white group-hover/item:border-violet-300'
-                            }
-                          `}
+                          className={`flex h-4 w-4 items-center justify-center rounded-md border transition-all duration-300 ${
+                            selected
+                              ? 'border-violet-500 bg-violet-500 shadow-[0_0_10px_rgba(139,92,246,0.3)]'
+                              : 'border-slate-300 bg-white group-hover/item:border-violet-300'
+                          }`}
                         >
                           <input
                             type="checkbox"
@@ -791,7 +976,10 @@ function BrowseEvents() {
                 )}
               </FilterSection>
 
-              {/* PRICE */}
+              {/* =================================================
+                  PRICE
+              ================================================= */}
+
               <FilterSection title="Price">
                 {PRICE_OPTIONS.map(
                   (
@@ -825,61 +1013,26 @@ function BrowseEvents() {
                         whileHover={{
                           x: 4,
                         }}
-                        className={`
-                          group/item
-                          relative
-                          flex
-                          items-center
-                          gap-3
-                          cursor-pointer
-                          rounded-xl
-                          px-3
-                          py-2.5
-                          text-sm
-                          transition-all
-                          duration-300
-                          ${
-                            selected
-                              ? 'bg-violet-50 text-violet-700'
-                              : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
-                          }
-                        `}
+                        className={`group/item relative flex items-center gap-3 cursor-pointer rounded-xl px-3 py-2.5 text-sm transition-all duration-300 ${
+                          selected
+                            ? 'bg-violet-50 text-violet-700'
+                            : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
+                        }`}
                       >
                         <span
-                          className={`
-                            absolute
-                            left-0
-                            h-5
-                            w-[3px]
-                            rounded-full
-                            bg-violet-500
-                            transition-all
-                            duration-300
-                            ${
-                              selected
-                                ? 'opacity-100 scale-y-100'
-                                : 'opacity-0 scale-y-0'
-                            }
-                          `}
+                          className={`absolute left-0 h-5 w-[3px] rounded-full bg-violet-500 transition-all duration-300 ${
+                            selected
+                              ? 'opacity-100 scale-y-100'
+                              : 'opacity-0 scale-y-0'
+                          }`}
                         />
 
                         <span
-                          className={`
-                            flex
-                            h-4
-                            w-4
-                            items-center
-                            justify-center
-                            rounded-full
-                            border
-                            transition-all
-                            duration-300
-                            ${
-                              selected
-                                ? 'border-violet-500 shadow-[0_0_10px_rgba(139,92,246,0.25)]'
-                                : 'border-slate-300 group-hover/item:border-violet-300'
-                            }
-                          `}
+                          className={`flex h-4 w-4 items-center justify-center rounded-full border transition-all duration-300 ${
+                            selected
+                              ? 'border-violet-500 shadow-[0_0_10px_rgba(139,92,246,0.25)]'
+                              : 'border-slate-300 group-hover/item:border-violet-300'
+                          }`}
                         >
                           <input
                             type="radio"
@@ -922,7 +1075,10 @@ function BrowseEvents() {
                 )}
               </FilterSection>
 
-              {/* DATE */}
+              {/* =================================================
+                  DATE
+              ================================================= */}
+
               <FilterSection title="Date">
                 {DATE_OPTIONS.map(
                   (
@@ -956,61 +1112,26 @@ function BrowseEvents() {
                         whileHover={{
                           x: 4,
                         }}
-                        className={`
-                          group/item
-                          relative
-                          flex
-                          items-center
-                          gap-3
-                          cursor-pointer
-                          rounded-xl
-                          px-3
-                          py-2.5
-                          text-sm
-                          transition-all
-                          duration-300
-                          ${
-                            selected
-                              ? 'bg-violet-50 text-violet-700'
-                              : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
-                          }
-                        `}
+                        className={`group/item relative flex items-center gap-3 cursor-pointer rounded-xl px-3 py-2.5 text-sm transition-all duration-300 ${
+                          selected
+                            ? 'bg-violet-50 text-violet-700'
+                            : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
+                        }`}
                       >
                         <span
-                          className={`
-                            absolute
-                            left-0
-                            h-5
-                            w-[3px]
-                            rounded-full
-                            bg-violet-500
-                            transition-all
-                            duration-300
-                            ${
-                              selected
-                                ? 'opacity-100 scale-y-100'
-                                : 'opacity-0 scale-y-0'
-                            }
-                          `}
+                          className={`absolute left-0 h-5 w-[3px] rounded-full bg-violet-500 transition-all duration-300 ${
+                            selected
+                              ? 'opacity-100 scale-y-100'
+                              : 'opacity-0 scale-y-0'
+                          }`}
                         />
 
                         <span
-                          className={`
-                            flex
-                            h-4
-                            w-4
-                            items-center
-                            justify-center
-                            rounded-full
-                            border
-                            transition-all
-                            duration-300
-                            ${
-                              selected
-                                ? 'border-violet-500 shadow-[0_0_10px_rgba(139,92,246,0.25)]'
-                                : 'border-slate-300 group-hover/item:border-violet-300'
-                            }
-                          `}
+                          className={`flex h-4 w-4 items-center justify-center rounded-full border transition-all duration-300 ${
+                            selected
+                              ? 'border-violet-500 shadow-[0_0_10px_rgba(139,92,246,0.25)]'
+                              : 'border-slate-300 group-hover/item:border-violet-300'
+                          }`}
                         >
                           <input
                             type="radio"
@@ -1018,11 +1139,15 @@ function BrowseEvents() {
                             checked={
                               selected
                             }
-                            onChange={() =>
+                            onChange={() => {
                               setDateRange(
                                 option.value,
                               )
-                            }
+
+                              setSelectedDate(
+                                undefined,
+                              )
+                            }}
                             className="sr-only"
                           />
 
@@ -1051,17 +1176,42 @@ function BrowseEvents() {
                     )
                   },
                 )}
+
+                {/* DATE PICKER */}
+
+                <div className="mt-3">
+                  <DatePicker
+                    selected={
+                      selectedDate
+                    }
+                    onSelect={(
+                      date,
+                    ) => {
+                      setSelectedDate(
+                        date,
+                      )
+
+                      if (date) {
+                        setDateRange(
+                          'any',
+                        )
+                      }
+                    }}
+                  />
+                </div>
               </FilterSection>
             </div>
           </motion.aside>
 
-          {/* EVENTS */}
-          <div className="flex flex-col space-y-stack-xl">
+          {/* =================================================
+              EVENTS
+          ================================================= */}
 
+          <div className="flex flex-col space-y-stack-xl">
             {/* POPULAR */}
+
             {!hasActiveFilters && (
               <section className="flex flex-col space-y-stack-lg">
-
                 <div
                   className="
                     flex
@@ -1138,8 +1288,8 @@ function BrowseEvents() {
             )}
 
             {/* ALL EVENTS */}
-            <section className="flex flex-col space-y-stack-lg">
 
+            <section className="flex flex-col space-y-stack-lg">
               <div
                 className="
                   flex
@@ -1226,7 +1376,9 @@ function BrowseEvents() {
                             option.value
                           }
                         >
-                          {option.label}
+                          {
+                            option.label
+                          }
                         </option>
                       ),
                     )}
@@ -1309,7 +1461,9 @@ function BrowseEvents() {
 
                   <button
                     type="button"
-                    onClick={clearFilters}
+                    onClick={
+                      clearFilters
+                    }
                     className="
                       mt-stack-sm
                       px-6
