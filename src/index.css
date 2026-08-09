@@ -138,3 +138,123 @@ input:-webkit-autofill:focus {
   background-color: #ffdad6;
   color: #93000a;
 }
+
+/* =========================================================
+   MeetPoint Motion Design
+========================================================= */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Animated grid */
+
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(
+      to right,
+      rgba(118, 117, 134, 0.08) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(118, 117, 134, 0.08) 1px,
+      transparent 1px
+    );
+
+  background-size: 28px 28px;
+}
+
+/* =========================================================
+   Soft floating animation
+========================================================= */
+
+@keyframes meetpoint-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.meetpoint-float {
+  animation: meetpoint-float 5s ease-in-out infinite;
+}
+
+/* =========================================================
+   Gradient movement
+========================================================= */
+
+@keyframes meetpoint-gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.meetpoint-gradient {
+  background-size: 200% 200%;
+  animation: meetpoint-gradient 7s ease infinite;
+}
+
+/* =========================================================
+   Glow pulse
+========================================================= */
+
+@keyframes meetpoint-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.8;
+    transform: scale(1.08);
+  }
+}
+
+.meetpoint-glow {
+  animation: meetpoint-glow 4s ease-in-out infinite;
+}
+
+/* =========================================================
+   Better focus states
+========================================================= */
+
+input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid rgba(124, 92, 255, 0.5);
+  outline-offset: 3px;
+}
+
+/* =========================================================
+   Reduced motion
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

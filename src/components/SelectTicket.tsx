@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import Footer from './Footer'
 import TopNavBar from './TopNavBar'
 import { formatPrice, getEventById } from '../data/events'
@@ -8,99 +8,374 @@ import { TICKET_TIERS, ticketPrice } from '../data/tickets'
 function SelectTicket() {
   const { eventId } = useParams()
   const navigate = useNavigate()
-  const event = eventId ? getEventById(eventId) : undefined
-  const [selected, setSelected] = useState(TICKET_TIERS[0].id)
 
-  if (!event) return <Navigate replace to="/events" />
+  const event = eventId ? getEventById(eventId) : undefined
+
+  const [selected, setSelected] = useState(TICKET_TIERS[0]?.id)
+
+  if (!event) {
+    return (
+      <div className="min-h-screen bg-surface flex flex-col">
+        <TopNavBar />
+
+        <main className="flex flex-1 items-center justify-center px-6 py-20">
+          <div className="text-center">
+            <span className="material-symbols-outlined text-[48px] text-outline">
+              event_busy
+            </span>
+
+            <h1 className="mt-4 text-2xl font-bold text-on-surface">
+              Event not found
+            </h1>
+
+            <Link
+              to="/events"
+              className="inline-flex mt-6 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-on-primary"
+            >
+              <span className="material-symbols-outlined text-[18px]">
+                arrow_back
+              </span>
+              Browse events
+            </Link>
+          </div>
+        </main>
+
+        <Footer />
+      </div>
+    )
+  }
+
+  const selectedTier = TICKET_TIERS.find(
+    (tier) => tier.id === selected,
+  )
+
+  if (!selectedTier) return null
+
+  const selectedPrice = ticketPrice(event.price, selectedTier)
 
   return (
-    <div className="font-body-md text-body-md bg-background min-h-screen flex flex-col pt-16">
+    <div className="min-h-screen bg-surface flex flex-col">
+      {/* NAVBAR */}
       <TopNavBar />
 
-      <main className="flex-grow w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-stack-lg pb-stack-xl">
-        <Link
-          to={`/events/${event.id}`}
-          className="inline-flex items-center gap-1 font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors mb-stack-md"
-        >
-          <span className="material-symbols-outlined text-[18px]">arrow_back</span> Back to event
-        </Link>
+      <main className="flex-grow w-full">
+        <div className="w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-8 pb-20">
 
-        <div className="flex flex-col space-y-stack-xs mb-stack-lg">
-          <p className="font-label-sm text-label-sm text-primary uppercase tracking-wider">Step 1 of 2 — ticket</p>
-          <h1 className="font-headline-lg text-headline-lg text-on-surface">Select your ticket</h1>
-          <p className="font-body-md text-body-md text-on-surface-variant">
-            {event.title} · {event.date} · {event.venue}
-          </p>
-        </div>
+          {/* BACK */}
+          <Link
+            to={`/events/${event.id}`}
+            className="
+              group
+              inline-flex
+              items-center
+              gap-2
+              text-sm
+              font-medium
+              text-on-surface-variant
+              hover:text-primary
+              transition-colors
+              mb-8
+            "
+          >
+            <span className="material-symbols-outlined text-[18px] transition-transform group-hover:-translate-x-1">
+              arrow_back
+            </span>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
-          <div className="lg:col-span-8 flex flex-col space-y-stack-md">
-            {TICKET_TIERS.map((tier) => {
-              const price = ticketPrice(event.price, tier)
-              const isSelected = selected === tier.id
-              return (
-                <label key={tier.id} className="block cursor-pointer">
-                  <div
-                    className={`flex items-start justify-between gap-stack-md p-stack-lg rounded-2xl border bg-surface-lowest shadow-glow transition-all ${
-                      isSelected
-                        ? 'border-primary ring-1 ring-primary'
-                        : 'border-outline-variant hover:border-primary hover:bg-surface-container-low'
-                    }`}
-                  >
-                    <div className="flex items-start gap-stack-md">
-                      <input
-                        type="radio"
-                        name="ticket-tier"
-                        value={tier.id}
-                        checked={isSelected}
-                        onChange={() => setSelected(tier.id)}
-                        className="mt-1 w-4 h-4 border-outline-variant text-primary focus:ring-primary accent-primary cursor-pointer"
-                      />
-                      <div>
-                        <div className="flex items-center gap-stack-sm">
-                          <p
-                            className={`font-label-md text-label-md ${isSelected ? 'text-primary' : 'text-on-surface'}`}
+            Back to event
+          </Link>
+
+          {/* HEADER */}
+          <div className="mb-10 max-w-3xl">
+            <div className="flex items-center gap-3 mb-4">
+              <span
+                className="
+                  inline-flex
+                  items-center
+                  rounded-full
+                  bg-primary-container
+                  px-3
+                  py-1
+                  text-xs
+                  font-bold
+                  uppercase
+                  tracking-wider
+                  text-on-primary-container
+                "
+              >
+                Step 1 of 2
+              </span>
+
+              <span className="text-sm text-on-surface-variant">
+                Choose your ticket
+              </span>
+            </div>
+
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-on-surface">
+              Select your ticket
+            </h1>
+
+            <p className="mt-4 text-base leading-7 text-on-surface-variant">
+              Choose the ticket that works best for you.
+            </p>
+
+            <div className="mt-5 flex flex-wrap items-center gap-3 text-sm text-on-surface-variant">
+              <span className="font-semibold text-on-surface">
+                {event.title}
+              </span>
+
+              <span className="text-outline">•</span>
+
+              <span>{event.date}</span>
+
+              <span className="text-outline">•</span>
+
+              <span>{event.venue}</span>
+            </div>
+          </div>
+
+          {/* CONTENT */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            {/* LEFT — TICKETS */}
+            <section className="lg:col-span-8">
+
+              <div className="mb-4">
+                <h2 className="text-xl font-bold text-on-surface">
+                  Available tickets
+                </h2>
+
+                <p className="mt-1 text-sm text-on-surface-variant">
+                  Select one option to continue.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-4">
+                {TICKET_TIERS.map((tier) => {
+                  const price = ticketPrice(event.price, tier)
+                  const isSelected = selected === tier.id
+
+                  return (
+                    <button
+                      key={tier.id}
+                      type="button"
+                      onClick={() => setSelected(tier.id)}
+                      className={`
+                        group
+                        relative
+                        w-full
+                        text-left
+                        rounded-2xl
+                        border
+                        p-5
+                        md:p-6
+                        transition-all
+                        duration-200
+                        ${
+                          isSelected
+                            ? 'border-primary bg-primary/5 shadow-[0_8px_30px_rgba(96,99,238,0.12)]'
+                            : 'border-outline-variant bg-surface-lowest hover:border-primary/50 hover:-translate-y-0.5'
+                        }
+                      `}
+                    >
+                      {/* Selected indicator */}
+                      <div
+                        className={`
+                          absolute
+                          right-5
+                          top-5
+                          flex
+                          h-6
+                          w-6
+                          items-center
+                          justify-center
+                          rounded-full
+                          border-2
+                          transition-all
+                          ${
+                            isSelected
+                              ? 'border-primary bg-primary'
+                              : 'border-outline-variant bg-transparent'
+                          }
+                        `}
+                      >
+                        {isSelected && (
+                          <span className="material-symbols-outlined text-[15px] text-on-primary">
+                            check
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="pr-10">
+
+                        {/* TITLE */}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3
+                            className={`
+                              text-lg
+                              font-bold
+                              ${
+                                isSelected
+                                  ? 'text-primary'
+                                  : 'text-on-surface'
+                              }
+                            `}
                           >
                             {tier.name}
-                          </p>
+                          </h3>
+
                           {tier.badge && (
-                            <span className="bg-primary-container text-on-primary-container px-2 py-0.5 rounded-full font-label-sm text-label-sm">
+                            <span
+                              className="
+                                rounded-full
+                                bg-primary-container
+                                px-2.5
+                                py-1
+                                text-[10px]
+                                font-bold
+                                uppercase
+                                tracking-wider
+                                text-on-primary-container
+                              "
+                            >
                               {tier.badge}
                             </span>
                           )}
                         </div>
-                        <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">{tier.description}</p>
-                      </div>
-                    </div>
-                    <p className="font-headline-md text-headline-md text-on-surface shrink-0">{formatPrice(price)}</p>
-                  </div>
-                </label>
-              )
-            })}
-          </div>
 
-          <aside className="lg:col-span-4 w-full lg:sticky lg:top-24">
-            <div className="bg-surface-lowest rounded-2xl border border-outline-variant p-stack-lg shadow-modal flex flex-col space-y-stack-md">
-              <h3 className="font-headline-md text-headline-md text-on-surface">Summary</h3>
-              <div className="flex items-center justify-between font-body-md text-body-md text-on-surface-variant pt-stack-md border-t border-outline-variant">
-                <span>Ticket</span>
-                <span className="text-on-surface">{TICKET_TIERS.find((tier) => tier.id === selected)?.name}</span>
+                        {/* DESCRIPTION */}
+                        <p className="mt-2 max-w-2xl text-sm leading-6 text-on-surface-variant">
+                          {tier.description}
+                        </p>
+
+                        {/* PRICE */}
+                        <div className="mt-5 flex items-end gap-2">
+                          <span className="text-2xl font-bold text-on-surface">
+                            {formatPrice(price)}
+                          </span>
+
+                          {price === 0 && (
+                            <span className="pb-1 text-xs font-medium text-on-surface-variant">
+                              Free entry
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </button>
+                  )
+                })}
               </div>
-              <div className="flex items-center justify-between font-body-md text-body-md text-on-surface-variant">
-                <span>Total</span>
-                <span className="font-headline-md text-headline-md text-on-surface">
-                  {formatPrice(ticketPrice(event.price, TICKET_TIERS.find((tier) => tier.id === selected)!))}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => navigate(`/events/${event.id}/payment?ticket=${selected}`)}
-                className="w-full h-14 rounded-xl bg-primary text-on-primary font-label-md text-label-md hover:shadow-[0_4px_12px_rgba(96,99,238,0.3)] transition-all"
+            </section>
+
+            {/* RIGHT — SUMMARY */}
+            <aside className="lg:col-span-4 w-full lg:sticky lg:top-24">
+
+              <div
+                className="
+                  overflow-hidden
+                  rounded-3xl
+                  border
+                  border-outline-variant
+                  bg-surface-lowest
+                  shadow-[0_15px_45px_rgba(15,23,42,0.08)]
+                "
               >
-                Continue to payment
-              </button>
-            </div>
-          </aside>
+
+                {/* SUMMARY HEADER */}
+                <div className="p-6 md:p-7">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xl font-bold text-on-surface">
+                      Summary
+                    </h2>
+
+                    <span className="material-symbols-outlined text-primary">
+                      receipt_long
+                    </span>
+                  </div>
+
+                  <p className="mt-1 text-sm text-on-surface-variant">
+                    Your selected ticket
+                  </p>
+                </div>
+
+                {/* SELECTED TICKET */}
+                <div className="mx-6 rounded-2xl bg-surface-container-low p-5">
+
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-primary">
+                        Ticket
+                      </p>
+
+                      <h3 className="mt-1 text-base font-bold text-on-surface">
+                        {selectedTier.name}
+                      </h3>
+                    </div>
+
+                    <span className="material-symbols-outlined text-primary">
+                      confirmation_number
+                    </span>
+                  </div>
+
+                  <p className="mt-3 text-sm leading-6 text-on-surface-variant">
+                    {selectedTier.description}
+                  </p>
+                </div>
+
+                {/* TOTAL */}
+                <div className="mt-6 border-t border-outline-variant px-6 pt-5 pb-6 md:px-7">
+
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-on-surface-variant">
+                      Total
+                    </span>
+
+                    <span className="text-2xl font-bold text-on-surface">
+                      {formatPrice(selectedPrice)}
+                    </span>
+                  </div>
+
+                  {/* CTA */}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate(
+                        `/events/${event.id}/payment?ticket=${selected}`,
+                      )
+                    }
+                    className="
+                      mt-6
+                      flex
+                      h-14
+                      w-full
+                      items-center
+                      justify-center
+                      gap-2
+                      rounded-xl
+                      bg-primary
+                      text-sm
+                      font-bold
+                      text-on-primary
+                      transition-all
+                      duration-300
+                      hover:-translate-y-0.5
+                      hover:shadow-[0_8px_24px_rgba(96,99,238,0.25)]
+                      active:translate-y-0
+                    "
+                  >
+                    Continue to payment
+
+                    <span className="material-symbols-outlined text-[18px]">
+                      arrow_forward
+                    </span>
+                  </button>
+
+                  <p className="mt-4 text-center text-[11px] leading-5 text-on-surface-variant">
+                    You can review your selection before completing your booking.
+                  </p>
+                </div>
+              </div>
+            </aside>
+          </div>
         </div>
       </main>
 
