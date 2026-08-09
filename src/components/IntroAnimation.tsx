@@ -1,13 +1,7 @@
 import { motion } from 'motion/react'
 import { DotLottieReact } from '@lottiefiles/dotlottie-react'
 
-type IntroAnimationProps = {
-  onComplete: () => void
-}
-
-export default function IntroAnimation({
-  onComplete,
-}: IntroAnimationProps) {
+export default function IntroAnimation() {
   return (
     <motion.div
       initial={{

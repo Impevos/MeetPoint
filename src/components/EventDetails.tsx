@@ -267,6 +267,11 @@ function EventDetails() {
     },
   )
 
+  // Aşağıdaki erken return'dan sonra hook çağrılamaz, bu yüzden hero bölümündeki
+  // yumuşak ışık için kullanılan değerler de burada türetiliyor.
+  const glowX = useTransform(mouseX, [-0.5, 0.5], [-20, 20])
+  const glowY = useTransform(mouseY, [-0.5, 0.5], [-15, 15])
+
   if (!event) {
     return <EventNotFound />
   }
@@ -471,8 +476,8 @@ function EventDetails() {
 
             <motion.div
               style={{
-                x: useTransform(mouseX, [-0.5, 0.5], [-20, 20]),
-                y: useTransform(mouseY, [-0.5, 0.5], [-15, 15]),
+                x: glowX,
+                y: glowY,
               }}
               className="
                 pointer-events-none
