@@ -27,6 +27,7 @@ import OrganizerOnboarding from './components/OrganizerOnboarding'
 
 import WorkerRoute from './components/WorkerRoute'
 import UserProfile from './components/UserProfile'
+import EventAssistant from './components/EventAssistant'
 
 function App() {
   const [showIntro, setShowIntro] = useState(true)
@@ -118,6 +119,8 @@ function App() {
 
           <Route path="/dashboard" element={<UserProfile />} />
         </Routes>
+
+        {!showIntro && <EventAssistant />}
       </div>
     </>
   )
