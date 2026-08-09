@@ -62,131 +62,65 @@ function App() {
               LANDING
           ========================= */}
 
-          <Route
-            path="/"
-            element={<LandingPage />}
-          />
+          <Route path="/" element={<LandingPage />} />
 
           {/* =========================
               AUTH ROUTES
           ========================= */}
 
-          <Route
-            path="/login"
-            element={<Login />}
-          />
+          <Route path="/login" element={<Login />}/>
 
-          <Route
-            path="/signup"
-            element={<SignUp />}
-          />
+          <Route path="/signup" element={<SignUp />}/>
 
-          <Route
-            path="/forgot-password"
-            element={<ForgotPassword />}
-          />
+          <Route path="/forgot-password" element={<ForgotPassword />}/>
 
-          <Route
-            path="/reset-password"
-            element={<ResetPassword />}
-          />
+          <Route path="/reset-password" element={<ResetPassword />}/>
 
-          <Route
-            path="/organizer-onboarding"
-            element={<OrganizerOnboarding />}
-          />
+          <Route path="/organizer-onboarding" element={<OrganizerOnboarding />} />
 
           {/* =========================
               ADMIN ROUTES
           ========================= */}
 
-          <Route
-            path="/admin"
-            element={<AdminRoute />}
-          >
-            <Route
-              index
-              element={<AdminPanel />}
-            />
+          <Route path="/admin" element={<AdminRoute />}  >
+            <Route index element={<AdminPanel />}/>
 
-            <Route
-              path="users"
-              element={<AdminUsers />}
-            />
+            <Route path="users" element={<AdminUsers />} />
 
-            <Route
-              path="workers"
-              element={<AdminWorkers />}
-            />
+            <Route path="workers" element={<AdminWorkers />} />
 
-            <Route
-              path="events"
-              element={<AdminEvents />}
-            />
+            <Route path="events" element={<AdminEvents />} />
 
-            <Route
-              path="finance"
-              element={<AdminFinance />}
-            />
+            <Route path="finance" element={<AdminFinance />}  />
 
-            <Route
-              path="reports"
-              element={<AdminReports />}
-            />
+            <Route path="reports" element={<AdminReports />} />
 
-            <Route
-              path="settings"
-              element={<AdminSettings />}
-            />
+            <Route path="settings" element={<AdminSettings />} />
           </Route>
 
           {/* =========================
               EVENT ROUTES
           ========================= */}
 
-          <Route
-            path="/events"
-            element={<BrowseEvents />}
-          />
+          <Route path="/events" element={<BrowseEvents />} />
 
-          <Route
-            path="/events/:eventId"
-            element={<EventDetails />}
-          />
+          <Route path="/events/:eventId" element={<EventDetails />} />
 
-          <Route
-            path="/events/:eventId/tickets"
-            element={<SelectTicket />}
-          />
+          <Route path="/events/:eventId/tickets" element={<SelectTicket />} />
 
-          <Route
-            path="/events/:eventId/payment"
-            element={<PaymentInformation />}
-          />
+          <Route path="/events/:eventId/payment" element={<PaymentInformation />}        />
 
           {/* =========================
               OTHER ROUTES
           ========================= */}
 
-          <Route
-            path="/organizer-faq"
-            element={<OrganizerFaq />}
-          />
+          <Route path="/organizer-faq" element={<OrganizerFaq />} />
 
-          <Route
-            path="/help"
-            element={<HelpCenter />}
-          />
+          <Route path="/help" element={<HelpCenter />} />
 
-          <Route
-            path="/worker"
-            element={<WorkerRoute />}
-          />
+          <Route path="/worker" element={<WorkerRoute />}/>
 
-          <Route
-            path="/dashboard"
-            element={<UserProfile />}
-          />
+          <Route path="/dashboard" element={<UserProfile />} />
         </Routes>
       </div>
     </>
