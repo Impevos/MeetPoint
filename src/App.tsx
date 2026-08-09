@@ -43,11 +43,7 @@ function App() {
 
   return (
     <>
-      {showIntro && (
-        <IntroAnimation
-          onComplete={() => setShowIntro(false)}
-        />
-      )}
+      {showIntro && <IntroAnimation />}
 
       <div
         className={`
