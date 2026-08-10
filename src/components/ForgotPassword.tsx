@@ -1,34 +1,23 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-
-
+import { LogoMark } from "./Logo";
 
 export default function ForgotPassword() {
-
-
   const [email, setEmail] = useState("");
-
   const [error, setError] = useState("");
-
   const [message, setMessage] = useState("");
-
   const [loading, setLoading] = useState(false);
 
+  const navigate = useNavigate();
 
   async function resetPassword() {
-
-
     setError("");
     setMessage("");
 
-
-
     if (!email) {
-
       setError("Please enter your email address.");
-
       return;
-
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -40,453 +29,302 @@ export default function ForgotPassword() {
 
     setLoading(true);
 
-
-
-    const { error } = await supabase.auth.resetPasswordForEmail(
-      email,
-      {
-        redirectTo: `${window.location.origin}/reset-password`,
-      }
-    );
-
-
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
 
     setLoading(false);
 
-
-
     if (error) {
+      console.log(error);
 
-  console.log(error);
+      if (error.message.toLowerCase().includes("rate limit")) {
+        setError(
+          "Too many reset requests. Please wait a few minutes and try again.",
+        );
+      } else {
+        setError(error.message);
+      }
 
-  if (error.message.toLowerCase().includes("rate limit")) {
-    setError("Too many reset requests. Please wait a few minutes and try again.");
-  } else {
-    setError(error.message);
+      return;
+    }
+
+    setMessage(
+      "If an account exists for this email, a password reset link has been sent.",
+    );
   }
 
-} else {
+  return (
+    <div className="min-h-screen bg-slate-50 lg:grid lg:grid-cols-2">
+      {/* =====================================================
+          LEFT SIDE — EVENT VISUAL
+      ====================================================== */}
 
-  setMessage(
-    "If an account exists for this email, a password reset link has been sent."
+      <div className="relative hidden min-h-screen overflow-hidden lg:block">
+        <img
+          src="https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1600&q=90"
+          alt="People enjoying an event"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+
+        {/* Soft overlay */}
+        <div className="absolute inset-0 bg-slate-950/20" />
+
+        {/* Bottom gradient */}
+        <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent" />
+
+        {/* Bottom content */}
+        <div className="absolute inset-x-0 bottom-0 p-10 xl:p-14">
+          <div className="max-w-xl">
+            <span className="mb-4 block text-xs font-bold uppercase tracking-[0.15em] text-white/80">
+              DISCOVER · CONNECT · EXPERIENCE
+            </span>
+
+            <h1 className="text-4xl font-bold leading-tight tracking-tight text-white xl:text-5xl">
+              Find your next
+              <br />
+              <span className="text-violet-200">experience.</span>
+            </h1>
+
+            <p className="mt-5 max-w-md text-[15px] leading-7 text-white/75">
+              Discover events that match your interests, connect with new
+              people, and make every experience memorable.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* =====================================================
+          RIGHT SIDE — FORGOT PASSWORD
+      ====================================================== */}
+
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-10 sm:px-10 lg:px-12 xl:px-20">
+        <div className="w-full max-w-md">
+          {/* BRAND */}
+
+          <div className="mb-10 flex items-center gap-3">
+            <div
+              className="
+                flex
+                h-11
+                w-11
+                items-center
+                justify-center
+                rounded-xl
+                bg-violet-600
+                text-white
+                shadow-sm
+                shadow-violet-500/20
+              "
+            >
+              <LogoMark />
+            </div>
+
+            <span className="text-xl font-bold tracking-tight text-violet-600">
+              MeetPoint
+            </span>
+          </div>
+
+          {/* HEADER */}
+
+          <div className="mb-8">
+            <span className="mb-3 block text-xs font-bold uppercase tracking-[0.15em] text-violet-600">
+              ACCOUNT RECOVERY
+            </span>
+
+            <h2 className="text-3xl font-bold tracking-tight text-slate-900">
+              Forgot your password?
+            </h2>
+
+            <p className="mt-2 text-sm leading-6 text-slate-500">
+              Enter your email address and we&apos;ll send you a link to reset
+              your password.
+            </p>
+          </div>
+
+          {/* FORM */}
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              resetPassword();
+            }}
+            className="space-y-5"
+          >
+            {/* EMAIL */}
+
+            <div>
+              <label
+                htmlFor="email"
+                className="mb-2 block text-sm font-semibold text-slate-900"
+              >
+                Email
+              </label>
+
+              <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                placeholder="info@gmail.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="
+                  h-12
+                  w-full
+                  rounded-xl
+                  border
+                  border-slate-200
+                  bg-white
+                  px-4
+                  text-sm
+                  text-slate-900
+                  placeholder:text-slate-400
+                  outline-none
+                  transition-all
+                  duration-300
+                  focus:border-violet-600
+                  focus:ring-4
+                  focus:ring-violet-600/10
+                "
+              />
+            </div>
+
+            {/* ERROR */}
+
+            {error && (
+              <div
+                className="
+                  flex
+                  items-start
+                  gap-3
+                  rounded-xl
+                  border
+                  border-red-200
+                  bg-red-50
+                  px-4
+                  py-3
+                "
+              >
+                <span className="material-symbols-outlined mt-0.5 text-[19px] text-red-500">
+                  error
+                </span>
+
+                <p className="text-sm leading-5 text-red-600">{error}</p>
+              </div>
+            )}
+
+            {/* SUCCESS */}
+
+            {message && (
+              <div
+                className="
+                  flex
+                  items-start
+                  gap-3
+                  rounded-xl
+                  border
+                  border-green-200
+                  bg-green-50
+                  px-4
+                  py-3
+                "
+              >
+                <span className="material-symbols-outlined mt-0.5 text-[19px] text-green-600">
+                  check_circle
+                </span>
+
+                <p className="text-sm leading-5 text-green-700">
+                  {message}
+                </p>
+              </div>
+            )}
+
+            {/* RESET BUTTON */}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="
+                group
+                flex
+                h-12
+                w-full
+                items-center
+                justify-center
+                gap-2
+                rounded-xl
+                bg-violet-600
+                px-5
+                text-sm
+                font-semibold
+                text-white
+                shadow-sm
+                transition-all
+                duration-300
+                hover:-translate-y-0.5
+                hover:bg-violet-700
+                hover:shadow-lg
+                hover:shadow-violet-500/20
+                disabled:cursor-not-allowed
+                disabled:opacity-60
+                disabled:hover:translate-y-0
+              "
+            >
+              {loading ? (
+                <>
+                  <span className="material-symbols-outlined animate-spin text-[18px]">
+                    progress_activity
+                  </span>
+
+                  Sending...
+                </>
+              ) : (
+                <>
+                  Send Reset Link
+
+                  <span className="material-symbols-outlined text-[18px] transition-transform duration-300 group-hover:translate-x-1">
+                    arrow_forward
+                  </span>
+                </>
+              )}
+            </button>
+          </form>
+
+          {/* BACK TO LOGIN */}
+
+          <div className="mt-8 border-t border-slate-200 pt-6 text-center">
+            <button
+              type="button"
+              onClick={() => navigate("/login")}
+              className="
+                group
+                inline-flex
+                items-center
+                gap-1.5
+                text-sm
+                font-semibold
+                text-violet-600
+                transition-colors
+                hover:text-violet-700
+              "
+            >
+              <span className="material-symbols-outlined text-[17px] transition-transform duration-300 group-hover:-translate-x-1">
+                arrow_back
+              </span>
+
+              Back to Login
+            </button>
+          </div>
+
+          {/* MOBILE FOOTER */}
+
+          <div className="mt-10 text-center lg:hidden">
+            <p className="text-xs text-slate-400">
+              MeetPoint · Discover your next experience
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
   );
-
-}
-
-
-  }
-
-
-
-
-return (
-
-<div className="min-h-screen bg-background flex">
-
-
-{/* LEFT PANEL */}
-
-<div
-className="
-hidden
-lg:flex
-lg:w-1/2
-relative
-overflow-hidden
-items-center
-justify-center
-bg-surface-container-low
-"
->
-
-
-
-<div
-className="
-absolute
--top-32
--left-32
-w-96
-h-96
-rounded-full
-bg-primary/10
-blur-3xl
-"
-/>
-
-
-<div
-className="
-absolute
-bottom-0
-right-0
-w-[420px]
-h-[420px]
-rounded-full
-bg-primary/10
-blur-3xl
-"
-/>
-
-{/* Abstract Shapes */}
-
-<div 
-className="
-absolute 
-inset-0 
-flex 
-items-center 
-justify-center 
-opacity-40
-"
->
-
-
-<div className="
-relative 
-w-[420px] 
-h-[420px]
-">
-
-
-<div 
-className="
-absolute 
-inset-0 
-rounded-full 
-border 
-border-primary/20
-"
-/>
-
-
-<div 
-className="
-absolute 
-top-10 
-left-10 
-w-24 
-h-24 
-rounded-full 
-border 
-border-primary/30
-"
-/>
-
-
-<div 
-className="
-absolute 
-bottom-10 
-right-10 
-w-20 
-h-20 
-rounded-full 
-border 
-border-primary/30
-"
-/>
-
-
-
-<div 
-className="
-absolute 
-top-24 
-right-16 
-w-4 
-h-4 
-rounded-full 
-bg-primary
-"
-/>
-
-
-
-<div 
-className="
-absolute 
-bottom-20 
-left-20 
-w-3 
-h-3 
-rounded-full 
-bg-primary
-"
-/>
-
-
-
-<div 
-className="
-absolute 
-left-1/2 
-top-1/2 
--translate-x-1/2 
--translate-y-1/2 
-w-44 
-h-44 
-rounded-full 
-bg-primary/10
-"
-/>
-
-
-</div>
-
-
-</div>
-
-
-<div className="relative z-10">
-
-<h1
-className="
-text-7xl
-font-bold
-tracking-tight
-text-primary
-"
->
-
-MeetPoint
-
-</h1>
-
-</div>
-
-
-
-</div>
-
-
-
-
-
-{/* RIGHT PANEL */}
-
-
-
-<div
-className="
-flex-1
-flex
-items-center
-justify-center
-px-6
-py-10
-"
->
-
-
-
-<div
-className="
-w-full
-max-w-md
-rounded-2xl
-bg-surface-container-lowest
-border
-border-outline-variant
-shadow-xl
-p-10
-"
->
-
-
-
-
-<h2
-className="
-text-3xl
-font-semibold
-text-on-surface
-mb-2
-"
->
-
-Forgot Password?
-
-</h2>
-
-
-
-
-<p
-className="
-text-on-surface-variant
-mb-8
-"
->
-
-Enter your email and we will send you a reset link.
-
-</p>
-
-
-
-
-
-
-<div className="mb-6">
-
-
-<label
-htmlFor="email"
-className="
-block
-mb-2
-text-sm
-font-medium
-text-on-surface
-"
->
-
-Email
-
-</label>
-
-
-
-<input
-
-id="email"
-
-type="email"
-
-placeholder="info@gmail.com"
-
-value={email}
-
-onChange={(e)=>setEmail(e.target.value)}
-
-className="
-w-full
-h-12
-rounded-lg
-border
-border-outline-variant
-bg-surface-container-low
-px-4
-focus:outline-none
-focus:ring-4
-focus:ring-primary/20
-focus:border-primary
-transition
-"
-
-/>
-
-
-</div>
-
-
-
-
-
-
-
-{
-error &&
-
-<div
-className="
-mb-4
-rounded-lg
-bg-error-container
-px-4
-py-3
-"
->
-
-<p className="text-sm text-on-error-container">
-
-{error}
-
-</p>
-
-</div>
-
-}
-
-
-
-
-
-
-{
-message &&
-
-<div
-className="
-mb-4
-rounded-lg
-bg-secondary-container
-px-4
-py-3
-"
->
-
-<p className="text-sm text-on-secondary-container">
-
-{message}
-
-</p>
-
-</div>
-
-}
-
-
-
-
-
-
-<button
-
-type="button"
-
-onClick={resetPassword}
-
-disabled={loading}
-
-className="
-w-full
-h-12
-rounded-lg
-bg-primary
-text-on-primary
-font-semibold
-hover:opacity-90
-transition
-"
-
->
-
-{
-loading
-?
-"Sending..."
-:
-"Send Reset Link"
-}
-
-
-</button>
-
-
-
-</div>
-
-
-
-</div>
-
-
-
-
-</div>
-
-)
-
 }
