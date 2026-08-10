@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
+import CapacityMeter from './CapacityMeter'
 import {
   formatAttendees,
   formatPrice,
@@ -52,8 +53,6 @@ export default function EventCard({
   showAttendees = false,
 }: EventCardProps) {
   const categoryStyle = CATEGORY_STYLES[event.category]
-
-  const isFull = event.attendees >= event.capacity
 
   return (
     <motion.article
@@ -596,33 +595,29 @@ export default function EventCard({
                 <span>{event.venue}</span>
               </div>
             )}
+          </motion.div>
 
-            {isFull && (
-              <motion.span
-                className="
-                  rounded-full
-                  bg-red-50
-                  px-2.5
-                  py-1
-                  text-[11px]
-                  font-bold
-                  text-red-600
-                "
-                initial={{
-                  opacity: 0,
-                  scale: 0.8,
-                }}
-                animate={{
-                  opacity: 1,
-                  scale: 1,
-                }}
-                transition={{
-                  duration: 0.35,
-                }}
-              >
-                Sold out
-              </motion.span>
-            )}
+          {/* Capacity */}
+          <motion.div
+            className="
+              mt-4
+              border-t
+              border-slate-100
+              pt-4
+            "
+            initial={{
+              opacity: 0,
+            }}
+            whileInView={{
+              opacity: 1,
+            }}
+            viewport={{ once: true }}
+            transition={{
+              delay: 0.44,
+              duration: 0.45,
+            }}
+          >
+            <CapacityMeter event={event} />
           </motion.div>
         </div>
 
