@@ -1,10 +1,14 @@
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import CapacityMeter from './CapacityMeter'
+import EventCountdown from './EventCountdown'
 import Footer from './Footer'
+import ShareButton from './ShareButton'
 import TopNavBar from './TopNavBar'
 import {
   formatAttendees,
   formatPrice,
+  getCapacityInfo,
   getEventById,
 } from '../data/events'
 
@@ -278,23 +282,7 @@ function EventDetails() {
 
   const joinedCount = event.attendees
 
-  const spotsLeft = Math.max(
-    event.capacity - joinedCount,
-    0,
-  )
-
-  const filledPercent = Math.min(
-    Math.round(
-      (joinedCount / event.capacity) * 100,
-    ),
-    100,
-  )
-
-  const isFull = spotsLeft === 0
-
-  const almostFull =
-    !isFull &&
-    spotsLeft <= event.capacity * 0.1
+  const { isFull } = getCapacityInfo(event)
 
   function handleHeroMouseMove(
     mouseEvent: React.MouseEvent<HTMLElement>,
@@ -352,6 +340,13 @@ function EventDetails() {
           transition={{
             duration: 0.45,
           }}
+          className="
+            mb-6
+            flex
+            items-center
+            justify-between
+            gap-4
+          "
         >
           <Link
             to="/events"
@@ -366,7 +361,6 @@ function EventDetails() {
               transition-colors
               duration-300
               hover:text-violet-600
-              mb-6
             "
           >
             <span
@@ -383,6 +377,11 @@ function EventDetails() {
 
             Back to events
           </Link>
+
+          <ShareButton
+            title={event.title}
+            text={`${event.title} — ${event.date} at ${event.venue}, ${event.location}`}
+          />
         </motion.div>
 
         {/* HERO */}
@@ -1100,6 +1099,12 @@ function EventDetails() {
             >
               <div className="p-6 md:p-7">
 
+                {/* COUNTDOWN */}
+
+                <div className="mb-6">
+                  <EventCountdown startDate={event.startDate} />
+                </div>
+
                 {/* PRICE */}
 
                 <div
@@ -1158,95 +1163,10 @@ function EventDetails() {
                     pt-6
                   "
                 >
-                  <div
-                    className="
-                      flex
-                      items-center
-                      justify-between
-                      text-xs
-                      font-medium
-                      text-slate-500
-                    "
-                  >
-                    <span>
-                      {joinedCount} of {event.capacity} joined
-                    </span>
-
-                    <span className="font-bold text-slate-700">
-                      {filledPercent}%
-                    </span>
-                  </div>
-
-                  <div
-                    className="
-                      mt-3
-                      h-2
-                      w-full
-                      overflow-hidden
-                      rounded-full
-                      bg-slate-100
-                    "
-                  >
-                    <motion.div
-                      initial={{
-                        width: 0,
-                      }}
-                      animate={{
-                        width: `${filledPercent}%`,
-                      }}
-                      transition={{
-                        delay: 0.45,
-                        duration: 0.9,
-                        ease: [
-                          0.16,
-                          1,
-                          0.3,
-                          1,
-                        ],
-                      }}
-                      className={`
-                        h-full
-                        rounded-full
-                        ${
-                          isFull
-                            ? 'bg-red-500'
-                            : 'bg-violet-600'
-                        }
-                      `}
-                    />
-                  </div>
-
-                  <div className="mt-3">
-                    {isFull ? (
-                      <span
-                        className="
-                          text-xs
-                          font-semibold
-                          text-red-600
-                        "
-                      >
-                        This event has reached its limit
-                      </span>
-                    ) : (
-                      <span
-                        className={`
-                          text-xs
-                          font-semibold
-                          ${
-                            almostFull
-                              ? 'text-orange-500'
-                              : 'text-slate-500'
-                          }
-                        `}
-                      >
-                        {spotsLeft}{' '}
-                        {spotsLeft === 1
-                          ? 'spot'
-                          : 'spots'}{' '}
-                        left
-                      </span>
-                    )}
-                  </div>
+                  <CapacityMeter
+                    event={event}
+                    variant="full"
+                  />
                 </div>
 
                 {/* CTA */}

@@ -385,3 +385,35 @@ export function formatAttendees(attendees: number) {
     ? `${(attendees / 1000).toFixed(1)}k`
     : `${attendees}`
 }
+
+export type CapacityInfo = {
+  /** Kalan kontenjan — kapasite aşılmışsa 0 */
+  spotsLeft: number
+  /** 0-100 arası, yuvarlanmış doluluk yüzdesi */
+  filledPercent: number
+  isFull: boolean
+  /** Kapasitenin %10'u veya daha azı kaldığında true */
+  almostFull: boolean
+}
+
+/**
+ * Doluluk hesabı hem kartta hem detay sayfasında gösterildiği için tek yerde
+ * tutuluyor; eşikler değişirse iki ekran birlikte değişsin.
+ */
+export function getCapacityInfo(event: EventItem): CapacityInfo {
+  const spotsLeft = Math.max(event.capacity - event.attendees, 0)
+
+  const filledPercent = Math.min(
+    Math.round((event.attendees / event.capacity) * 100),
+    100,
+  )
+
+  const isFull = spotsLeft === 0
+
+  return {
+    spotsLeft,
+    filledPercent,
+    isFull,
+    almostFull: !isFull && spotsLeft <= event.capacity * 0.1,
+  }
+}
