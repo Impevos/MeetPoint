@@ -9,6 +9,7 @@ import {
   type AttendeeTicket,
 } from '../data/checkins'
 import type { WorkerAccount } from '../data/workers'
+import { LogoMark } from './Logo'
 import QrScanner from './QrScanner'
 import WorkerTeamSchedule from './WorkerTeamSchedule'
 
@@ -156,8 +157,8 @@ function WorkerConsole({ worker, onLogout }: { worker: WorkerAccount; onLogout: 
     <div className="min-h-screen bg-surface flex flex-col">
       <header className="flex items-center justify-between px-margin-mobile md:px-margin-desktop h-16 bg-surface-lowest border-b border-outline-variant shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center font-display font-bold text-label-md">
-            M
+          <div className="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center">
+            <LogoMark className="w-5 h-5" />
           </div>
           <div>
             <p className="font-label-md text-label-md text-on-surface font-bold leading-tight">{worker.name}</p>

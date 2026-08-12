@@ -11,13 +11,13 @@ export default function DiscoverModal({
   open,
   onClose,
 }: DiscoverModalProps) {
-
   const [discovering, setDiscovering] = useState(false);
-  const [selectedEvent, setSelectedEvent] = useState<(typeof EVENTS)[0] | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<
+    (typeof EVENTS)[0] | null
+  >(null);
   const [currentTitle, setCurrentTitle] = useState("");
 
   const navigate = useNavigate();
-
 
   useEffect(() => {
     if (open) {
@@ -27,47 +27,32 @@ export default function DiscoverModal({
     }
   }, [open]);
 
-
   if (!open) return null;
 
-
   const handleDiscover = () => {
-
     setSelectedEvent(null);
     setDiscovering(true);
 
     let index = 0;
-
 
     const interval = setInterval(() => {
       setCurrentTitle(EVENTS[index % EVENTS.length].title);
       index++;
     }, 80);
 
-
     setTimeout(() => {
-
       clearInterval(interval);
-
 
       const random =
         EVENTS[Math.floor(Math.random() * EVENTS.length)];
 
-
       setSelectedEvent(random);
       setCurrentTitle(random.title);
-
       setDiscovering(false);
-
-
     }, 1200);
-
   };
 
-
-
   return (
-
     <div
       className="
         fixed
@@ -76,385 +61,436 @@ export default function DiscoverModal({
         flex
         items-center
         justify-center
-        bg-black/40
+        bg-black/60
+        px-4
         backdrop-blur-sm
       "
+      onClick={onClose}
     >
-
+      {/* MODAL */}
 
       <div
+        onClick={(e) => e.stopPropagation()}
         className="
           relative
-          w-[480px]
-          max-w-[90vw]
-          rounded-[32px]
-          bg-gradient-to-br
-          from-white
-          via-violet-50
-          to-indigo-50
-          shadow-2xl
-          p-8
+          w-[380px]
+          max-w-[92vw]
           overflow-hidden
+          rounded-[26px]
+          border
+          border-white/10
+          bg-gradient-to-br
+          from-slate-900
+          via-violet-950
+          to-slate-950
+          shadow-[0_25px_80px_rgba(76,29,149,0.35)]
           animate-in
           zoom-in-95
           duration-300
         "
       >
+        {/* BACKGROUND GLOW */}
 
+        <div
+          className="
+            pointer-events-none
+            absolute
+            -right-24
+            -top-24
+            h-56
+            w-56
+            rounded-full
+            bg-violet-600/20
+            blur-3xl
+          "
+        />
 
-        {/* Glow Effects */}
+        <div
+          className="
+            pointer-events-none
+            absolute
+            -bottom-24
+            -left-24
+            h-56
+            w-56
+            rounded-full
+            bg-blue-600/15
+            blur-3xl
+          "
+        />
 
-        <div className="
-          absolute
-          -top-24
-          -left-24
-          w-56
-          h-56
-          rounded-full
-          bg-violet-300/20
-          blur-3xl
-        "/>
+        {/* SUBTLE GRID */}
 
+        <div
+          className="
+            pointer-events-none
+            absolute
+            inset-0
+            opacity-[0.025]
+            [background-image:linear-gradient(rgba(255,255,255,0.5)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.5)_1px,transparent_1px)]
+            [background-size:28px_28px]
+          "
+        />
 
-        <div className="
-          absolute
-          -bottom-20
-          -right-20
-          w-64
-          h-64
-          rounded-full
-          bg-pink-300/20
-          blur-3xl
-        "/>
-
-
-        {/* Stars */}
-
-        <div className="
-          absolute
-          top-20
-          left-20
-          text-yellow-400
-          text-xl
-        ">
-          ✨
-        </div>
-
-
-        <div className="
-          absolute
-          top-32
-          right-24
-          text-violet-400
-        ">
-          ✦
-        </div>
-
-
-        <div className="
-          absolute
-          bottom-24
-          left-24
-          text-pink-400
-        ">
-          ✧
-        </div>
-
-
-
-
-        {/* Close Button */}
+        {/* CLOSE */}
 
         <button
+          type="button"
           onClick={onClose}
           className="
             absolute
-            top-5
-            right-5
-            w-10
-            h-10
-            rounded-full
-            bg-white/80
-            backdrop-blur
-            shadow
-            hover:bg-white
-            transition
+            right-4
+            top-4
+            z-30
             flex
+            h-8
+            w-8
             items-center
             justify-center
+            rounded-full
+            border
+            border-white/10
+            bg-white/5
+            text-slate-400
+            transition-all
+            duration-200
+            hover:rotate-90
+            hover:bg-white/10
+            hover:text-white
           "
+          aria-label="Close discover"
         >
-          ✕
+          <span className="material-symbols-outlined text-[17px]">
+            close
+          </span>
         </button>
 
+        <div className="relative z-10 px-6 py-6">
+          {/* HEADER */}
 
+          <div className="mb-5 flex items-center gap-3">
+            <div
+              className="
+                flex
+                h-9
+                w-9
+                items-center
+                justify-center
+                rounded-xl
+                bg-violet-500/15
+                text-violet-300
+                ring-1
+                ring-violet-400/20
+              "
+            >
+              <span className="material-symbols-outlined text-[19px]">
+                explore
+              </span>
+            </div>
 
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-violet-300">
+                MeetPoint Discover
+              </p>
 
+              <p className="mt-0.5 text-xs text-slate-400">
+                Find something unexpected.
+              </p>
+            </div>
+          </div>
 
-        <div className="text-center">
-
-
-          {/* First Screen */}
+          {/* ================================================== */}
+          {/* INTRO */}
+          {/* ================================================== */}
 
           {!discovering && !selectedEvent && (
+            <div className="text-center">
+              {/* DICE */}
 
-            <>
+              <div className="relative mx-auto mb-5 flex h-28 w-28 items-center justify-center">
+                {/* Glow only - no box behind the dice */}
 
+                <div
+                  className="
+                    absolute
+                    h-20
+                    w-20
+                    rounded-full
+                    bg-violet-600/25
+                    blur-2xl
+                  "
+                />
 
-              <h2 className="
-                text-3xl
-                font-bold
-                leading-tight
-              ">
-
-
-                <span className="mr-2">
-                  ✨
-                </span>
-
-
-                Discover
-
+                {/* Dice */}
 
                 <span
                   className="
-                    bg-gradient-to-r
-                    from-violet-600
-                    to-indigo-600
-                    bg-clip-text
-                    text-transparent
+                    relative
+                    z-10
+                    text-6xl
+                    drop-shadow-[0_0_25px_rgba(139,92,246,0.5)]
+                    transition-transform
+                    duration-300
+                    hover:rotate-12
                   "
                 >
-                  {" "}Something New
+                  🎲
                 </span>
 
+                {/* Orbit dots */}
 
-              </h2>
+                <span className="absolute right-1 top-5 h-1.5 w-1.5 rounded-full bg-violet-400" />
 
+                <span className="absolute bottom-3 left-4 h-1.5 w-1.5 rounded-full bg-blue-400" />
 
-
-              <div
-                className="
-                  mt-8
-                  text-6xl
-                  animate-bounce
-                "
-              >
-                🎲
+                <span className="absolute left-1 top-9 h-1.5 w-1.5 rounded-full bg-purple-400" />
               </div>
 
+              <h2 className="text-xl font-bold tracking-tight text-white">
+                Discover something new.
+              </h2>
 
-
-
-              <p
-                className="
-                  mt-5
-                  text-lg
-                  text-gray-600
-                "
-              >
-                Ready for a surprise?
+              <p className="mt-1.5 text-sm text-slate-400">
+                Let MeetPoint surprise you.
               </p>
 
-
-
-              <p
-                className="
-                  mt-2
-                  text-sm
-                  text-gray-500
-                  max-w-md
-                  mx-auto
-                "
-              >
-                MeetPoint will discover an event that matches your interests.
-              </p>
-
-
-
+              {/* FIND EVENT */}
 
               <button
+                type="button"
                 onClick={handleDiscover}
                 className="
-                  mt-8
+                  group
+                  mt-6
+                  flex
+                  h-11
                   w-full
-                  rounded-2xl
-                  py-3
+                  items-center
+                  justify-center
+                  gap-2
+                  rounded-xl
                   bg-gradient-to-r
                   from-violet-600
-                  to-indigo-600
+                  to-blue-500
+                  text-sm
+                  font-bold
                   text-white
-                  font-semibold
-                  text-lg
                   shadow-lg
-                  hover:scale-[1.03]
-                  hover:shadow-violet-400/40
+                  shadow-violet-900/30
                   transition-all
                   duration-300
+                  hover:-translate-y-0.5
+                  hover:shadow-violet-500/30
                 "
               >
-                Discover Event
+                <span>Find an Event</span>
+
+                <span
+                  className="
+                    material-symbols-outlined
+                    text-[17px]
+                    transition-transform
+                    duration-300
+                    group-hover:translate-x-1
+                  "
+                >
+                  arrow_forward
+                </span>
               </button>
-
-
-            </>
-
+            </div>
           )}
 
-
-
-
-
-
-          {/* Searching Screen */}
+          {/* ================================================== */}
+          {/* SEARCHING / DICE ROLL */}
+          {/* ================================================== */}
 
           {discovering && (
+            <div className="py-3 text-center">
+              {/* DICE */}
 
-            <>
+              <div className="relative mx-auto flex h-28 w-28 items-center justify-center">
+                {/* Glow */}
 
-              <div
-                className="
-                  text-6xl
-                  animate-spin
-                "
-              >
-                🎲
+                <div
+                  className="
+                    absolute
+                    h-20
+                    w-20
+                    animate-pulse
+                    rounded-full
+                    bg-violet-600/25
+                    blur-2xl
+                  "
+                />
+
+                {/* Orbit */}
+
+                <div
+                  className="
+                    absolute
+                    inset-1
+                    animate-ping
+                    rounded-full
+                    border
+                    border-violet-400/20
+                  "
+                />
+
+                {/* Spinning Dice */}
+
+                <span
+                  className="
+                    relative
+                    z-10
+                    animate-spin
+                    text-6xl
+                    drop-shadow-[0_0_30px_rgba(139,92,246,0.6)]
+                  "
+                >
+                  🎲
+                </span>
               </div>
 
+              <p className="mt-5 text-[9px] font-bold uppercase tracking-[0.2em] text-violet-300">
+                Rolling the dice
+              </p>
 
-
-              <h2
-                className="
-                  mt-6
-                  text-xl
-                  font-bold
-                "
-              >
-                Finding your next event...
+              <h2 className="mt-1.5 text-lg font-bold text-white">
+                Finding something for you...
               </h2>
 
+              {/* CURRENT EVENT TITLE */}
 
-
-
-              <p
-                className="
-                  mt-4
-                  text-base
-                  font-semibold
-                  text-violet-600
-                "
-              >
+              <p className="mx-auto mt-3 max-w-xs truncate text-xs font-semibold text-violet-300">
                 {currentTitle}
               </p>
 
+              {/* DOTS */}
 
-            </>
-
+              <div className="mt-4 flex justify-center gap-1.5">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-violet-400" />
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-violet-400 [animation-delay:150ms]" />
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-400 [animation-delay:300ms]" />
+              </div>
+            </div>
           )}
 
-
-
-
-
-
-          {/* Result Screen */}
+          {/* ================================================== */}
+          {/* RESULT */}
+          {/* ================================================== */}
 
           {!discovering && selectedEvent && (
+            <div className="text-center">
+              <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-violet-300">
+                Your discovery
+              </p>
 
-            <>
+              {/* CATEGORY */}
 
-
-              <div className="text-5xl">
-                🎉
+              <div className="mt-4">
+                <span
+                  className="
+                    inline-flex
+                    rounded-full
+                    border
+                    border-violet-400/20
+                    bg-violet-500/15
+                    px-3
+                    py-1
+                    text-[9px]
+                    font-bold
+                    uppercase
+                    tracking-wider
+                    text-violet-300
+                  "
+                >
+                  {selectedEvent.category}
+                </span>
               </div>
 
+              {/* EVENT NAME */}
 
-
-              <h2
-                className="
-                  mt-4
-                  text-2xl
-                  font-bold
-                "
-              >
-                We found one!
+              <h2 className="mt-3 text-xl font-bold tracking-tight text-white">
+                {selectedEvent.title}
               </h2>
 
-
-
-
-              <h3
-                className="
-                  mt-4
-                  text-xl
-                  font-semibold
-                "
-              >
-                {selectedEvent.title}
-              </h3>
-
-
-
-
-              <p className="mt-3 text-gray-600">
-                📍 {selectedEvent.location}
-              </p>
-
-
-
-              <p className="text-gray-600">
-                📅 {selectedEvent.date}
-              </p>
-
-
-
-
+              {/* VIEW EVENT */}
 
               <button
-
+                type="button"
                 onClick={() => {
-
                   onClose();
-
                   navigate(`/events/${selectedEvent.id}`);
-
                 }}
-
-
                 className="
-                  mt-8
+                  group
+                  mt-6
+                  flex
+                  h-11
                   w-full
-                  rounded-2xl
-                  py-4
+                  items-center
+                  justify-center
+                  gap-2
+                  rounded-xl
                   bg-gradient-to-r
                   from-violet-600
-                  to-indigo-600
+                  to-blue-500
+                  text-sm
+                  font-bold
                   text-white
-                  font-semibold
-                  text-lg
                   shadow-lg
-                  hover:scale-[1.03]
+                  shadow-violet-900/20
                   transition-all
+                  duration-300
+                  hover:-translate-y-0.5
+                  hover:shadow-violet-500/30
                 "
-
               >
-                View Event
+                <span>View Event</span>
+
+                <span
+                  className="
+                    material-symbols-outlined
+                    text-[17px]
+                    transition-transform
+                    duration-300
+                    group-hover:translate-x-1
+                  "
+                >
+                  arrow_forward
+                </span>
               </button>
 
+              {/* TRY ANOTHER */}
 
-            </>
+              <button
+                type="button"
+                onClick={handleDiscover}
+                className="
+                  mt-3
+                  flex
+                  w-full
+                  items-center
+                  justify-center
+                  gap-2
+                  py-1.5
+                  text-[11px]
+                  font-semibold
+                  text-slate-500
+                  transition-colors
+                  hover:text-violet-300
+                "
+              >
+                <span className="material-symbols-outlined text-[15px]">
+                  refresh
+                </span>
 
+                Try another
+              </button>
+            </div>
           )}
-
-
-
         </div>
-
-
       </div>
-
-
     </div>
-
   );
 }

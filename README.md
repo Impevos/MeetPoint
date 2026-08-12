@@ -1,3 +1,34 @@
+# MeetPoint
+
+## Kurulum
+
+```bash
+npm install
+cp .env.example .env.local
+```
+
+`.env.local` dosyasını Supabase panelindeki `Project Settings > API` ekranından aldığınız
+değerlerle doldurun. Yalnızca **anon (public)** anahtarı kullanılmalı; `service_role`
+anahtarı tarayıcıya gönderilen koda konulmamalı.
+
+```bash
+npm run dev
+```
+
+Ortam değişkenleri tanımlı değilken uygulama açılır ama ekranın üstünde bir uyarı bandı
+gösterilir; giriş, kayıt ve destek formu çalışmaz.
+
+## Komutlar
+
+| Komut | Ne yapar |
+|---|---|
+| `npm run dev` | Geliştirme sunucusunu başlatır |
+| `npm run build` | Tip kontrolü yapar ve üretim derlemesi alır |
+| `npm run lint` | Oxlint çalıştırır |
+| `npm run preview` | Alınan derlemeyi yerelde sunar |
+
+---
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.

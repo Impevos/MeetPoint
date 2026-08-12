@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useNavigate } from "react-router-dom";
-
+import { LogoMark } from "./Logo";
 
 export default function SignUp() {
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -17,10 +16,8 @@ export default function SignUp() {
   const navigate = useNavigate();
 
   async function signUp() {
-
     setError("");
     setMessage("");
-
 
     if (!email || !password) {
       setError("Please fill in both email and password.");
@@ -34,15 +31,12 @@ export default function SignUp() {
       return;
     }
 
-
-
     if (password.length < 6) {
       setError("Password must be at least 6 characters.");
       return;
     }
 
     setLoading(true);
-
 
     const { error } = await supabase.auth.signUp({
       email,
@@ -56,580 +50,648 @@ export default function SignUp() {
 
     setLoading(false);
 
-
-
     if (error) {
-
       setError(error.message);
-
-    } else {
-
-      navigate("/");
-
+      return;
     }
+
+    navigate("/");
   }
 
   return (
+    <div className="min-h-screen bg-slate-50 lg:grid lg:grid-cols-2">
+      {/* =====================================================
+          LEFT SIDE — EVENT VISUAL
+      ====================================================== */}
 
-    <div className="relative min-h-screen bg-background flex">
+      <div className="relative hidden min-h-screen overflow-hidden lg:block">
+        {/* Background image */}
 
-
-
-      {/* LEFT PANEL */}
-
-      <div
-        className="
-hidden
-lg:flex
-lg:w-1/2
-relative
-overflow-hidden
-items-center
-justify-center
-bg-surface-container-low
-"
-      >
-
-
-        <div
+        <img
+          src="https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1400&q=85"
+          alt="Event atmosphere"
           className="
-absolute
--top-32
--left-32
-w-96
-h-96
-rounded-full
-bg-primary/10
-blur-3xl
-"
+            absolute
+            inset-0
+            h-full
+            w-full
+            object-cover
+          "
         />
 
+        {/* Light overlay */}
 
+        <div className="absolute inset-0 bg-slate-900/20" />
+
+        {/* Soft violet atmosphere */}
 
         <div
           className="
-absolute
-bottom-0
-right-0
-w-[420px]
-h-[420px]
-rounded-full
-bg-primary/10
-blur-3xl
-"
+            absolute
+            inset-0
+            bg-gradient-to-br
+            from-violet-900/20
+            via-transparent
+            to-violet-950/20
+          "
         />
 
-
+        {/* Bottom content */}
 
         <div
           className="
-absolute
-inset-0
-flex
-items-center
-justify-center
-opacity-40
-"
+            absolute
+            inset-x-0
+            bottom-0
+            p-12
+          "
         >
+          <div className="max-w-lg">
+            <span
+              className="
+                mb-4
+                inline-block
+                text-xs
+                font-bold
+                uppercase
+                tracking-[0.15em]
+                text-white/80
+              "
+            >
+              JOIN · DISCOVER · EXPERIENCE
+            </span>
 
+            <h1
+              className="
+                text-4xl
+                font-bold
+                leading-tight
+                tracking-tight
+                text-white
+                xl:text-5xl
+              "
+            >
+              Your next
+              <br />
 
-          <div className="relative w-[420px] h-[420px]">
+              <span className="text-violet-200">
+                experience
+              </span>
 
+              <br />
 
-            <div className="
-absolute
-inset-0
-rounded-full
-border
-border-primary/20
-"
-            />
+              starts here.
+            </h1>
 
-
-            <div className="
-absolute
-top-10
-left-10
-w-24
-h-24
-rounded-full
-border
-border-primary/30
-"
-            />
-
-
-            <div className="
-absolute
-bottom-10
-right-10
-w-20
-h-20
-rounded-full
-border
-border-primary/30
-"
-            />
-
-
-            <div className="
-absolute
-top-24
-right-16
-w-4
-h-4
-rounded-full
-bg-primary
-"
-            />
-
-
-            <div className="
-absolute
-bottom-20
-left-20
-w-3
-h-3
-rounded-full
-bg-primary
-"
-            />
-
-
-            <div className="
-absolute
-left-1/2
-top-1/2
--translate-x-1/2
--translate-y-1/2
-w-44
-h-44
-rounded-full
-bg-primary/10
-"
-            />
-
-
+            <p
+              className="
+                mt-5
+                max-w-md
+                text-[15px]
+                leading-7
+                text-white/80
+              "
+            >
+              Create your account and discover events,
+              communities, and experiences that match
+              what you love.
+            </p>
           </div>
-
         </div>
-
-
-
-
-
-        <div className="relative z-10">
-
-          <h1
-            className="
-text-7xl
-font-bold
-tracking-tight
-text-primary
-"
-          >
-            MeetPoint
-          </h1>
-
-
-
-        </div>
-
-
-
       </div>
 
-
-
-
-
-
-
-      {/* RIGHT PANEL */}
-
+      {/* =====================================================
+          RIGHT SIDE — SIGN UP
+      ====================================================== */}
 
       <div
         className="
-flex-1
-flex
-items-center
-justify-center
-px-6
-py-10
-"
+          flex
+          min-h-screen
+          items-center
+          justify-center
+          bg-slate-50
+          px-6
+          py-10
+          sm:px-10
+        "
       >
+        <div className="w-full max-w-md">
 
+          {/* =================================================
+              BACK TO HOME
+          ================================================= */}
 
+          <div className="mb-5">
+            <button
+              type="button"
+              onClick={() => navigate("/")}
+              className="
+                group
+                inline-flex
+                items-center
+                gap-1.5
+                text-sm
+                font-semibold
+                text-slate-500
+                transition-colors
+                duration-300
+                hover:text-violet-600
+              "
+            >
+              <span
+                className="
+                  material-symbols-outlined
+                  text-[18px]
+                  transition-transform
+                  duration-300
+                  group-hover:-translate-x-1
+                "
+              >
+                arrow_back
+              </span>
 
-        <div
-          className="
-w-full
-max-w-md
-rounded-2xl
-bg-surface-container-lowest
-border
-border-outline-variant
-shadow-xl
-p-10
-"
-        >
+              Back to Home
+            </button>
+          </div>
 
+          {/* =================================================
+              BRAND
+          ================================================= */}
 
+          <div className="mb-10 flex items-center gap-3">
+            <div
+              className="
+                flex
+                h-11
+                w-11
+                items-center
+                justify-center
+                rounded-xl
+                bg-violet-600
+                text-white
+                shadow-sm
+                shadow-violet-500/20
+              "
+            >
+              <LogoMark />
+            </div>
 
-          <h2
-            className="
-text-3xl
-font-semibold
-text-on-surface
-mb-2
-"
-          >
+            <span
+              className="
+                text-xl
+                font-bold
+                tracking-tight
+                text-violet-600
+              "
+            >
+              MeetPoint
+            </span>
+          </div>
 
-            Create your account
+          {/* =================================================
+              HEADER
+          ================================================= */}
 
-          </h2>
+          <div className="mb-8">
+            <span
+              className="
+                mb-3
+                block
+                text-xs
+                font-bold
+                uppercase
+                tracking-[0.15em]
+                text-violet-600
+              "
+            >
+              GET STARTED
+            </span>
 
+            <h2
+              className="
+                text-3xl
+                font-bold
+                tracking-tight
+                text-slate-900
+              "
+            >
+              Create your account
+            </h2>
 
+            <p
+              className="
+                mt-2
+                text-sm
+                leading-6
+                text-slate-500
+              "
+            >
+              Join MeetPoint and start discovering
+              experiences made for you.
+            </p>
+          </div>
 
-          <p
-            className="
-text-on-surface-variant
-mb-8
-"
-          >
-
-            Create your MeetPoint account.
-
-          </p>
+          {/* =================================================
+              FORM
+          ================================================= */}
 
           <form
             onSubmit={(e) => {
               e.preventDefault();
               signUp();
             }}
+            className="space-y-5"
           >
+            {/* EMAIL */}
 
-
-
-            <div className="mb-5">
-
+            <div>
               <label
                 htmlFor="email"
                 className="
-block
-mb-2
-text-sm
-font-medium
-text-on-surface
-"
+                  mb-2
+                  block
+                  text-sm
+                  font-semibold
+                  text-slate-900
+                "
               >
                 Email
               </label>
 
-
               <input
-
                 id="email"
-
                 type="email"
-
+                autoComplete="email"
                 placeholder="info@gmail.com"
-
                 value={email}
-
                 onChange={(e) => setEmail(e.target.value)}
-
                 className="
-w-full
-h-12
-rounded-lg
-border
-border-outline-variant
-bg-surface-container-low
-px-4
-focus:outline-none
-focus:ring-4
-focus:ring-primary/20
-focus:border-primary
-transition
-"
-
+                  h-12
+                  w-full
+                  rounded-xl
+                  border
+                  border-slate-200
+                  bg-white
+                  px-4
+                  text-sm
+                  text-slate-900
+                  placeholder:text-slate-400
+                  outline-none
+                  transition-all
+                  duration-300
+                  focus:border-violet-600
+                  focus:ring-4
+                  focus:ring-violet-600/10
+                "
               />
-
             </div>
 
+            {/* PASSWORD */}
 
-
-
-
-
-
-
-            <div className="mb-6">
-
-
+            <div>
               <label
                 htmlFor="password"
                 className="
-block
-mb-2
-text-sm
-font-medium
-text-on-surface
-"
+                  mb-2
+                  block
+                  text-sm
+                  font-semibold
+                  text-slate-900
+                "
               >
-
                 Password
-
               </label>
 
-
-
               <div className="relative">
-
-
                 <input
-
                   id="password"
                   type={showPassword ? "text" : "password"}
-
+                  autoComplete="new-password"
                   placeholder="••••••••"
-
                   value={password}
-
                   onChange={(e) => setPassword(e.target.value)}
-
                   className="
-w-full
-h-12
-rounded-lg
-border
-border-outline-variant
-bg-surface-container-low
-px-4
-pr-12
-focus:outline-none
-focus:ring-4
-focus:ring-primary/20
-focus:border-primary
-transition
-"
-
+                    h-12
+                    w-full
+                    rounded-xl
+                    border
+                    border-slate-200
+                    bg-white
+                    px-4
+                    pr-12
+                    text-sm
+                    text-slate-900
+                    placeholder:text-slate-400
+                    outline-none
+                    transition-all
+                    duration-300
+                    focus:border-violet-600
+                    focus:ring-4
+                    focus:ring-violet-600/10
+                  "
                 />
 
-
-
                 <button
-
                   type="button"
-
-                  onClick={() => setShowPassword(!showPassword)}
-
+                  onClick={() =>
+                    setShowPassword((current) => !current)
+                  }
+                  aria-label={
+                    showPassword
+                      ? "Hide password"
+                      : "Show password"
+                  }
                   className="
-absolute
-right-4
-top-1/2
--translate-y-1/2
-"
-
+                    absolute
+                    right-3
+                    top-1/2
+                    flex
+                    h-9
+                    w-9
+                    -translate-y-1/2
+                    items-center
+                    justify-center
+                    rounded-lg
+                    text-slate-400
+                    transition-all
+                    duration-300
+                    hover:bg-slate-100
+                    hover:text-slate-600
+                  "
                 >
-
-                  👁
-
+                  <span className="material-symbols-outlined text-[20px]">
+                    {showPassword
+                      ? "visibility_off"
+                      : "visibility"}
+                  </span>
                 </button>
-
-
               </div>
 
-
+              <p className="mt-2 text-xs text-slate-400">
+                Password must be at least 6 characters.
+              </p>
             </div>
 
+            {/* ERROR */}
 
-
-
-
-
-
-            {
-              error &&
-
+            {error && (
               <div
                 className="
-mb-4
-rounded-lg
-bg-error-container
-px-4
-py-3
-"
+                  flex
+                  items-start
+                  gap-3
+                  rounded-xl
+                  border
+                  border-red-200
+                  bg-red-50
+                  px-4
+                  py-3
+                "
               >
+                <span
+                  className="
+                    material-symbols-outlined
+                    mt-0.5
+                    text-[19px]
+                    text-red-500
+                  "
+                >
+                  error
+                </span>
 
-                <p className="text-sm text-on-error-container">
-
+                <p
+                  className="
+                    text-sm
+                    leading-5
+                    text-red-600
+                  "
+                >
                   {error}
-
                 </p>
-
               </div>
+            )}
 
-            }
+            {/* SUCCESS MESSAGE */}
 
-
-
-
-
-            {
-              message &&
-
+            {message && (
               <div
                 className="
-mb-4
-rounded-lg
-bg-secondary-container
-px-4
-py-3
-"
+                  flex
+                  items-start
+                  gap-3
+                  rounded-xl
+                  border
+                  border-green-200
+                  bg-green-50
+                  px-4
+                  py-3
+                "
               >
+                <span
+                  className="
+                    material-symbols-outlined
+                    mt-0.5
+                    text-[19px]
+                    text-green-600
+                  "
+                >
+                  check_circle
+                </span>
 
-                <p className="text-sm text-on-secondary-container">
-
+                <p
+                  className="
+                    text-sm
+                    leading-5
+                    text-green-600
+                  "
+                >
                   {message}
-
                 </p>
-
               </div>
+            )}
 
-            }
-
-
-
-
-
+            {/* CREATE ACCOUNT */}
 
             <button
-
-
               type="submit"
-
               disabled={loading}
-
               className="
-w-full
-h-12
-rounded-lg
-bg-primary
-text-on-primary
-font-semibold
-hover:opacity-90
-transition
-"
-
+                group
+                flex
+                h-12
+                w-full
+                items-center
+                justify-center
+                gap-2
+                rounded-xl
+                bg-violet-600
+                px-5
+                text-sm
+                font-semibold
+                text-white
+                shadow-sm
+                transition-all
+                duration-300
+                hover:-translate-y-0.5
+                hover:bg-violet-700
+                hover:shadow-lg
+                hover:shadow-violet-500/20
+                disabled:cursor-not-allowed
+                disabled:opacity-60
+                disabled:hover:translate-y-0
+              "
             >
+              {loading ? (
+                <>
+                  <span
+                    className="
+                      material-symbols-outlined
+                      animate-spin
+                      text-[18px]
+                    "
+                  >
+                    progress_activity
+                  </span>
 
-              {
-                loading
-                  ?
-                  "Please wait..."
-                  :
-                  "Create Account"
-              }
+                  Please wait...
+                </>
+              ) : (
+                <>
+                  Create Account
 
-
+                  <span
+                    className="
+                      material-symbols-outlined
+                      text-[18px]
+                      transition-transform
+                      duration-300
+                      group-hover:translate-x-1
+                    "
+                  >
+                    arrow_forward
+                  </span>
+                </>
+              )}
             </button>
+          </form>
 
+          {/* =================================================
+              DIVIDER
+          ================================================= */}
 
-</form>
+          <div className="my-8 flex items-center gap-4">
+            <div className="h-px flex-1 bg-slate-200" />
 
+            <span
+              className="
+                text-xs
+                font-semibold
+                uppercase
+                tracking-[0.12em]
+                text-slate-400
+              "
+            >
+              or
+            </span>
 
+            <div className="h-px flex-1 bg-slate-200" />
+          </div>
 
+          {/* =================================================
+              ORGANIZER
+          ================================================= */}
 
-            <div className="flex items-center my-8">
+          <div>
+            <button
+              type="button"
+              onClick={() => navigate("/organizer-onboarding")}
+              className="
+                group
+                flex
+                h-12
+                w-full
+                items-center
+                justify-center
+                gap-2
+                rounded-xl
+                border
+                border-violet-200
+                bg-white
+                px-5
+                text-sm
+                font-semibold
+                text-violet-600
+                transition-all
+                duration-300
+                hover:-translate-y-0.5
+                hover:border-violet-300
+                hover:bg-violet-50
+                hover:shadow-sm
+              "
+            >
+              Register as Organizer
 
-              <div className="
-flex-1
-h-px
-bg-outline-variant
-"></div>
-
-
-              <span className="
-mx-4
-text-xs
-uppercase
-tracking-wider
-text-outline
-">
-
-                or
-
-              </span>
-
-
-              <div className="
-flex-1
-h-px
-bg-outline-variant
-"></div>
-
-
-            </div>
-
-
-
-
-
-
-
-            <div className="mt-6 text-center">
-
-              <p className="mb-3 text-sm text-on-surface-variant">
-                Want to organize events?
-              </p>
-
-              <button
-                type="button"
-                onClick={() => navigate("/organizer-onboarding")}
+              <span
                 className="
-      w-full
-      h-12
-      rounded-lg
-      border
-      border-primary
-      text-primary
-      font-semibold
-      hover:bg-primary/10
-      transition
-    "
+                  material-symbols-outlined
+                  text-[18px]
+                  transition-transform
+                  duration-300
+                  group-hover:translate-x-1
+                "
               >
-                Register as Organizer
-              </button>
+                arrow_forward
+              </span>
+            </button>
+          </div>
 
-              <p className="mt-6 text-sm text-on-surface-variant">
-                Already have an account?
+          {/* =================================================
+              LOGIN
+          ================================================= */}
 
-                <button
-                  type="button"
-                  onClick={() => navigate("/login")}
-                  className="ml-2 font-semibold text-primary hover:underline"
-                >
-                  Login
-                </button>
-              </p>
+          <div className="mt-8 text-center">
+            <p className="text-sm text-slate-500">
+              Already have an account?
+            </p>
 
+            <button
+              type="button"
+              onClick={() => navigate("/login")}
+              className="
+                mt-2
+                inline-flex
+                items-center
+                gap-1
+                text-sm
+                font-semibold
+                text-violet-600
+                transition-colors
+                hover:text-violet-700
+              "
+            >
+              Login
 
+              <span
+                className="
+                  material-symbols-outlined
+                  text-[17px]
+                "
+              >
+                arrow_forward
+              </span>
+            </button>
+          </div>
+
+          {/* MOBILE FOOTER */}
+
+          <div className="mt-10 text-center lg:hidden">
+            <p className="text-xs text-slate-400">
+              MeetPoint · Discover your next experience
+            </p>
+          </div>
         </div>
-
-
-
-
-
-</div>
-
-
-</div>
-
-
-
-</div>
-
-);
+      </div>
+    </div>
+  );
 }
