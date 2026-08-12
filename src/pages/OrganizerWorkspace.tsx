@@ -11,8 +11,9 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import { useLanguage, LanguageProvider, type Lang } from '../i18n/LanguageContext'
+import './organizer-workspace.css'
 
-type Lang = 'tr' | 'en'
 type Section = 'dashboard' | 'profile' | 'settings'
 type ProfileTab = 'personal' | 'organization'
 type ThemeMode = 'light' | 'dark' | 'system'
@@ -139,206 +140,8 @@ type AppSettings = {
 }
 
 const STORAGE_KEY = 'meetpoint-mee6-profile'
-const LANG_KEY = 'meetpoint-mee6-lang'
 const SETTINGS_KEY = 'meetpoint-mee6-settings'
 const MAX_IMAGE_BYTES = 200 * 1024
-
-const t = {
-  tr: {
-    overview: 'Genel bakış',
-    profile: 'Profil',
-    settings: 'Ayarlar',
-    workspace: 'Workspace',
-    demoMode: 'Demo modu',
-    signOut: 'Çıkış yap',
-    overviewEyebrow: 'KONTROL PANELİ',
-    overviewDesc: 'Etkinlik performansını, bilet satışını ve check-in özetini tek yerden takip et.',
-    metricsWaiting: 'Etkinlik verisi gelince sayılar güncellenir.',
-    goToProfile: 'Profile git',
-    activeEvents: 'Aktif etkinlikler',
-    ticketsSold: 'Satılan biletler',
-    attendees: 'Katılımcılar',
-    todayCheckins: 'Bugünkü check-in',
-    noDataYet: 'Henüz veri yok',
-    openMetric: 'Detayı aç',
-    metricRangeLabel: 'Tarih aralığı',
-    metricRange7: '7 gün',
-    metricRange30: '30 gün',
-    metricRange90: '90 gün',
-    metricRange180: '6 ay',
-    metricRange365: '1 yıl',
-    metricRangeAll: 'Tümü',
-    metricModalSnapshot: 'Anlık değer',
-    metricModalRangeTotal: 'Aralık toplamı',
-    metricModalEmpty: 'Bu aralıkta gösterilecek veri yok. Etkinlik verisi gelince grafik dolacak.',
-    metricModalHint: 'Grafik, etkinlik ve bilet verisi bağlanınca güncellenir.',
-    metricModalClose: 'Kapat',
-    recentActivity: 'Son aktiviteler',
-    activityEmpty: 'Satış ve check-in kayıtları etkinlik verisi gelince burada görünür.',
-    profileTitle: 'Profil',
-    profileDesc: 'Kişisel bilgilerini ve organizasyon kimliğini yönet.',
-    unnamed: 'Kullanıcı',
-    tabPersonal: 'Profil',
-    tabPersonalSub: 'Ad, e-posta, telefon, adres ve fotoğraf',
-    tabOrg: 'Organizasyon',
-    tabOrgSub: 'Kurum adı ve iletişim',
-    personalTitle: 'Profil',
-    personalDesc: 'Ad, e-posta, telefon, adres ve profil fotoğrafın.',
-    fullName: 'Ad soyad',
-    email: 'E-posta',
-    phone: 'Telefon',
-    address: 'Adres',
-    avatar: 'Profil fotoğrafı',
-    uploadPhoto: 'Fotoğraf seç',
-    removePhoto: 'Kaldır',
-    orgTitle: 'Organizasyon',
-    orgDesc: 'Kurum bilgilerini güncelle.',
-    orgName: 'Kurum adı',
-    orgEmail: 'Kurum e-posta',
-    orgPhone: 'Kurum telefon',
-    orgAddress: 'Kurum adresi',
-    orgLogo: 'Kurum logosu',
-    noChanges: 'Bir alanı değiştir, sonra güncelle.',
-    unsaved: 'Kaydedilmemiş değişiklikler var',
-    discard: 'Geri al',
-    update: 'Profil bilgilerini güncelle',
-    saved: 'Kaydedildi.',
-    discarded: 'Değişiklikler geri alındı.',
-    nameRequired: 'Ad soyad zorunlu.',
-    emailRequired: 'Geçerli bir e-posta gir.',
-    phoneInvalid: 'Telefon numarası geçerli değil.',
-    imageTooLarge: 'Görsel en fazla 200 KB olabilir.',
-    settingsTitle: 'Ayarlar',
-    settingsDesc: 'Dil, görünüm, bildirim ve güvenlik tercihlerini yönet.',
-    language: 'Dil',
-    theme: 'Görünüm',
-    light: 'Açık',
-    dark: 'Koyu',
-    system: 'Sistem',
-    themeToLight: 'Açık temaya geç',
-    themeToDark: 'Koyu temaya geç',
-    notifications: 'Bildirimler',
-    notifyEmail: 'E-posta bildirimleri',
-    notifyPush: 'Anlık bildirimler',
-    notifyMarketing: 'Pazarlama e-postaları',
-    security: 'Güvenlik',
-    changePassword: 'Şifre değiştir',
-    currentPassword: 'Mevcut şifre',
-    newPassword: 'Yeni şifre',
-    confirmPassword: 'Yeni şifre (tekrar)',
-    savePassword: 'Şifreyi kaydet',
-    passwordUpdated: 'Şifre güncellendi (demo).',
-    passwordMismatch: 'Yeni şifreler eşleşmiyor.',
-    passwordTooShort: 'Yeni şifre en az 8 karakter olmalı.',
-    passwordRequired: 'Mevcut ve yeni şifreyi doldur.',
-    twoFactor: 'İki adımlı doğrulama',
-    twoFactorHint: 'Demo: gerçek SMS/Authenticator bağlı değil.',
-    privacy: 'Gizlilik',
-    exportData: 'Verilerimi dışa aktar',
-    exportDone: 'Profil JSON indirildi.',
-    deleteAccount: 'Hesabı sil',
-    deleteConfirm: 'Demo hesap silme onayı. Devam edilsin mi?',
-    deleteDone: 'Hesap silme isteği alındı (demo).',
-    demoBanner: 'Demo modu: veriler tarayıcıda saklanır.',
-  },
-  en: {
-    overview: 'Overview',
-    profile: 'Profile',
-    settings: 'Settings',
-    workspace: 'Workspace',
-    demoMode: 'Demo mode',
-    signOut: 'Sign out',
-    overviewEyebrow: 'CONTROL PANEL',
-    overviewDesc: 'Track event performance, ticket sales and check-ins in one place.',
-    metricsWaiting: 'Numbers update once event data is available.',
-    goToProfile: 'Go to profile',
-    activeEvents: 'Active events',
-    ticketsSold: 'Tickets sold',
-    attendees: 'Attendees',
-    todayCheckins: 'Check-ins today',
-    noDataYet: 'No data yet',
-    openMetric: 'Open details',
-    metricRangeLabel: 'Date range',
-    metricRange7: '7 days',
-    metricRange30: '30 days',
-    metricRange90: '90 days',
-    metricRange180: '6 months',
-    metricRange365: '1 year',
-    metricRangeAll: 'All',
-    metricModalSnapshot: 'Snapshot',
-    metricModalRangeTotal: 'Range total',
-    metricModalEmpty: 'No data for this range yet. The chart fills once event data exists.',
-    metricModalHint: 'Chart updates when event and ticket data is connected.',
-    metricModalClose: 'Close',
-    recentActivity: 'Recent activity',
-    activityEmpty: 'Sales and check-in records appear here once event data exists.',
-    profileTitle: 'Profile',
-    profileDesc: 'Manage personal details and organization identity.',
-    unnamed: 'User',
-    tabPersonal: 'Profile',
-    tabPersonalSub: 'Name, email, phone, address and photo',
-    tabOrg: 'Organization',
-    tabOrgSub: 'Company name and contact',
-    personalTitle: 'Profile',
-    personalDesc: 'Your name, email, phone, address and profile photo.',
-    fullName: 'Full name',
-    email: 'Email',
-    phone: 'Phone',
-    address: 'Address',
-    avatar: 'Profile photo',
-    uploadPhoto: 'Choose photo',
-    removePhoto: 'Remove',
-    orgTitle: 'Organization',
-    orgDesc: 'Update organization details.',
-    orgName: 'Organization name',
-    orgEmail: 'Organization email',
-    orgPhone: 'Organization phone',
-    orgAddress: 'Organization address',
-    orgLogo: 'Organization logo',
-    noChanges: 'Edit a field, then update your profile.',
-    unsaved: 'You have unsaved changes',
-    discard: 'Discard',
-    update: 'Update profile',
-    saved: 'Saved.',
-    discarded: 'Changes discarded.',
-    nameRequired: 'Full name is required.',
-    emailRequired: 'Enter a valid email.',
-    phoneInvalid: 'Phone number is invalid.',
-    imageTooLarge: 'Image must be 200 KB or smaller.',
-    settingsTitle: 'Settings',
-    settingsDesc: 'Manage language, appearance, notifications and security.',
-    language: 'Language',
-    theme: 'Appearance',
-    light: 'Light',
-    dark: 'Dark',
-    system: 'System',
-    themeToLight: 'Switch to light theme',
-    themeToDark: 'Switch to dark theme',
-    notifications: 'Notifications',
-    notifyEmail: 'Email notifications',
-    notifyPush: 'Push notifications',
-    notifyMarketing: 'Marketing emails',
-    security: 'Security',
-    changePassword: 'Change password',
-    currentPassword: 'Current password',
-    newPassword: 'New password',
-    confirmPassword: 'Confirm new password',
-    savePassword: 'Save password',
-    passwordUpdated: 'Password updated (demo).',
-    passwordMismatch: 'New passwords do not match.',
-    passwordTooShort: 'New password must be at least 8 characters.',
-    passwordRequired: 'Fill in current and new password.',
-    twoFactor: 'Two-factor authentication',
-    twoFactorHint: 'Demo: no real SMS/Authenticator yet.',
-    privacy: 'Privacy',
-    exportData: 'Export my data',
-    exportDone: 'Profile JSON downloaded.',
-    deleteAccount: 'Delete account',
-    deleteConfirm: 'Demo delete confirmation. Continue?',
-    deleteDone: 'Delete request recorded (demo).',
-    demoBanner: 'Demo mode: data is stored in the browser.',
-  },
-} as const
 
 const defaultProfile: ProfileData = {
   fullName: '',
@@ -412,7 +215,7 @@ function readImageAsDataUrl(file: File): Promise<string> {
   })
 }
 
-function OrganizerWorkspace() {
+function OrganizerWorkspaceContent() {
   const location = useLocation()
   const navigate = useNavigate()
   const section: Section = location.pathname.includes('settings')
@@ -421,7 +224,7 @@ function OrganizerWorkspace() {
       ? 'profile'
       : 'dashboard'
 
-  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'tr'))
+  const { lang, setLang, organizer: c } = useLanguage()
   const [settings, setSettings] = useState<AppSettings>(loadSettings)
   const [baseline, setBaseline] = useState<ProfileData>(loadProfile)
   const [profile, setProfile] = useState<ProfileData>(baseline)
@@ -432,13 +235,8 @@ function OrganizerWorkspace() {
   const [isDark, setIsDark] = useState(() => resolveDark(loadSettings().theme))
   const [metricId, setMetricId] = useState<MetricId | null>(null)
   const [metricRange, setMetricRange] = useState<MetricRangeKey>('30')
-  const c = t[lang]
 
   const dirty = useMemo(() => JSON.stringify(profile) !== JSON.stringify(baseline), [profile, baseline])
-
-  useEffect(() => {
-    localStorage.setItem(LANG_KEY, lang)
-  }, [lang])
 
   useEffect(() => {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
@@ -1351,4 +1149,10 @@ function OrganizerWorkspace() {
   )
 }
 
-export default OrganizerWorkspace
+export default function OrganizerWorkspace() {
+  return (
+    <LanguageProvider>
+      <OrganizerWorkspaceContent />
+    </LanguageProvider>
+  )
+}

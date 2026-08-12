@@ -1,0 +1,40 @@
+/* MEET-6 organizer workspace — imported only from OrganizerWorkspace.tsx */
+
+.organizer-dark {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+.organizer-dark .bg-white,
+.organizer-dark .bg-white\/95 {
+  background-color: #1e293b;
+}
+.organizer-dark .bg-slate-50 {
+  background-color: #0f172a;
+}
+.organizer-dark .bg-slate-100,
+.organizer-dark .bg-slate-100\/70 {
+  background-color: #1e293b;
+}
+.organizer-dark .border-slate-200 {
+  border-color: #334155;
+}
+.organizer-dark .text-slate-900 {
+  color: #f8fafc;
+}
+.organizer-dark .text-slate-500 {
+  color: #94a3b8;
+}
+.organizer-dark .text-slate-400 {
+  color: #64748b;
+}
+.organizer-dark input,
+.organizer-dark select,
+.organizer-dark textarea {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+.organizer-dark input::placeholder,
+.organizer-dark textarea::placeholder {
+  color: #64748b;
+}
