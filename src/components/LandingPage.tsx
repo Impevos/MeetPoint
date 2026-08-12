@@ -70,14 +70,8 @@ const SURPRISE_MESSAGES = [
 
 function formatDateForUrl(date: Date) {
   const year = date.getFullYear()
-
-  const month = String(
-    date.getMonth() + 1,
-  ).padStart(2, '0')
-
-  const day = String(
-    date.getDate(),
-  ).padStart(2, '0')
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
 
   return `${year}-${month}-${day}`
 }
@@ -85,12 +79,7 @@ function formatDateForUrl(date: Date) {
 export default function LandingPage() {
   const navigate = useNavigate()
 
-  const [showMessage, setShowMessage] =
-    useState(false)
-
-  // -------------------------------------------------------
-  // SEARCH FILTERS
-  // -------------------------------------------------------
+  const [showMessage, setShowMessage] = useState(false)
 
   const [search, setSearch] = useState('')
   const [location, setLocation] = useState('')
@@ -101,10 +90,6 @@ export default function LandingPage() {
   const [selectedMessage, setSelectedMessage] =
     useState(SURPRISE_MESSAGES[0])
 
-  // -------------------------------------------------------
-  // EXPLORE
-  // -------------------------------------------------------
-
   const handleExplore = () => {
     const params = new URLSearchParams()
 
@@ -112,43 +97,29 @@ export default function LandingPage() {
     const trimmedLocation = location.trim()
 
     if (trimmedSearch) {
-      params.set(
-        'search',
-        trimmedSearch,
-      )
+      params.set('search', trimmedSearch)
     }
 
     if (trimmedLocation) {
-      params.set(
-        'location',
-        trimmedLocation,
-      )
+      params.set('location', trimmedLocation)
     }
 
     if (selectedDate) {
-      params.set(
-        'date',
-        formatDateForUrl(selectedDate),
-      )
+      params.set('date', formatDateForUrl(selectedDate))
     }
 
     const queryString = params.toString()
 
-    if (queryString) {
-      navigate(`/events?${queryString}`)
-    } else {
-      navigate('/events')
-    }
+    navigate(
+      queryString
+        ? `/events?${queryString}`
+        : '/events',
+    )
   }
-
-  // -------------------------------------------------------
-  // SURPRISE
-  // -------------------------------------------------------
 
   const handleSurprise = () => {
     const randomIndex = Math.floor(
-      Math.random() *
-        SURPRISE_MESSAGES.length,
+      Math.random() * SURPRISE_MESSAGES.length,
     )
 
     setSelectedMessage(
@@ -160,8 +131,7 @@ export default function LandingPage() {
 
   const handleAgain = () => {
     let randomIndex = Math.floor(
-      Math.random() *
-        SURPRISE_MESSAGES.length,
+      Math.random() * SURPRISE_MESSAGES.length,
     )
 
     while (
@@ -170,8 +140,7 @@ export default function LandingPage() {
         selectedMessage
     ) {
       randomIndex = Math.floor(
-        Math.random() *
-          SURPRISE_MESSAGES.length,
+        Math.random() * SURPRISE_MESSAGES.length,
       )
     }
 
@@ -188,25 +157,26 @@ export default function LandingPage() {
     <>
       <TopNavBar />
 
-      <main>
-        {/* =====================================================
-            HERO
-        ===================================================== */}
+      <main className="w-full overflow-x-hidden">
+        {/* HERO */}
 
         <section
           className="
             relative
             flex
-            min-h-[720px]
+            min-h-[calc(100svh-72px)]
             w-full
             items-center
             overflow-hidden
-            px-5
-            pb-24
-            pt-16
+            px-4
+            pb-16
+            pt-10
             sm:px-8
+            sm:pb-20
+            sm:pt-14
             lg:min-h-[780px]
             lg:px-10
+            lg:pb-24
             lg:pt-20
           "
         >
@@ -221,14 +191,13 @@ export default function LandingPage() {
               w-full
               max-w-7xl
               items-center
-              gap-14
+              gap-10
+              sm:gap-14
               lg:grid-cols-[1fr_0.9fr]
               lg:gap-10
             "
           >
-            {/* =================================================
-                HERO TEXT
-            ================================================= */}
+            {/* HERO TEXT */}
 
             <motion.div
               initial={{
@@ -243,9 +212,12 @@ export default function LandingPage() {
                 duration: 0.8,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className="max-w-2xl"
+              className="
+                w-full
+                max-w-2xl
+              "
             >
-              {/* Badge */}
+              {/* BADGE */}
 
               <motion.div
                 initial={{
@@ -261,25 +233,30 @@ export default function LandingPage() {
                   duration: 0.5,
                 }}
                 className="
-                  mb-6
+                  mb-5
                   inline-flex
+                  max-w-full
                   items-center
                   gap-2
                   rounded-full
                   border
                   border-violet-200
                   bg-white/75
-                  px-4
-                  py-2
-                  text-xs
+                  px-3
+                  py-1.5
+                  text-[10px]
                   font-bold
+                  leading-5
                   text-violet-700
                   shadow-sm
                   backdrop-blur-xl
+                  sm:mb-6
+                  sm:px-4
+                  sm:py-2
                   sm:text-sm
                 "
               >
-                <span className="relative flex h-2.5 w-2.5">
+                <span className="relative flex h-2.5 w-2.5 shrink-0">
                   <span
                     className="
                       absolute
@@ -305,27 +282,29 @@ export default function LandingPage() {
                   />
                 </span>
 
-                Discover something worth remembering
+                <span className="truncate">
+                  Discover something worth remembering
+                </span>
               </motion.div>
 
-              {/* Heading */}
+              {/* HEADING */}
 
               <h1
                 className="
+                  max-w-full
                   font-display
-                  text-5xl
+                  text-[42px]
                   font-bold
                   leading-[0.98]
                   tracking-[-0.045em]
                   text-slate-950
+                  xs:text-5xl
                   sm:text-6xl
                   lg:text-[76px]
                 "
               >
                 Discover your
-
                 <br />
-
                 <span
                   className="
                     bg-gradient-to-r
@@ -340,16 +319,18 @@ export default function LandingPage() {
                 </span>
               </h1>
 
-              {/* Description */}
+              {/* DESCRIPTION */}
 
               <p
                 className="
-                  mt-7
+                  mt-5
                   max-w-xl
-                  text-base
-                  leading-7
+                  text-sm
+                  leading-6
                   text-slate-500
+                  sm:mt-7
                   sm:text-lg
+                  sm:leading-7
                 "
               >
                 Find events worth remembering.
@@ -358,9 +339,7 @@ export default function LandingPage() {
                 all in one place.
               </p>
 
-              {/* =================================================
-                  SEARCH
-              ================================================= */}
+              {/* SEARCH */}
 
               <motion.div
                 initial={{
@@ -376,17 +355,28 @@ export default function LandingPage() {
                   duration: 0.7,
                 }}
                 className="
-                  mt-9
-                  rounded-[26px]
+                  mt-7
+                  w-full
+                  rounded-[22px]
                   border
                   border-white
                   bg-white/85
                   p-2
                   shadow-[0_25px_70px_rgba(84,66,150,0.13)]
                   backdrop-blur-xl
+                  sm:mt-9
+                  sm:rounded-[26px]
                 "
               >
-                <div className="flex flex-col gap-2 lg:flex-row">
+                <div
+                  className="
+                    flex
+                    w-full
+                    flex-col
+                    gap-2
+                    lg:flex-row
+                  "
+                >
                   {/* SEARCH */}
 
                   <div
@@ -394,18 +384,20 @@ export default function LandingPage() {
                       flex
                       h-12
                       min-w-0
+                      w-full
                       flex-1
                       items-center
                       rounded-xl
                       bg-[#f7f6fb]
-                      px-4
+                      px-3
                       transition-all
                       focus-within:bg-white
                       focus-within:ring-2
                       focus-within:ring-violet-200
+                      sm:px-4
                     "
                   >
-                    <span className="material-symbols-outlined mr-2 text-slate-400">
+                    <span className="material-symbols-outlined mr-2 shrink-0 text-slate-400">
                       search
                     </span>
 
@@ -415,19 +407,16 @@ export default function LandingPage() {
                       autoComplete="off"
                       value={search}
                       onChange={(event) =>
-                        setSearch(
-                          event.target.value,
-                        )
+                        setSearch(event.target.value)
                       }
                       onKeyDown={(event) => {
-                        if (
-                          event.key === 'Enter'
-                        ) {
+                        if (event.key === 'Enter') {
                           handleExplore()
                         }
                       }}
                       className="
                         h-full
+                        min-w-0
                         w-full
                         border-none
                         bg-transparent
@@ -447,18 +436,20 @@ export default function LandingPage() {
                       flex
                       h-12
                       min-w-0
+                      w-full
                       flex-1
                       items-center
                       rounded-xl
                       bg-[#f7f6fb]
-                      px-4
+                      px-3
                       transition-all
                       focus-within:bg-white
                       focus-within:ring-2
                       focus-within:ring-violet-200
+                      sm:px-4
                     "
                   >
-                    <span className="material-symbols-outlined mr-2 text-slate-400">
+                    <span className="material-symbols-outlined mr-2 shrink-0 text-slate-400">
                       location_on
                     </span>
 
@@ -468,19 +459,16 @@ export default function LandingPage() {
                       autoComplete="off"
                       value={location}
                       onChange={(event) =>
-                        setLocation(
-                          event.target.value,
-                        )
+                        setLocation(event.target.value)
                       }
                       onKeyDown={(event) => {
-                        if (
-                          event.key === 'Enter'
-                        ) {
+                        if (event.key === 'Enter') {
                           handleExplore()
                         }
                       }}
                       className="
                         h-full
+                        min-w-0
                         w-full
                         border-none
                         bg-transparent
@@ -498,29 +486,29 @@ export default function LandingPage() {
                   <div
                     className="
                       flex
-                      h-9
+                      h-12
                       min-w-0
+                      w-full
                       flex-1
                       items-center
                       rounded-xl
                       bg-[#f7f6fb]
-                      px-4
+                      px-3
                       transition-all
                       focus-within:bg-white
                       focus-within:ring-2
                       focus-within:ring-violet-200
+                      sm:px-4
                     "
                   >
-                    <span className="material-symbols-outlined mr-2 text-slate-400">
+                    <span className="material-symbols-outlined mr-2 shrink-0 text-slate-400">
                       calendar_today
                     </span>
 
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 overflow-hidden">
                       <DatePicker
                         selected={selectedDate}
-                        onSelect={
-                          setSelectedDate
-                        }
+                        onSelect={setSelectedDate}
                       />
                     </div>
                   </div>
@@ -533,6 +521,8 @@ export default function LandingPage() {
                     className="
                       flex
                       h-12
+                      w-full
+                      shrink-0
                       items-center
                       justify-center
                       rounded-xl
@@ -550,6 +540,7 @@ export default function LandingPage() {
                       hover:-translate-y-0.5
                       hover:shadow-xl
                       hover:shadow-violet-500/30
+                      lg:w-auto
                     "
                   >
                     Explore
@@ -561,9 +552,21 @@ export default function LandingPage() {
                 </div>
               </motion.div>
 
-              {/* Popular categories */}
+              {/* POPULAR */}
 
-              <div className="mt-5 flex flex-wrap items-center gap-2 text-sm text-slate-400">
+              <div
+                className="
+                  mt-4
+                  flex
+                  flex-wrap
+                  items-center
+                  gap-2
+                  text-xs
+                  text-slate-400
+                  sm:mt-5
+                  sm:text-sm
+                "
+              >
                 <span className="mr-1">
                   Popular:
                 </span>
@@ -584,15 +587,18 @@ export default function LandingPage() {
                       border
                       border-slate-200
                       bg-white/60
-                      px-3
-                      py-1.5
-                      text-xs
+                      px-2.5
+                      py-1
+                      text-[11px]
                       font-semibold
                       text-slate-600
                       transition-all
                       hover:border-violet-200
                       hover:bg-violet-50
                       hover:text-violet-700
+                      sm:px-3
+                      sm:py-1.5
+                      sm:text-xs
                     "
                   >
                     {category}
@@ -601,9 +607,7 @@ export default function LandingPage() {
               </div>
             </motion.div>
 
-            {/* =================================================
-                FLOATING EVENT CARDS
-            ================================================= */}
+            {/* FLOATING EVENT CARDS */}
 
             <div className="relative hidden h-[540px] lg:block">
               <motion.div
@@ -630,147 +634,141 @@ export default function LandingPage() {
                 }}
               />
 
-              {HERO_EVENTS.map(
-                (event, index) => {
-                  const positions = [
-                    'left-2 top-20 rotate-[-7deg]',
-                    'right-0 top-3 rotate-[6deg]',
-                    'left-28 bottom-3 rotate-[-2deg]',
-                  ]
+              {HERO_EVENTS.map((event, index) => {
+                const positions = [
+                  'left-2 top-20 rotate-[-7deg]',
+                  'right-0 top-3 rotate-[6deg]',
+                  'left-28 bottom-3 rotate-[-2deg]',
+                ]
 
-                  return (
-                    <motion.div
-                      key={event.id}
-                      className={`absolute w-[250px] ${positions[index]}`}
-                      initial={{
-                        opacity: 0,
-                        y: 50,
-                        filter: 'blur(8px)',
-                      }}
-                      animate={{
-                        opacity: 1,
-                        y: [0, -12, 0],
-                        filter: 'blur(0px)',
-                      }}
-                      transition={{
-                        opacity: {
-                          delay:
-                            0.35 +
-                            index * 0.15,
-                          duration: 0.7,
-                        },
-                        filter: {
-                          delay:
-                            0.35 +
-                            index * 0.15,
-                          duration: 0.7,
-                        },
-                        y: {
-                          delay:
-                            1 +
-                            index * 0.2,
-                          duration:
-                            5 + index,
-                          repeat:
-                            Infinity,
-                          ease: 'easeInOut',
-                        },
-                      }}
-                      whileHover={{
-                        scale: 1.06,
-                        rotate: 0,
-                        zIndex: 30,
-                      }}
-                    >
-                      <Link
-                        to={`/events/${event.id}`}
+                return (
+                  <motion.div
+                    key={event.id}
+                    className={`absolute w-[250px] ${positions[index]}`}
+                    initial={{
+                      opacity: 0,
+                      y: 50,
+                      filter: 'blur(8px)',
+                    }}
+                    animate={{
+                      opacity: 1,
+                      y: [0, -12, 0],
+                      filter: 'blur(0px)',
+                    }}
+                    transition={{
+                      opacity: {
+                        delay: 0.35 + index * 0.15,
+                        duration: 0.7,
+                      },
+                      filter: {
+                        delay: 0.35 + index * 0.15,
+                        duration: 0.7,
+                      },
+                      y: {
+                        delay: 1 + index * 0.2,
+                        duration: 5 + index,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                      },
+                    }}
+                    whileHover={{
+                      scale: 1.06,
+                      rotate: 0,
+                      zIndex: 30,
+                    }}
+                  >
+                    <Link to={`/events/${event.id}`}>
+                      <div
+                        className="
+                          overflow-hidden
+                          rounded-[26px]
+                          border
+                          border-white/80
+                          bg-white/85
+                          p-2
+                          shadow-[0_25px_70px_rgba(73,58,140,0.18)]
+                          backdrop-blur-xl
+                        "
                       >
-                        <div
-                          className="
-                            overflow-hidden
-                            rounded-[26px]
-                            border
-                            border-white/80
-                            bg-white/85
-                            p-2
-                            shadow-[0_25px_70px_rgba(73,58,140,0.18)]
-                            backdrop-blur-xl
-                          "
-                        >
-                          <div className="relative h-40 overflow-hidden rounded-[20px]">
-                            <motion.img
-                              src={event.image}
-                              alt={event.title}
-                              className="h-full w-full object-cover"
-                              whileHover={{
-                                scale: 1.08,
-                              }}
-                              transition={{
-                                duration: 0.6,
-                              }}
-                            />
+                        <div className="relative h-40 overflow-hidden rounded-[20px]">
+                          <motion.img
+                            src={event.image}
+                            alt={event.title}
+                            className="h-full w-full object-cover"
+                            whileHover={{
+                              scale: 1.08,
+                            }}
+                            transition={{
+                              duration: 0.6,
+                            }}
+                          />
 
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
 
-                            <span
-                              className="
-                                absolute
-                                left-3
-                                top-3
-                                rounded-full
-                                border
-                                border-white/40
-                                bg-white/80
-                                px-2.5
-                                py-1
-                                text-[10px]
-                                font-bold
-                                uppercase
-                                tracking-wider
-                                text-violet-700
-                                backdrop-blur-md
-                              "
-                            >
-                              {event.category}
+                          <span
+                            className="
+                              absolute
+                              left-3
+                              top-3
+                              rounded-full
+                              border
+                              border-white/40
+                              bg-white/80
+                              px-2.5
+                              py-1
+                              text-[10px]
+                              font-bold
+                              uppercase
+                              tracking-wider
+                              text-violet-700
+                              backdrop-blur-md
+                            "
+                          >
+                            {event.category}
+                          </span>
+                        </div>
+
+                        <div className="p-3">
+                          <div className="font-display text-base font-bold leading-tight text-slate-900">
+                            {event.title}
+                          </div>
+
+                          <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
+                            <span className="material-symbols-outlined text-[15px]">
+                              location_on
+                            </span>
+
+                            <span className="truncate">
+                              {event.location}
                             </span>
                           </div>
-
-                          <div className="p-3">
-                            <div className="font-display text-base font-bold leading-tight text-slate-900">
-                              {event.title}
-                            </div>
-
-                            <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
-                              <span className="material-symbols-outlined text-[15px]">
-                                location_on
-                              </span>
-
-                              <span className="truncate">
-                                {event.location}
-                              </span>
-                            </div>
-                          </div>
                         </div>
-                      </Link>
-                    </motion.div>
-                  )
-                },
-              )}
+                      </div>
+                    </Link>
+                  </motion.div>
+                )
+              })}
             </div>
           </div>
         </section>
 
-        {/* =====================================================
-            FEATURED EVENTS
-        ===================================================== */}
+        {/* FEATURED EVENTS */}
 
         <FeaturedEvents />
 
-        {/* =====================================================
-            INTERACTIVE MESSAGE CTA
-        ===================================================== */}
+        {/* SURPRISE CTA */}
 
-        <section className="w-full px-5 py-24 sm:px-8 lg:px-10">
+        <section
+          className="
+            w-full
+            overflow-hidden
+            px-4
+            py-16
+            sm:px-8
+            sm:py-24
+            lg:px-10
+          "
+        >
           <motion.div
             layout
             initial={{
@@ -795,16 +793,18 @@ export default function LandingPage() {
               mx-auto
               max-w-7xl
               overflow-hidden
-              rounded-[36px]
+              rounded-[28px]
               bg-gradient-to-br
               from-violet-600
               via-purple-600
               to-blue-500
-              px-7
-              py-16
+              px-5
+              py-12
               text-center
               shadow-[0_30px_80px_rgba(92,72,190,0.25)]
+              sm:rounded-[36px]
               sm:px-12
+              sm:py-16
               md:py-20
             "
           >
@@ -856,9 +856,7 @@ export default function LandingPage() {
 
             <AnimatePresence>
               {showMessage &&
-                Array.from({
-                  length: 14,
-                }).map(
+                Array.from({ length: 14 }).map(
                   (_, index) => (
                     <motion.span
                       key={index}
@@ -870,23 +868,13 @@ export default function LandingPage() {
                       }}
                       animate={{
                         opacity: [0, 1, 0],
-                        scale: [
-                          0,
-                          1,
-                          0.5,
-                        ],
+                        scale: [0, 1, 0.5],
                         x:
-                          Math.cos(
-                            index * 2.1,
-                          ) *
-                          (100 +
-                            index * 8),
+                          Math.cos(index * 2.1) *
+                          (100 + index * 8),
                         y:
-                          Math.sin(
-                            index * 2.1,
-                          ) *
-                          (80 +
-                            index * 7),
+                          Math.sin(index * 2.1) *
+                          (80 + index * 7),
                       }}
                       exit={{
                         opacity: 0,
@@ -894,8 +882,7 @@ export default function LandingPage() {
                       }}
                       transition={{
                         duration: 0.8,
-                        delay:
-                          index * 0.015,
+                        delay: index * 0.015,
                         ease: 'easeOut',
                       }}
                       className="
@@ -907,9 +894,7 @@ export default function LandingPage() {
                         text-white
                       "
                     >
-                      {index % 2 === 0
-                        ? '✦'
-                        : '·'}
+                      {index % 2 === 0 ? '✦' : '·'}
                     </motion.span>
                   ),
                 )}
@@ -917,7 +902,12 @@ export default function LandingPage() {
 
             <motion.div
               layout
-              className="relative z-10 mx-auto max-w-3xl"
+              className="
+                relative
+                z-10
+                mx-auto
+                max-w-3xl
+              "
             >
               <AnimatePresence mode="wait">
                 {!showMessage ? (
@@ -939,11 +929,7 @@ export default function LandingPage() {
                     <motion.div
                       animate={{
                         y: [-4, 4, -4],
-                        rotate: [
-                          -3,
-                          3,
-                          -3,
-                        ],
+                        rotate: [-3, 3, -3],
                       }}
                       transition={{
                         duration: 4,
@@ -958,7 +944,7 @@ export default function LandingPage() {
                     <h2
                       className="
                         font-display
-                        text-3xl
+                        text-2xl
                         font-bold
                         tracking-tight
                         text-white
@@ -970,7 +956,7 @@ export default function LandingPage() {
                       do next?
                     </h2>
 
-                    <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-white/75 sm:text-base">
+                    <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-white/75 sm:text-base sm:leading-7">
                       Sometimes the best
                       experiences are the ones
                       you didn't plan for.
@@ -995,27 +981,30 @@ export default function LandingPage() {
                       transition={{
                         boxShadow: {
                           duration: 2.5,
-                          repeat:
-                            Infinity,
+                          repeat: Infinity,
                           ease: 'easeInOut',
                         },
                       }}
                       className="
                         group
                         relative
-                        mt-8
+                        mt-7
                         inline-flex
+                        max-w-full
                         items-center
                         gap-2
                         overflow-hidden
                         rounded-full
                         bg-white
-                        px-7
-                        py-3.5
-                        text-sm
+                        px-5
+                        py-3
+                        text-xs
                         font-bold
                         text-violet-700
                         shadow-xl
+                        sm:px-7
+                        sm:py-3.5
+                        sm:text-sm
                       "
                     >
                       <motion.span
@@ -1041,17 +1030,8 @@ export default function LandingPage() {
 
                       <motion.span
                         animate={{
-                          rotate: [
-                            0,
-                            15,
-                            -15,
-                            0,
-                          ],
-                          scale: [
-                            1,
-                            1.15,
-                            1,
-                          ],
+                          rotate: [0, 15, -15, 0],
+                          scale: [1, 1.15, 1],
                         }}
                         transition={{
                           duration: 2,
@@ -1133,16 +1113,8 @@ export default function LandingPage() {
                         blur-[80px]
                       "
                       animate={{
-                        scale: [
-                          1,
-                          1.2,
-                          1,
-                        ],
-                        opacity: [
-                          0.2,
-                          0.4,
-                          0.2,
-                        ],
+                        scale: [1, 1.2, 1],
+                        opacity: [0.2, 0.4, 0.2],
                       }}
                       transition={{
                         duration: 2.5,
@@ -1191,7 +1163,7 @@ export default function LandingPage() {
                         relative
                         z-10
                         font-display
-                        text-3xl
+                        text-2xl
                         font-bold
                         leading-tight
                         tracking-[-0.03em]
@@ -1205,9 +1177,7 @@ export default function LandingPage() {
                       <br />
 
                       <span className="text-white/70">
-                        {
-                          selectedMessage.highlight
-                        }
+                        {selectedMessage.highlight}
                       </span>
                     </motion.h2>
 
@@ -1231,21 +1201,20 @@ export default function LandingPage() {
                         mt-5
                         max-w-xl
                         text-sm
-                        leading-7
+                        leading-6
                         text-white/75
                         sm:text-base
+                        sm:leading-7
                       "
                     >
-                      {
-                        selectedMessage.description
-                      }
+                      {selectedMessage.description}
                     </motion.p>
 
                     <div
                       className="
                         relative
                         z-10
-                        mt-8
+                        mt-7
                         flex
                         items-center
                         justify-center
@@ -1266,7 +1235,7 @@ export default function LandingPage() {
                           border
                           border-white/25
                           bg-white/10
-                          px-5
+                          px-4
                           py-2.5
                           text-xs
                           font-semibold
@@ -1274,6 +1243,7 @@ export default function LandingPage() {
                           backdrop-blur-md
                           transition-all
                           hover:bg-white/20
+                          sm:px-5
                         "
                       >
                         ✦ Again
@@ -1292,13 +1262,14 @@ export default function LandingPage() {
                           rounded-full
                           border
                           border-white/20
-                          px-5
+                          px-4
                           py-2.5
                           text-xs
                           font-semibold
                           text-white/60
                           transition-all
                           hover:text-white
+                          sm:px-5
                         "
                       >
                         Close
