@@ -11,7 +11,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { EmptyState, PageHeader, Panel, StatCardView, ADMIN_BUTTON_GHOST, ADMIN_BUTTON_PRIMARY, ADMIN_INPUT } from '../components/AdminUI'
 
 type Lang = 'tr' | 'en'
 type Section = 'dashboard' | 'profile' | 'settings'
@@ -21,11 +20,101 @@ type MetricId = 'events' | 'tickets' | 'attendees' | 'checkins'
 type MetricRangeKey = '7' | '30' | '90' | '180' | '365' | 'all'
 
 const METRIC_RANGES: MetricRangeKey[] = ['7', '30', '90', '180', '365', 'all']
+
 const METRIC_COLORS: Record<MetricId, string> = {
-  events: '#4648d4',
+  events: '#7C3AED',
   tickets: '#10b981',
-  attendees: '#6063ee',
-  checkins: '#904900',
+  attendees: '#8B5CF6',
+  checkins: '#F97316',
+}
+
+const INPUT =
+  'mt-2 w-full h-12 rounded-lg border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 outline-none transition focus:border-violet-600 focus:ring-4 focus:ring-violet-600/20 placeholder:text-slate-400'
+
+const BTN_PRIMARY =
+  'inline-flex h-12 items-center justify-center rounded-xl bg-violet-600 px-5 text-sm font-semibold text-white transition-all duration-300 hover:bg-violet-700 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-500/20 disabled:opacity-50'
+
+const BTN_SECONDARY =
+  'inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition-all duration-300 hover:border-violet-300 hover:text-violet-600 hover:-translate-y-0.5 disabled:opacity-50'
+
+type StatCard = {
+  label: string
+  value: string
+  change?: string
+  icon: string
+  iconBg: string
+  iconColor: string
+}
+
+function StatCardView({ stat }: { stat: StatCard }) {
+  return (
+    <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="mb-4 flex items-start justify-between">
+        <div className={`rounded-lg p-2 ${stat.iconBg} ${stat.iconColor}`}>
+          <span className="material-symbols-outlined">{stat.icon}</span>
+        </div>
+        {stat.change ? (
+          <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-sm font-semibold text-emerald-600">
+            <span className="material-symbols-outlined text-[14px]">arrow_upward</span> {stat.change}
+          </span>
+        ) : null}
+      </div>
+      <div>
+        <p className="mb-1 text-xs font-bold uppercase tracking-[0.15em] text-slate-500">{stat.label}</p>
+        <p className="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">{stat.value}</p>
+      </div>
+    </div>
+  )
+}
+
+function PageHeader({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string
+  subtitle: string
+  children?: React.ReactNode
+}) {
+  return (
+    <header className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">{title}</h1>
+        <p className="mt-1 text-sm leading-6 text-slate-500">{subtitle}</p>
+      </div>
+      {children ? <div className="flex items-center gap-3">{children}</div> : null}
+    </header>
+  )
+}
+
+function Panel({
+  title,
+  padded = false,
+  children,
+}: {
+  title?: string
+  padded?: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      {title ? (
+        <div className="flex items-center justify-between gap-4 border-b border-slate-200 p-6">
+          <h2 className="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">{title}</h2>
+        </div>
+      ) : null}
+      <div className={padded ? 'p-6' : ''}>{children}</div>
+    </section>
+  )
+}
+
+function EmptyState({ message }: { message: string }) {
+  return (
+    <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
+      <span className="material-symbols-outlined text-[40px] text-slate-400">search_off</span>
+      <p className="text-sm leading-6 text-slate-500">{message}</p>
+    </div>
+  )
 }
 
 type ProfileData = {
@@ -400,8 +489,8 @@ function OrganizerWorkspace() {
       label: c.activeEvents,
       icon: 'calendar_month',
       color: METRIC_COLORS.events,
-      iconBg: 'bg-primary/10',
-      iconColor: 'text-primary',
+      iconBg: 'bg-violet-100',
+      iconColor: 'text-violet-600',
     },
     {
       id: 'tickets',
@@ -409,23 +498,23 @@ function OrganizerWorkspace() {
       icon: 'confirmation_number',
       color: METRIC_COLORS.tickets,
       iconBg: 'bg-emerald-50',
-      iconColor: 'text-emerald-700',
+      iconColor: 'text-emerald-600',
     },
     {
       id: 'attendees',
       label: c.attendees,
       icon: 'group',
       color: METRIC_COLORS.attendees,
-      iconBg: 'bg-primary-container/10',
-      iconColor: 'text-primary',
+      iconBg: 'bg-violet-50',
+      iconColor: 'text-violet-600',
     },
     {
       id: 'checkins',
       label: c.todayCheckins,
       icon: 'qr_code_2',
       color: METRIC_COLORS.checkins,
-      iconBg: 'bg-tertiary-container/10',
-      iconColor: 'text-tertiary',
+      iconBg: 'bg-orange-50',
+      iconColor: 'text-orange-600',
     },
   ]
 
@@ -539,19 +628,19 @@ function OrganizerWorkspace() {
     setToast(c.deleteDone)
   }
 
-  const inputClass = `${ADMIN_INPUT} mt-stack-sm w-full`
-  const labelClass = 'block font-label-md text-label-md text-on-surface'
-  const btnPrimary = `${ADMIN_BUTTON_PRIMARY} h-10 px-4 disabled:opacity-50`
-  const btnSecondary = `${ADMIN_BUTTON_GHOST} h-10 px-4 disabled:opacity-50`
+  const inputClass = INPUT
+  const labelClass = 'block text-sm font-medium text-slate-900'
+  const btnPrimary = BTN_PRIMARY
+  const btnSecondary = BTN_SECONDARY
   const sidebarActive =
-    'flex items-center gap-3 px-3 py-2 bg-primary-container text-on-primary-container rounded-lg font-bold font-label-md text-label-md transition-all'
+    'flex items-center gap-3 rounded-lg bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-600 transition-colors duration-300'
   const sidebarInactive =
-    'flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-variant rounded-lg font-label-md text-label-md transition-all'
+    'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-500 transition-colors duration-300 hover:text-violet-600'
   const themeBtn = (mode: ThemeMode) =>
-    `rounded-lg border px-4 py-3 font-label-md text-label-md transition-colors ${
+    `rounded-xl border px-4 py-3 text-sm font-semibold transition-all duration-300 ${
       settings.theme === mode
-        ? 'border-primary bg-surface-container-low text-primary'
-        : 'border-outline-variant text-on-surface-variant hover:border-primary/30 hover:bg-surface-container-low'
+        ? 'border-violet-600 bg-violet-50 text-violet-600'
+        : 'border-slate-200 text-slate-500 hover:border-violet-300 hover:text-violet-600'
     }`
 
   const chartDays = metricRange === 'all' ? 30 : Number(metricRange)
@@ -563,8 +652,8 @@ function OrganizerWorkspace() {
       })),
     [chartDays],
   )
-  const axisColor = isDark ? '#94a3b8' : '#464554'
-  const gridColor = isDark ? 'rgba(192,193,255,0.12)' : 'rgba(199,196,215,0.7)'
+  const axisColor = isDark ? '#94a3b8' : '#64748b'
+  const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(226,232,240,0.9)'
 
   function ImageSlot({
     label,
@@ -580,16 +669,16 @@ function OrganizerWorkspace() {
     return (
       <div className="flex flex-wrap items-center gap-4">
         {url ? (
-          <img src={url} alt="" className="h-16 w-16 rounded-2xl border border-primary/20 object-cover" />
+          <img src={url} alt="" className="h-16 w-16 rounded-2xl border border-violet-200 object-cover" />
         ) : (
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-primary/20 bg-surface-container-low font-display text-headline-md text-primary">
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-violet-200 bg-slate-100 font-display text-headline-md text-violet-600">
             {fallback}
           </div>
         )}
         <div className="space-y-stack-sm">
-          <p className="font-label-md text-label-md text-on-surface">{label}</p>
+          <p className="font-label-md text-label-md text-slate-900">{label}</p>
           <div className="flex flex-wrap gap-stack-sm">
-            <label className={`${ADMIN_BUTTON_GHOST} inline-flex h-9 cursor-pointer items-center px-3`}>
+            <label className={`${BTN_SECONDARY} !h-9 cursor-pointer !px-3`}>
               {c.uploadPhoto}
               <input
                 type="file"
@@ -602,7 +691,7 @@ function OrganizerWorkspace() {
               <button
                 type="button"
                 onClick={() => setProfile((prev) => ({ ...prev, [field]: '' }))}
-                className="h-9 rounded-lg border border-outline-variant px-3 font-label-md text-label-md text-on-surface-variant"
+                className="h-9 rounded-lg border border-slate-200 px-3 font-label-md text-label-md text-slate-500"
               >
                 {c.removePhoto}
               </button>
@@ -623,29 +712,29 @@ function OrganizerWorkspace() {
     onChange: (v: boolean) => void
   }) {
     return (
-      <label className="flex items-center justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-container-low px-4 py-3">
-        <span className="font-label-md text-label-md text-on-surface">{label}</span>
+      <label className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-100 px-4 py-3">
+        <span className="font-label-md text-label-md text-slate-900">{label}</span>
         <input
           type="checkbox"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
-          className="h-4 w-4 accent-primary"
+          className="h-4 w-4 accent-violet-600"
         />
       </label>
     )
   }
 
   return (
-    <div className={`min-h-screen bg-surface ${isDark ? 'meet6 meet6--dark' : ''}`}>
+    <div className={`min-h-screen bg-slate-50 ${isDark ? 'organizer-dark' : ''}`}>
       <div className="min-h-screen lg:grid lg:grid-cols-[16rem_1fr]">
-        <aside className="hidden h-screen w-64 shrink-0 flex-col border-r border-outline-variant bg-surface-container-low p-stack-md lg:sticky lg:top-0 lg:flex">
+        <aside className="hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200 bg-slate-100 p-stack-md lg:sticky lg:top-0 lg:flex">
           <div className="mb-stack-xl flex items-center gap-3 px-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary font-display text-headline-md font-bold text-on-primary">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-600 font-display text-headline-md font-bold text-white">
               M
             </div>
             <div>
-              <h1 className="font-display text-headline-md font-bold leading-tight text-primary">MeetPoint</h1>
-              <p className="font-label-sm text-label-sm text-on-surface-variant">{c.workspace}</p>
+              <h1 className="font-display text-headline-md font-bold leading-tight text-violet-600">MeetPoint</h1>
+              <p className="font-label-sm text-label-sm text-slate-500">{c.workspace}</p>
             </div>
           </div>
 
@@ -678,11 +767,11 @@ function OrganizerWorkspace() {
             </NavLink>
           </nav>
 
-          <div className="mt-auto space-y-2 border-t border-outline-variant pt-4">
-            <div className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5">
-              <p className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">{c.workspace}</p>
-              <p className="mt-1 truncate font-label-md text-label-md text-on-surface">{profile.orgName || 'MeetPoint'}</p>
-              <p className="mt-1 font-label-sm text-label-sm text-emerald-700">{c.demoMode}</p>
+          <div className="mt-auto space-y-2 border-t border-slate-200 pt-4">
+            <div className="rounded-lg border border-slate-200 bg-white px-3 py-2.5">
+              <p className="font-label-sm text-label-sm uppercase tracking-wider text-slate-500">{c.workspace}</p>
+              <p className="mt-1 truncate font-label-md text-label-md text-slate-900">{profile.orgName || 'MeetPoint'}</p>
+              <p className="mt-1 text-xs font-semibold text-emerald-600">{c.demoMode}</p>
             </div>
             <button
               type="button"
@@ -696,17 +785,17 @@ function OrganizerWorkspace() {
         </aside>
 
         <div className="flex min-w-0 flex-col">
-          <header className="sticky top-0 z-20 border-b border-outline-variant bg-surface-lowest/95 backdrop-blur-md">
+          <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-md">
             <div className="flex h-14 items-center justify-between gap-4 px-margin-mobile sm:h-16 md:px-margin-desktop">
               <div className="flex items-center gap-2 lg:hidden">
-                <Link to="/organizer" className="text-lg font-semibold text-primary">
+                <Link to="/organizer" className="text-lg font-semibold text-violet-600">
                   MeetPoint
                 </Link>
                 <nav className="flex gap-1">
                   <Link
                     to="/organizer"
                     className={`rounded-lg px-2.5 py-1.5 text-sm font-medium ${
-                      section === 'dashboard' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'
+                      section === 'dashboard' ? 'bg-violet-600 text-white' : 'text-slate-500'
                     }`}
                   >
                     {c.overview}
@@ -714,7 +803,7 @@ function OrganizerWorkspace() {
                   <Link
                     to="/organizer/profile"
                     className={`rounded-lg px-2.5 py-1.5 text-sm font-medium ${
-                      section === 'profile' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'
+                      section === 'profile' ? 'bg-violet-600 text-white' : 'text-slate-500'
                     }`}
                   >
                     {c.profile}
@@ -726,7 +815,7 @@ function OrganizerWorkspace() {
                   type="button"
                   aria-label={isDark ? c.themeToLight : c.themeToDark}
                   onClick={() => patchSettings({ theme: isDark ? 'light' : 'dark' })}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-outline-variant text-on-surface-variant transition hover:border-primary/30 hover:text-primary"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-violet-300 hover:text-violet-600"
                 >
                   <span className="material-symbols-outlined text-[20px]">{isDark ? 'light_mode' : 'dark_mode'}</span>
                 </button>
@@ -736,8 +825,8 @@ function OrganizerWorkspace() {
                   onClick={() => navigate('/organizer/settings')}
                   className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition ${
                     section === 'settings'
-                      ? 'border-primary/30 bg-primary/10 text-primary'
-                      : 'border-outline-variant text-on-surface-variant hover:border-primary/30 hover:text-primary'
+                      ? 'border-violet-300 bg-violet-100 text-violet-600'
+                      : 'border-slate-200 text-slate-500 hover:border-violet-300 hover:text-violet-600'
                   }`}
                 >
                   <span className="material-symbols-outlined text-[20px]">settings</span>
@@ -747,7 +836,7 @@ function OrganizerWorkspace() {
           </header>
 
           <main className="mx-auto w-full max-w-container-max flex-1 px-margin-mobile py-stack-lg md:px-margin-desktop sm:py-stack-xl">
-            <div className="mb-stack-lg rounded-2xl border border-outline-variant bg-surface-container-low px-4 py-3 font-body-sm text-body-sm text-on-surface-variant">
+            <div className="mb-stack-lg rounded-2xl border border-slate-200 bg-slate-100 px-4 py-3 font-body-sm text-body-sm text-slate-500">
               {c.demoBanner}
             </div>
 
@@ -759,16 +848,14 @@ function OrganizerWorkspace() {
                 >
                   <Link
                     to="/organizer/profile"
-                    className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 font-label-md text-label-md text-on-primary shadow-sm transition-colors hover:bg-surface-tint"
+                    className={`${BTN_PRIMARY} gap-2`}
                   >
                     {c.goToProfile}
                     <span className="material-symbols-outlined text-[18px]">arrow_outward</span>
                   </Link>
                   <Link
                     to="/organizer/settings"
-                    className={`rounded-lg border border-outline-variant px-4 py-2 font-label-md text-label-md text-on-surface shadow-sm transition-colors hover:bg-surface-variant ${
-                      isDark ? 'bg-surface-container-lowest' : 'bg-white'
-                    }`}
+                    className={BTN_SECONDARY}
                   >
                     {c.settings}
                   </Link>
@@ -812,16 +899,16 @@ function OrganizerWorkspace() {
                       <img
                         src={profile.avatarUrl}
                         alt=""
-                        className="h-16 w-16 rounded-2xl border border-primary/20 object-cover"
+                        className="h-16 w-16 rounded-2xl border border-violet-200 object-cover"
                       />
                     ) : (
-                      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-primary/20 bg-surface-container-low font-display text-headline-md text-primary">
+                      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-violet-200 bg-slate-100 font-display text-headline-md text-violet-600">
                         {initials(profile.fullName, profile.email)}
                       </div>
                     )}
                     <div>
-                      <h2 className="font-display text-headline-md text-on-surface">{profile.fullName || c.unnamed}</h2>
-                      <p className="text-body-sm text-on-surface-variant">{profile.email}</p>
+                      <h2 className="font-display text-headline-md text-slate-900">{profile.fullName || c.unnamed}</h2>
+                      <p className="text-body-sm text-slate-500">{profile.email}</p>
                     </div>
                   </div>
                 </Panel>
@@ -832,16 +919,16 @@ function OrganizerWorkspace() {
                     onClick={() => setProfileTab('personal')}
                     className={`flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition-colors ${
                       profileTab === 'personal'
-                        ? 'border-primary/30 bg-surface-container-low'
-                        : 'border-outline-variant bg-surface-container-lowest hover:border-primary/25 hover:bg-surface-container-low'
+                        ? 'border-violet-300 bg-slate-100'
+                        : 'border-slate-200 bg-white hover:border-violet-200 hover:bg-slate-100'
                     }`}
                   >
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-surface-container text-primary">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-violet-600">
                       <span className="material-symbols-outlined">person</span>
                     </span>
                     <span>
-                      <span className="block font-label-md text-label-md text-on-surface">{c.tabPersonal}</span>
-                      <span className="block font-label-sm text-label-sm text-on-surface-variant">{c.tabPersonalSub}</span>
+                      <span className="block font-label-md text-label-md text-slate-900">{c.tabPersonal}</span>
+                      <span className="block font-label-sm text-label-sm text-slate-500">{c.tabPersonalSub}</span>
                     </span>
                   </button>
                   <button
@@ -849,16 +936,16 @@ function OrganizerWorkspace() {
                     onClick={() => setProfileTab('organization')}
                     className={`flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition-colors ${
                       profileTab === 'organization'
-                        ? 'border-primary/30 bg-surface-container-low'
-                        : 'border-outline-variant bg-surface-container-lowest hover:border-primary/25 hover:bg-surface-container-low'
+                        ? 'border-violet-300 bg-slate-100'
+                        : 'border-slate-200 bg-white hover:border-violet-200 hover:bg-slate-100'
                     }`}
                   >
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-surface-container text-primary">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-violet-600">
                       <span className="material-symbols-outlined">apartment</span>
                     </span>
                     <span>
-                      <span className="block font-label-md text-label-md text-on-surface">{c.tabOrg}</span>
-                      <span className="block font-label-sm text-label-sm text-on-surface-variant">{c.tabOrgSub}</span>
+                      <span className="block font-label-md text-label-md text-slate-900">{c.tabOrg}</span>
+                      <span className="block font-label-sm text-label-sm text-slate-500">{c.tabOrgSub}</span>
                     </span>
                   </button>
                 </div>
@@ -867,8 +954,8 @@ function OrganizerWorkspace() {
                   {profileTab === 'personal' ? (
                     <div className="space-y-stack-md">
                       <div>
-                        <h3 className="font-display text-headline-md text-on-surface">{c.personalTitle}</h3>
-                        <p className="mt-stack-xs text-body-sm text-on-surface-variant">{c.personalDesc}</p>
+                        <h3 className="font-display text-headline-md text-slate-900">{c.personalTitle}</h3>
+                        <p className="mt-stack-xs text-body-sm text-slate-500">{c.personalDesc}</p>
                       </div>
                       <ImageSlot
                         label={c.avatar}
@@ -877,7 +964,7 @@ function OrganizerWorkspace() {
                         fallback={initials(profile.fullName, profile.email)}
                       />
                       <label className={labelClass}>
-                        {c.fullName} <span className="text-primary">*</span>
+                        {c.fullName} <span className="text-violet-600">*</span>
                         <input
                           className={inputClass}
                           value={profile.fullName}
@@ -886,7 +973,7 @@ function OrganizerWorkspace() {
                         />
                       </label>
                       <label className={labelClass}>
-                        {c.email} <span className="text-primary">*</span>
+                        {c.email} <span className="text-violet-600">*</span>
                         <input
                           className={inputClass}
                           type="email"
@@ -917,8 +1004,8 @@ function OrganizerWorkspace() {
                   ) : (
                     <div className="space-y-stack-md">
                       <div>
-                        <h3 className="font-display text-headline-md text-on-surface">{c.orgTitle}</h3>
-                        <p className="mt-stack-xs text-body-sm text-on-surface-variant">{c.orgDesc}</p>
+                        <h3 className="font-display text-headline-md text-slate-900">{c.orgTitle}</h3>
+                        <p className="mt-stack-xs text-body-sm text-slate-500">{c.orgDesc}</p>
                       </div>
                       <ImageSlot
                         label={c.orgLogo}
@@ -1022,7 +1109,7 @@ function OrganizerWorkspace() {
                 </Panel>
 
                 <Panel title={c.security} padded>
-                  <p className="mb-stack-md text-body-sm text-on-surface-variant">{c.changePassword}</p>
+                  <p className="mb-stack-md text-body-sm text-slate-500">{c.changePassword}</p>
                   <form onSubmit={savePassword} className="grid max-w-md gap-stack-md">
                     <label className={labelClass}>
                       {c.currentPassword}
@@ -1075,7 +1162,7 @@ function OrganizerWorkspace() {
                     <button
                       type="button"
                       onClick={deleteAccount}
-                      className="h-10 rounded-lg border border-error-container bg-error-container px-4 font-label-md text-label-md text-on-error-container"
+                      className="h-12 rounded-xl border border-red-200 bg-red-50 px-5 text-sm font-semibold text-red-600 transition-all duration-300 hover:bg-red-100"
                     >
                       {c.deleteAccount}
                     </button>
@@ -1088,7 +1175,7 @@ function OrganizerWorkspace() {
       </div>
 
       {toast ? (
-        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-inverse-surface px-4 py-2 text-sm font-medium text-inverse-on-surface shadow-modal">
+        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-modal">
           {toast}
         </div>
       ) : null}
@@ -1100,12 +1187,31 @@ function OrganizerWorkspace() {
               style={{ left: 0, right: 0, bottom: 16 }}
             >
               <div className="mx-auto w-full max-w-container-max lg:ml-[16rem]">
-                <div className="flex flex-col items-stretch gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-modal sm:flex-row sm:items-center sm:justify-end sm:gap-4 sm:px-5">
-                  <p className="order-2 text-center font-label-sm text-label-sm text-on-surface-variant sm:order-1 sm:mr-auto sm:text-left">
+                <div
+                  className={`flex flex-col items-stretch gap-3 rounded-2xl border p-4 shadow-lg sm:flex-row sm:items-center sm:justify-end sm:gap-4 sm:px-5 ${
+                    isDark
+                      ? 'border-slate-700 bg-slate-800 shadow-black/20'
+                      : 'border-slate-200 bg-white shadow-[0_15px_45px_rgba(15,23,42,0.08)]'
+                  }`}
+                >
+                  <p
+                    className={`order-2 text-center text-sm sm:order-1 sm:mr-auto sm:text-left ${
+                      isDark ? 'text-slate-400' : 'text-slate-500'
+                    }`}
+                  >
                     {dirty ? c.unsaved : c.noChanges}
                   </p>
-                  <div className="order-1 flex justify-end gap-stack-sm sm:order-2">
-                    <button type="button" disabled={!dirty} onClick={discard} className={btnSecondary}>
+                  <div className="order-1 flex justify-end gap-3 sm:order-2">
+                    <button
+                      type="button"
+                      disabled={!dirty}
+                      onClick={discard}
+                      className={
+                        isDark
+                          ? 'inline-flex h-12 items-center justify-center rounded-xl border border-slate-600 bg-slate-700 px-5 text-sm font-semibold text-slate-200 transition-all duration-300 hover:border-violet-400 hover:text-violet-400 disabled:opacity-50'
+                          : btnSecondary
+                      }
+                    >
                       {c.discard}
                     </button>
                     <button
@@ -1135,31 +1241,31 @@ function OrganizerWorkspace() {
           <div
             role="dialog"
             aria-modal="true"
-            className="relative z-[101] my-auto flex w-full max-w-3xl max-h-[min(90vh,52rem)] flex-col overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-modal"
+            className="relative z-[101] my-auto flex w-full max-w-3xl max-h-[min(90vh,52rem)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-modal"
           >
-            <header className="flex shrink-0 items-start justify-between gap-3 border-b border-outline-variant px-5 py-4 sm:px-6">
+            <header className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 sm:px-6">
               <div className="flex min-w-0 items-start gap-3">
                 <span className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl ${selectedMetric.iconBg} ${selectedMetric.iconColor}`}>
                   <span className="material-symbols-outlined">{selectedMetric.icon}</span>
                 </span>
                 <div className="min-w-0">
-                  <p className="font-label-sm text-label-sm uppercase tracking-wider text-primary">{rangeLabel(metricRange)}</p>
-                  <h2 className="truncate font-display text-headline-md text-on-surface">{selectedMetric.label}</h2>
-                  <p className="mt-stack-xs text-body-sm text-on-surface-variant">{c.metricsWaiting}</p>
+                  <p className="font-label-sm text-label-sm uppercase tracking-wider text-violet-600">{rangeLabel(metricRange)}</p>
+                  <h2 className="truncate font-display text-headline-md text-slate-900">{selectedMetric.label}</h2>
+                  <p className="mt-stack-xs text-body-sm text-slate-500">{c.metricsWaiting}</p>
                 </div>
               </div>
               <button
                 type="button"
                 aria-label={c.metricModalClose}
                 onClick={() => setMetricId(null)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-outline-variant text-on-surface-variant"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500"
               >
                 <span className="material-symbols-outlined text-[20px]">close</span>
               </button>
             </header>
 
             <div className="min-h-0 flex-1 overflow-y-auto">
-              <div className="border-b border-outline-variant px-5 py-3 sm:px-6">
+              <div className="border-b border-slate-200 px-5 py-3 sm:px-6">
                 <p className="text-sm font-medium">{c.metricRangeLabel}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {METRIC_RANGES.map((range) => (
@@ -1169,8 +1275,8 @@ function OrganizerWorkspace() {
                       onClick={() => setMetricRange(range)}
                       className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
                         metricRange === range
-                          ? 'border-primary bg-primary/10 text-primary'
-                          : 'border-outline-variant text-on-surface-variant hover:border-primary/30'
+                          ? 'border-violet-600 bg-violet-100 text-violet-600'
+                          : 'border-slate-200 text-slate-500 hover:border-violet-300'
                       }`}
                     >
                       {rangeLabel(range)}
@@ -1179,13 +1285,13 @@ function OrganizerWorkspace() {
                 </div>
               </div>
 
-              <div className="grid gap-3 border-b border-outline-variant px-5 py-4 sm:grid-cols-3 sm:px-6">
-                <div className="rounded-xl border border-primary/10 bg-surface-container-low/70 px-3 py-2.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">{c.metricModalSnapshot}</p>
+              <div className="grid gap-3 border-b border-slate-200 px-5 py-4 sm:grid-cols-3 sm:px-6">
+                <div className="rounded-xl border border-violet-100 bg-slate-100/70 px-3 py-2.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{c.metricModalSnapshot}</p>
                   <p className="mt-1 text-xl font-semibold tracking-tight">0</p>
                 </div>
-                <div className="rounded-xl border border-outline-variant px-3 py-2.5 sm:col-span-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">
+                <div className="rounded-xl border border-slate-200 px-3 py-2.5 sm:col-span-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                     {c.metricModalRangeTotal} — {rangeLabel(metricRange)}
                   </p>
                   <p className="mt-1 text-xl font-semibold tracking-tight">0</p>
@@ -1193,7 +1299,7 @@ function OrganizerWorkspace() {
               </div>
 
               <div className="relative h-[14rem] w-full px-2 py-3 sm:h-[18rem] sm:px-4 sm:py-4">
-                <div className="absolute inset-0 z-10 flex items-center justify-center px-6 text-center text-sm text-on-surface-variant">
+                <div className="absolute inset-0 z-10 flex items-center justify-center px-6 text-center text-sm text-slate-500">
                   {c.metricModalEmpty}
                 </div>
                 <ResponsiveContainer width="100%" height="100%">
@@ -1232,8 +1338,8 @@ function OrganizerWorkspace() {
               </div>
             </div>
 
-            <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-outline-variant px-5 py-3 sm:px-6">
-              <p className="font-label-sm text-label-sm text-on-surface-variant">{c.metricModalHint}</p>
+            <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 px-5 py-3 sm:px-6">
+              <p className="font-label-sm text-label-sm text-slate-500">{c.metricModalHint}</p>
               <button type="button" onClick={() => setMetricId(null)} className={`${btnSecondary} h-9 px-3`}>
                 {c.metricModalClose}
               </button>
