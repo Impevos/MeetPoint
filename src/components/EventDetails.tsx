@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import CapacityMeter from './CapacityMeter'
+import EventCountdown from './EventCountdown'
 import Footer from './Footer'
+import ShareButton from './ShareButton'
 import TopNavBar from './TopNavBar'
 import DigitalTicket from './DigitalTicket'
-import { supabase } from '../lib/supabase'
 import {
   formatAttendees,
   formatPrice,
@@ -218,7 +220,6 @@ function EventDetails() {
   const { eventId } = useParams()
   const navigate = useNavigate()
 
-  const [showLoginWarning, setShowLoginWarning] = useState(false)
   const [showDigitalTicket, setShowDigitalTicket] = useState(false)
   const [ticketCode, setTicketCode] = useState('')
 
@@ -294,7 +295,7 @@ function EventDetails() {
    * EVENT CAPACITY
    */
   const joinedCount = event.attendees
-  const { isFull, spotsLeft, filledPercent, almostFull } = getCapacityInfo(event)
+  const { isFull } = getCapacityInfo(event)
 
   function handleHeroMouseMove(
     mouseEvent: React.MouseEvent<HTMLElement>,
@@ -322,28 +323,11 @@ function EventDetails() {
   }
 
   /*
-   * JOIN FLOW WITH AUTH CHECK
+   * JOIN FLOW
    */
-  async function handleJoinEvent() {
+  function handleJoinEvent() {
     if (isFull) return
 
-    // Supabase Auth session & local auth controls
-    const {
-      data: { session },
-    } = await supabase.auth.getSession()
-
-    const isAdmin = sessionStorage.getItem('meetpoint_admin_auth') === 'true'
-    const isWorker = !!sessionStorage.getItem('meetpoint_worker_auth')
-
-    if (!session && !isAdmin && !isWorker) {
-      setShowLoginWarning(true)
-      setTimeout(() => {
-        navigate('/login')
-      }, 1800)
-      return
-    }
-
-    // Free event vs Paid event route
     if (event.price === 0) {
       const code = generateTicketCode()
       setTicketCode(code)
@@ -370,77 +354,6 @@ function EventDetails() {
     <div className="min-h-screen flex flex-col bg-[#f8f9ff]">
       <TopNavBar />
 
-      {/* LOGIN WARNING */}
-      {showLoginWarning && (
-        <motion.div
-          initial={{
-            opacity: 0,
-            y: -20,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          exit={{
-            opacity: 0,
-            y: -20,
-          }}
-          className="
-            fixed
-            left-1/2
-            top-6
-            z-[100]
-            w-[calc(100%-32px)]
-            max-w-md
-            -translate-x-1/2
-          "
-        >
-          <div
-            className="
-              flex
-              items-start
-              gap-3
-              rounded-2xl
-              border
-              border-violet-200
-              bg-white
-              px-5
-              py-4
-              shadow-[0_15px_40px_rgba(15,23,42,0.15)]
-            "
-          >
-            <div
-              className="
-                flex
-                h-10
-                w-10
-                shrink-0
-                items-center
-                justify-center
-                rounded-xl
-                bg-violet-50
-                text-violet-600
-              "
-            >
-              <span className="material-symbols-outlined text-[21px]">
-                login
-              </span>
-            </div>
-
-            <div>
-              <p className="text-sm font-bold text-slate-900">
-                Please sign in first
-              </p>
-
-              <p className="mt-1 text-xs leading-5 text-slate-500">
-                You need to be logged in to join this event.
-                Redirecting you to the login page...
-              </p>
-            </div>
-          </div>
-        </motion.div>
-      )}
-
       <main
         className="
           flex-grow
@@ -453,7 +366,9 @@ function EventDetails() {
           pb-20
         "
       >
+
         {/* BACK */}
+
         <motion.div
           initial={{
             opacity: 0,
@@ -466,6 +381,13 @@ function EventDetails() {
           transition={{
             duration: 0.45,
           }}
+          className="
+            mb-6
+            flex
+            items-center
+            justify-between
+            gap-4
+          "
         >
           <Link
             to="/events"
@@ -480,7 +402,6 @@ function EventDetails() {
               transition-colors
               duration-300
               hover:text-violet-600
-              mb-6
             "
           >
             <span
@@ -497,9 +418,15 @@ function EventDetails() {
 
             Back to events
           </Link>
+
+          <ShareButton
+            title={event.title}
+            text={`${event.title} — ${event.date} at ${event.venue}, ${event.location}`}
+          />
         </motion.div>
 
         {/* HERO */}
+
         <motion.section
           initial={{
             opacity: 0,
@@ -541,6 +468,7 @@ function EventDetails() {
             "
           >
             {/* IMAGE */}
+
             <motion.img
               src={event.image}
               alt={event.title}
@@ -572,6 +500,7 @@ function EventDetails() {
             />
 
             {/* DARK OVERLAY */}
+
             <div
               className="
                 absolute
@@ -584,6 +513,7 @@ function EventDetails() {
             />
 
             {/* SOFT LIGHT */}
+
             <motion.div
               style={{
                 x: glowX,
@@ -603,6 +533,7 @@ function EventDetails() {
             />
 
             {/* CONTENT */}
+
             <motion.div
               style={{
                 x: contentX,
@@ -722,6 +653,7 @@ function EventDetails() {
         </motion.section>
 
         {/* MAIN GRID */}
+
         <div
           className="
             mt-8
@@ -732,7 +664,9 @@ function EventDetails() {
             lg:grid-cols-12
           "
         >
+
           {/* LEFT */}
+
           <div
             className="
               lg:col-span-8
@@ -741,7 +675,9 @@ function EventDetails() {
               space-y-10
             "
           >
+
             {/* QUICK INFO */}
+
             <div
               className="
                 grid
@@ -767,12 +703,16 @@ function EventDetails() {
 
               <QuickInfo
                 icon="group"
-                title={`${formatAttendees(joinedCount)} joined`}
+                title={`${formatAttendees(
+                  joinedCount,
+                )} joined`}
                 subtitle={`${event.capacity} spot limit`}
               />
+
             </div>
 
             {/* ABOUT */}
+
             <motion.section
               initial={{
                 opacity: 0,
@@ -829,6 +769,7 @@ function EventDetails() {
             </motion.section>
 
             {/* ORGANIZER */}
+
             <motion.section
               initial={{
                 opacity: 0,
@@ -928,6 +869,7 @@ function EventDetails() {
                       {event.organizer.tagline}
                     </p>
                   </div>
+
                 </div>
 
                 <button
@@ -960,6 +902,7 @@ function EventDetails() {
 
                   Message
                 </button>
+
               </div>
 
               <div
@@ -999,6 +942,7 @@ function EventDetails() {
             </motion.section>
 
             {/* LOCATION */}
+
             <motion.section
               initial={{
                 opacity: 0,
@@ -1157,12 +1101,15 @@ function EventDetails() {
 
                     Get directions
                   </a>
+
                 </div>
+
               </div>
             </motion.section>
           </div>
 
           {/* RIGHT / TICKET */}
+
           <motion.aside
             initial={{
               opacity: 0,
@@ -1195,7 +1142,15 @@ function EventDetails() {
               "
             >
               <div className="p-6 md:p-7">
+
+                {/* COUNTDOWN */}
+
+                <div className="mb-6">
+                  <EventCountdown startDate={event.startDate} />
+                </div>
+
                 {/* PRICE */}
+
                 <div
                   className="
                     flex
@@ -1243,6 +1198,7 @@ function EventDetails() {
                 </div>
 
                 {/* PROGRESS */}
+
                 <div
                   className="
                     mt-7
@@ -1251,98 +1207,14 @@ function EventDetails() {
                     pt-6
                   "
                 >
-                  <div
-                    className="
-                      flex
-                      items-center
-                      justify-between
-                      text-xs
-                      font-medium
-                      text-slate-500
-                    "
-                  >
-                    <span>
-                      {joinedCount} of {event.capacity} joined
-                    </span>
-
-                    <span className="font-bold text-slate-700">
-                      {filledPercent}%
-                    </span>
-                  </div>
-
-                  <div
-                    className="
-                      mt-3
-                      h-2
-                      w-full
-                      overflow-hidden
-                      rounded-full
-                      bg-slate-100
-                    "
-                  >
-                    <motion.div
-                      initial={{
-                        width: 0,
-                      }}
-                      animate={{
-                        width: `${filledPercent}%`,
-                      }}
-                      transition={{
-                        delay: 0.45,
-                        duration: 0.9,
-                        ease: [
-                          0.16,
-                          1,
-                          0.3,
-                          1,
-                        ],
-                      }}
-                      className={`
-                        h-full
-                        rounded-full
-                        ${
-                          isFull
-                            ? 'bg-red-500'
-                            : 'bg-violet-600'
-                        }
-                      `}
-                    />
-                  </div>
-
-                  <div className="mt-3">
-                    {isFull ? (
-                      <span
-                        className="
-                          text-xs
-                          font-semibold
-                          text-red-600
-                        "
-                      >
-                        This event has reached its limit
-                      </span>
-                    ) : (
-                      <span
-                        className={`
-                          text-xs
-                          font-semibold
-                          ${
-                            almostFull
-                              ? 'text-orange-500'
-                              : 'text-slate-500'
-                          }
-                        `}
-                      >
-                        {spotsLeft}{' '}
-                        {spotsLeft === 1
-                          ? 'spot'
-                          : 'spots'}{' '}
-                        left
-                      </span>
-                    )}
-                  </div>
+                  <CapacityMeter
+                    event={event}
+                    variant="full"
+                  />
                 </div>
 
                 {/* CTA */}
+
                 <motion.button
                   type="button"
                   disabled={isFull}
@@ -1416,6 +1288,7 @@ function EventDetails() {
             </div>
           </motion.aside>
         </div>
+
       </main>
 
       <Footer />
