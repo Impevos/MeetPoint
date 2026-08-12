@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import CapacityMeter from './CapacityMeter'
@@ -5,12 +6,21 @@ import EventCountdown from './EventCountdown'
 import Footer from './Footer'
 import ShareButton from './ShareButton'
 import TopNavBar from './TopNavBar'
+import DigitalTicket from './DigitalTicket'
 import {
   formatAttendees,
   formatPrice,
   getCapacityInfo,
   getEventById,
 } from '../data/events'
+
+function generateTicketCode() {
+  return `MP-TKT-${crypto
+    .randomUUID()
+    .replaceAll('-', '')
+    .slice(0, 12)
+    .toUpperCase()}`
+}
 
 function QuickInfo({
   icon,
@@ -210,6 +220,9 @@ function EventDetails() {
   const { eventId } = useParams()
   const navigate = useNavigate()
 
+  const [showDigitalTicket, setShowDigitalTicket] = useState(false)
+  const [ticketCode, setTicketCode] = useState('')
+
   const event = eventId
     ? getEventById(eventId)
     : undefined
@@ -271,8 +284,6 @@ function EventDetails() {
     },
   )
 
-  // Aşağıdaki erken return'dan sonra hook çağrılamaz, bu yüzden hero bölümündeki
-  // yumuşak ışık için kullanılan değerler de burada türetiliyor.
   const glowX = useTransform(mouseX, [-0.5, 0.5], [-20, 20])
   const glowY = useTransform(mouseY, [-0.5, 0.5], [-15, 15])
 
@@ -280,8 +291,10 @@ function EventDetails() {
     return <EventNotFound />
   }
 
+  /*
+   * EVENT CAPACITY
+   */
   const joinedCount = event.attendees
-
   const { isFull } = getCapacityInfo(event)
 
   function handleHeroMouseMove(
@@ -307,6 +320,34 @@ function EventDetails() {
   function handleHeroMouseLeave() {
     mouseX.set(0)
     mouseY.set(0)
+  }
+
+  /*
+   * JOIN FLOW
+   */
+  function handleJoinEvent() {
+    if (isFull) return
+
+    if (event.price === 0) {
+      const code = generateTicketCode()
+      setTicketCode(code)
+      setShowDigitalTicket(true)
+      return
+    }
+
+    navigate(`/events/${event.id}/tickets`)
+  }
+
+  if (showDigitalTicket) {
+    return (
+      <DigitalTicket
+        event={event}
+        ticketType="Free Entry"
+        ticketCode={ticketCode}
+        price={0}
+        isPaid={false}
+      />
+    )
   }
 
   return (
@@ -572,8 +613,6 @@ function EventDetails() {
                 {event.title}
               </motion.h1>
 
-              {/* Small floating event hint */}
-
               <motion.div
                 initial={{
                   opacity: 0,
@@ -669,6 +708,7 @@ function EventDetails() {
                 )} joined`}
                 subtitle={`${event.capacity} spot limit`}
               />
+
             </div>
 
             {/* ABOUT */}
@@ -829,6 +869,7 @@ function EventDetails() {
                       {event.organizer.tagline}
                     </p>
                   </div>
+
                 </div>
 
                 <button
@@ -861,6 +902,7 @@ function EventDetails() {
 
                   Message
                 </button>
+
               </div>
 
               <div
@@ -1038,7 +1080,7 @@ function EventDetails() {
 
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                      `${event.venue}, ${event.location}`,
+                      `${event.venue}, ${event.location}`
                     )}`}
                     target="_blank"
                     rel="noreferrer"
@@ -1059,7 +1101,9 @@ function EventDetails() {
 
                     Get directions
                   </a>
+
                 </div>
+
               </div>
             </motion.section>
           </div>
@@ -1174,11 +1218,7 @@ function EventDetails() {
                 <motion.button
                   type="button"
                   disabled={isFull}
-                  onClick={() =>
-                    navigate(
-                      `/events/${event.id}/tickets`,
-                    )
-                  }
+                  onClick={handleJoinEvent}
                   whileHover={
                     !isFull
                       ? {
@@ -1240,12 +1280,15 @@ function EventDetails() {
                 >
                   {isFull
                     ? 'Follow the organizer to hear about the next one.'
-                    : 'Free cancellation any time before the event starts.'}
+                    : event.price === 0
+                      ? 'Free entry. No payment is required.'
+                      : 'Free cancellation any time before the event starts.'}
                 </p>
               </div>
             </div>
           </motion.aside>
         </div>
+
       </main>
 
       <Footer />
