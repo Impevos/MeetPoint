@@ -1,19 +1,24 @@
-import {
-  motion,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from 'motion/react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useState } from 'react'
+import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import Footer from './Footer'
 import TopNavBar from './TopNavBar'
+import DigitalTicket from './DigitalTicket'
 import { supabase } from '../lib/supabase'
 import {
   formatAttendees,
   formatPrice,
+  getCapacityInfo,
   getEventById,
 } from '../data/events'
+
+function generateTicketCode() {
+  return `MP-TKT-${crypto
+    .randomUUID()
+    .replaceAll('-', '')
+    .slice(0, 12)
+    .toUpperCase()}`
+}
 
 function QuickInfo({
   icon,
@@ -170,8 +175,7 @@ function EventNotFound() {
               text-slate-500
             "
           >
-            The link may be out of date, or the event was
-            removed by its organizer.
+            The link may be out of date, or the event was removed by its organizer.
           </p>
 
           <Link
@@ -215,6 +219,8 @@ function EventDetails() {
   const navigate = useNavigate()
 
   const [showLoginWarning, setShowLoginWarning] = useState(false)
+  const [showDigitalTicket, setShowDigitalTicket] = useState(false)
+  const [ticketCode, setTicketCode] = useState('')
 
   const event = eventId
     ? getEventById(eventId)
@@ -277,82 +283,18 @@ function EventDetails() {
     },
   )
 
-  const glowX = useTransform(
-    mouseX,
-    [-0.5, 0.5],
-    [-20, 20],
-  )
-
-  const glowY = useTransform(
-    mouseY,
-    [-0.5, 0.5],
-    [-15, 15],
-  )
+  const glowX = useTransform(mouseX, [-0.5, 0.5], [-20, 20])
+  const glowY = useTransform(mouseY, [-0.5, 0.5], [-15, 15])
 
   if (!event) {
     return <EventNotFound />
   }
 
-  const joinedCount = event.attendees
-
-  const spotsLeft = Math.max(
-    event.capacity - joinedCount,
-    0,
-  )
-
-  const filledPercent = Math.min(
-    Math.round(
-      (joinedCount / event.capacity) * 100,
-    ),
-    100,
-  )
-
-  const isFull = spotsLeft === 0
-
-  const almostFull =
-    !isFull &&
-    spotsLeft <= event.capacity * 0.1
-
   /*
-   * -------------------------------------------------------
-   * LOGIN CONTROL
-   * -------------------------------------------------------
-   *
-   * Supabase Auth session kontrolü için burada
-   * localStorage yerine Supabase'in mevcut session'ını
-   * kontrol ediyoruz.
+   * EVENT CAPACITY
    */
-
-  async function handleJoinEvent() {
-    // Normal kullanıcı / organizer kontrolü
-    const {
-      data: { session },
-    } = await supabase.auth.getSession()
-
-    // Admin kontrolü
-    const isAdmin =
-      sessionStorage.getItem('meetpoint_admin_auth') === 'true'
-
-    // Worker kontrolü
-    const isWorker =
-      !!sessionStorage.getItem('meetpoint_worker_auth')
-
-    // Hiçbir şekilde giriş yapılmamışsa
-    if (!session && !isAdmin && !isWorker) {
-      setShowLoginWarning(true)
-
-      setTimeout(() => {
-        navigate('/login')
-      }, 1800)
-
-      return
-    }
-
-    // Giriş yapılmışsa
-    if (!event) return
-
-    navigate(`/events/${event.id}/tickets`)
-  }
+  const joinedCount = event.attendees
+  const { isFull, spotsLeft, filledPercent, almostFull } = getCapacityInfo(event)
 
   function handleHeroMouseMove(
     mouseEvent: React.MouseEvent<HTMLElement>,
@@ -379,12 +321,56 @@ function EventDetails() {
     mouseY.set(0)
   }
 
+  /*
+   * JOIN FLOW WITH AUTH CHECK
+   */
+  async function handleJoinEvent() {
+    if (isFull) return
+
+    // Supabase Auth session & local auth controls
+    const {
+      data: { session },
+    } = await supabase.auth.getSession()
+
+    const isAdmin = sessionStorage.getItem('meetpoint_admin_auth') === 'true'
+    const isWorker = !!sessionStorage.getItem('meetpoint_worker_auth')
+
+    if (!session && !isAdmin && !isWorker) {
+      setShowLoginWarning(true)
+      setTimeout(() => {
+        navigate('/login')
+      }, 1800)
+      return
+    }
+
+    // Free event vs Paid event route
+    if (event.price === 0) {
+      const code = generateTicketCode()
+      setTicketCode(code)
+      setShowDigitalTicket(true)
+      return
+    }
+
+    navigate(`/events/${event.id}/tickets`)
+  }
+
+  if (showDigitalTicket) {
+    return (
+      <DigitalTicket
+        event={event}
+        ticketType="Free Entry"
+        ticketCode={ticketCode}
+        price={0}
+        isPaid={false}
+      />
+    )
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-[#f8f9ff]">
       <TopNavBar />
 
       {/* LOGIN WARNING */}
-
       {showLoginWarning && (
         <motion.div
           initial={{
@@ -468,7 +454,6 @@ function EventDetails() {
         "
       >
         {/* BACK */}
-
         <motion.div
           initial={{
             opacity: 0,
@@ -515,7 +500,6 @@ function EventDetails() {
         </motion.div>
 
         {/* HERO */}
-
         <motion.section
           initial={{
             opacity: 0,
@@ -557,7 +541,6 @@ function EventDetails() {
             "
           >
             {/* IMAGE */}
-
             <motion.img
               src={event.image}
               alt={event.title}
@@ -589,7 +572,6 @@ function EventDetails() {
             />
 
             {/* DARK OVERLAY */}
-
             <div
               className="
                 absolute
@@ -602,7 +584,6 @@ function EventDetails() {
             />
 
             {/* SOFT LIGHT */}
-
             <motion.div
               style={{
                 x: glowX,
@@ -622,7 +603,6 @@ function EventDetails() {
             />
 
             {/* CONTENT */}
-
             <motion.div
               style={{
                 x: contentX,
@@ -742,7 +722,6 @@ function EventDetails() {
         </motion.section>
 
         {/* MAIN GRID */}
-
         <div
           className="
             mt-8
@@ -754,7 +733,6 @@ function EventDetails() {
           "
         >
           {/* LEFT */}
-
           <div
             className="
               lg:col-span-8
@@ -764,7 +742,6 @@ function EventDetails() {
             "
           >
             {/* QUICK INFO */}
-
             <div
               className="
                 grid
@@ -796,7 +773,6 @@ function EventDetails() {
             </div>
 
             {/* ABOUT */}
-
             <motion.section
               initial={{
                 opacity: 0,
@@ -853,7 +829,6 @@ function EventDetails() {
             </motion.section>
 
             {/* ORGANIZER */}
-
             <motion.section
               initial={{
                 opacity: 0,
@@ -1024,7 +999,6 @@ function EventDetails() {
             </motion.section>
 
             {/* LOCATION */}
-
             <motion.section
               initial={{
                 opacity: 0,
@@ -1162,7 +1136,7 @@ function EventDetails() {
 
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                      `${event.venue}, ${event.location}`,
+                      `${event.venue}, ${event.location}`
                     )}`}
                     target="_blank"
                     rel="noreferrer"
@@ -1189,7 +1163,6 @@ function EventDetails() {
           </div>
 
           {/* RIGHT / TICKET */}
-
           <motion.aside
             initial={{
               opacity: 0,
@@ -1223,7 +1196,6 @@ function EventDetails() {
             >
               <div className="p-6 md:p-7">
                 {/* PRICE */}
-
                 <div
                   className="
                     flex
@@ -1271,7 +1243,6 @@ function EventDetails() {
                 </div>
 
                 {/* PROGRESS */}
-
                 <div
                   className="
                     mt-7
@@ -1372,7 +1343,6 @@ function EventDetails() {
                 </div>
 
                 {/* CTA */}
-
                 <motion.button
                   type="button"
                   disabled={isFull}
@@ -1438,7 +1408,9 @@ function EventDetails() {
                 >
                   {isFull
                     ? 'Follow the organizer to hear about the next one.'
-                    : 'Free cancellation any time before the event starts.'}
+                    : event.price === 0
+                      ? 'Free entry. No payment is required.'
+                      : 'Free cancellation any time before the event starts.'}
                 </p>
               </div>
             </div>

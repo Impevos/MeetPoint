@@ -1,14 +1,12 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { getWorkerByEmail } from "../data/workers";
+import { ADMIN_AUTH_KEY, WORKER_AUTH_KEY } from "../lib/session";
 import { LogoMark } from "./Logo";
 
 const ADMIN_USERNAME = "admin";
 const ADMIN_PASSWORD = "admin";
-
-const ADMIN_AUTH_KEY = "meetpoint_admin_auth";
-const WORKER_AUTH_KEY = "meetpoint_worker_auth";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -19,6 +17,13 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
 
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // RequireAuth buraya yönlendirirken kullanıcının gitmek istediği adresi
+  // `state.from` ile taşıyor; giriş sonrası oraya dönüyoruz. Doğrudan
+  // /login'e gelinmişse ana sayfaya gidilir.
+  const from = (location.state as { from?: { pathname: string; search: string } } | null)?.from;
+  const redirectTo = from ? `${from.pathname}${from.search}` : "/";
 
   async function login(e: React.FormEvent) {
     e.preventDefault();
@@ -39,7 +44,7 @@ export default function Login() {
       sessionStorage.setItem(ADMIN_AUTH_KEY, "true");
 
       setLoading(false);
-      navigate("/");
+      navigate(redirectTo, { replace: true });
       return;
     }
 
@@ -61,7 +66,7 @@ export default function Login() {
       sessionStorage.setItem(WORKER_AUTH_KEY, worker.id);
 
       setLoading(false);
-      navigate("/");
+      navigate(redirectTo, { replace: true });
       return;
     }
 
@@ -80,7 +85,7 @@ export default function Login() {
       return;
     }
 
-    navigate("/");
+    navigate(redirectTo, { replace: true });
   }
 
   return (

@@ -24,6 +24,7 @@ import SignUp from './components/SignUp'
 import ForgotPassword from './components/ForgotPassword'
 import ResetPassword from './components/ResetPassword'
 import OrganizerOnboarding from './components/OrganizerOnboarding'
+import RequireAuth from './components/RequireAuth'
 
 import WorkerRoute from './components/WorkerRoute'
 import UserProfile from './components/UserProfile'
@@ -79,7 +80,7 @@ function App() {
               ADMIN ROUTES
           ========================= */}
 
-          <Route path="/admin" element={<AdminRoute />}  >
+          <Route path="/admin" element={<AdminRoute />} >
             <Route index element={<AdminPanel />}/>
 
             <Route path="users" element={<AdminUsers />} />
@@ -103,9 +104,12 @@ function App() {
 
           <Route path="/events/:eventId" element={<EventDetails />} />
 
-          <Route path="/events/:eventId/tickets" element={<SelectTicket />} />
+          {/* Bilet ve ödeme adımları giriş gerektirir */}
+          <Route element={<RequireAuth />}>
+            <Route path="/events/:eventId/tickets" element={<SelectTicket />} />
 
-          <Route path="/events/:eventId/payment" element={<PaymentInformation />}        />
+            <Route path="/events/:eventId/payment" element={<PaymentInformation />} />
+          </Route>
 
           {/* =========================
               OTHER ROUTES
