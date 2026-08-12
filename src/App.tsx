@@ -24,8 +24,8 @@ import SignUp from './components/SignUp'
 import ForgotPassword from './components/ForgotPassword'
 import ResetPassword from './components/ResetPassword'
 import OrganizerOnboarding from './components/OrganizerOnboarding'
-import RequireAuth from './components/RequireAuth'
 
+import RequireAuth from './components/RequireAuth'
 import WorkerRoute from './components/WorkerRoute'
 import UserProfile from './components/UserProfile'
 import EventAssistant from './components/EventAssistant'
@@ -80,7 +80,7 @@ function App() {
               ADMIN ROUTES
           ========================= */}
 
-          <Route path="/admin" element={<AdminRoute />} >
+          <Route path="/admin" element={<AdminRoute />}  >
             <Route index element={<AdminPanel />}/>
 
             <Route path="users" element={<AdminUsers />} />

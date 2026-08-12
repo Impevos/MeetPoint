@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import Footer from './Footer'
 import TopNavBar from './TopNavBar'
-import DigitalTicket from './DigitalTicket'
 import { formatPrice, getEventById } from '../data/events'
 import { getTicketTier, ticketPrice } from '../data/tickets'
 
@@ -33,14 +32,6 @@ function formatCardName(value: string) {
     .replace(/[^a-zA-Z\s'-]/g, '')
     .toUpperCase()
     .slice(0, 22)
-}
-
-function generateTicketCode() {
-  return `MP-TKT-${crypto
-    .randomUUID()
-    .replaceAll('-', '')
-    .slice(0, 12)
-    .toUpperCase()}`
 }
 
 /* -----------------------------
@@ -309,9 +300,7 @@ function PaymentInformation() {
   const [cvc, setCvc] = useState('')
 
   const [errors, setErrors] = useState<Record<string, string>>({})
-
-  const [paymentSuccessful, setPaymentSuccessful] = useState(false)
-  const [ticketCode, setTicketCode] = useState('')
+  const [paid, setPaid] = useState(false)
 
   if (!event) {
     return <Navigate replace to="/events" />
@@ -363,31 +352,8 @@ function PaymentInformation() {
     setErrors(nextErrors)
 
     if (Object.keys(nextErrors).length === 0) {
-      const code = generateTicketCode()
-      setTicketCode(code)
-      setPaymentSuccessful(true)
+      setPaid(true)
     }
-  }
-
-  /*
-   * PAYMENT SUCCESS -> DIGITAL TICKET
-   */
-  if (paymentSuccessful) {
-    return (
-      <div className="min-h-screen flex flex-col bg-[#f8f9ff]">
-        <TopNavBar />
-
-        <DigitalTicket
-          event={event}
-          ticketType={tier.name}
-          ticketCode={ticketCode}
-          price={total}
-          isPaid={true}
-        />
-
-        <Footer />
-      </div>
-    )
   }
 
   return (
@@ -407,310 +373,367 @@ function PaymentInformation() {
           pb-20
         "
       >
-        {/* BACK */}
-        <Link
-          to={`/events/${event.id}/tickets`}
-          className="
-            group
-            inline-flex
-            items-center
-            gap-1.5
-            text-sm
-            font-medium
-            text-slate-500
-            transition-colors
-            hover:text-violet-600
-          "
-        >
-          <span
-            className="
-              material-symbols-outlined
-              text-[18px]
-              transition-transform
-              group-hover:-translate-x-1
-            "
-          >
-            arrow_back
-          </span>
-
-          Back to tickets
-        </Link>
-
-        {/* HEADER */}
-        <div className="mt-7 mb-10">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-600 text-xs font-bold text-white">
-              2
+        {paid ? (
+          /* =========================
+             SUCCESS
+          ========================== */
+          <div className="mx-auto flex max-w-lg flex-col items-center rounded-3xl border border-slate-200 bg-white px-8 py-16 text-center shadow-[0_20px_60px_rgba(15,23,42,0.08)]">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-violet-50">
+              <span className="material-symbols-outlined text-[42px] text-violet-600">
+                check_circle
+              </span>
             </div>
 
-            <div className="h-px w-12 bg-violet-200" />
+            <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-violet-600">
+              Booking confirmed
+            </p>
 
-            <span className="text-xs font-semibold text-slate-400">
-              Payment
-            </span>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+              You're going!
+            </h1>
+
+            <p className="mt-4 max-w-md text-sm leading-6 text-slate-500">
+              Your {tier.name} ticket for{' '}
+              {event.title} is confirmed.
+              Your event details are ready.
+            </p>
+
+            <Link
+              to={`/events/${event.id}`}
+              className="
+                mt-8
+                inline-flex
+                h-12
+                items-center
+                gap-2
+                rounded-xl
+                bg-violet-600
+                px-6
+                text-sm
+                font-semibold
+                text-white
+                transition-all
+                hover:-translate-y-0.5
+                hover:bg-violet-700
+                hover:shadow-lg
+                hover:shadow-violet-500/20
+              "
+            >
+              <span className="material-symbols-outlined text-[18px]">
+                arrow_back
+              </span>
+
+              Back to event
+            </Link>
           </div>
+        ) : (
+          <>
+            {/* BACK */}
+            <Link
+              to={`/events/${event.id}/tickets`}
+              className="
+                group
+                inline-flex
+                items-center
+                gap-1.5
+                text-sm
+                font-medium
+                text-slate-500
+                transition-colors
+                hover:text-violet-600
+              "
+            >
+              <span
+                className="
+                  material-symbols-outlined
+                  text-[18px]
+                  transition-transform
+                  group-hover:-translate-x-1
+                "
+              >
+                arrow_back
+              </span>
 
-          <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-violet-600">
-            Step 2 of 2
-          </p>
+              Back to tickets
+            </Link>
 
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
-            Payment information
-          </h1>
-
-          <p className="mt-2 text-sm text-slate-500">
-            {tier.name} ticket for {event.title}
-          </p>
-        </div>
-
-        {/* CONTENT */}
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-          {/* LEFT */}
-          <form
-            id="payment-form"
-            onSubmit={handleSubmit}
-            className="lg:col-span-7 flex flex-col gap-7"
-          >
-            {/* CARD */}
-            <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_12px_35px_rgba(15,23,42,0.06)] md:p-7">
-              <div className="mb-6">
-                <p className="text-xs font-bold uppercase tracking-[0.15em] text-slate-400">
-                  Your card
-                </p>
-
-                <h2 className="mt-1 text-lg font-bold text-slate-900">
-                  Card details
-                </h2>
-              </div>
-
-              <CreditCardPreview
-                number={number}
-                name={name}
-                expiry={expiry}
-                cvc={cvc}
-              />
-            </section>
-
-            {/* FORM */}
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_12px_35px_rgba(15,23,42,0.06)] md:p-7">
-              <div className="mb-6">
-                <p className="text-xs font-bold uppercase tracking-[0.15em] text-slate-400">
-                  Payment method
-                </p>
-
-                <h2 className="mt-1 text-lg font-bold text-slate-900">
-                  Enter your card details
-                </h2>
-              </div>
-
-              <div className="flex flex-col gap-5">
-                <Field
-                  label="Card number"
-                  error={errors.number}
-                >
-                  <input
-                    className={INPUT_CLASS}
-                    inputMode="numeric"
-                    autoComplete="cc-number"
-                    placeholder="4532 3100 9999 1049"
-                    value={number}
-                    onChange={(input) =>
-                      setNumber(
-                        formatCardNumber(
-                          input.target.value,
-                        ),
-                      )
-                    }
-                  />
-                </Field>
-
-                <Field
-                  label="Cardholder name"
-                  error={errors.name}
-                >
-                  <input
-                    className={INPUT_CLASS}
-                    autoComplete="cc-name"
-                    placeholder="ADA LOVELACE"
-                    value={name}
-                    onChange={(input) =>
-                      setName(
-                        formatCardName(
-                          input.target.value,
-                        ),
-                      )
-                    }
-                  />
-                </Field>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <Field
-                    label="Expires"
-                    error={errors.expiry}
-                  >
-                    <input
-                      className={INPUT_CLASS}
-                      inputMode="numeric"
-                      autoComplete="cc-exp"
-                      placeholder="MM/YY"
-                      value={expiry}
-                      onChange={(input) =>
-                        setExpiry(
-                          formatExpiry(
-                            input.target.value,
-                          ),
-                        )
-                      }
-                    />
-                  </Field>
-
-                  <Field
-                    label="CVC"
-                    hint="3–4 digits"
-                    error={errors.cvc}
-                  >
-                    <input
-                      className={INPUT_CLASS}
-                      inputMode="numeric"
-                      autoComplete="cc-csc"
-                      placeholder="123"
-                      value={cvc}
-                      onChange={(input) =>
-                        setCvc(
-                          formatCvc(
-                            input.target.value,
-                          ),
-                        )
-                      }
-                    />
-                  </Field>
+            {/* HEADER */}
+            <div className="mt-7 mb-10">
+              <div className="flex items-center gap-3">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-600 text-xs font-bold text-white">
+                  2
                 </div>
-              </div>
-            </section>
-          </form>
 
-          {/* RIGHT */}
-          <aside className="w-full lg:col-span-5 lg:sticky lg:top-24">
-            <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_15px_45px_rgba(15,23,42,0.08)]">
-              <div className="p-6 md:p-7">
-                <div className="flex items-center justify-between">
-                  <div>
+                <div className="h-px w-12 bg-violet-200" />
+
+                <span className="text-xs font-semibold text-slate-400">
+                  Payment
+                </span>
+              </div>
+
+              <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-violet-600">
+                Step 2 of 2
+              </p>
+
+              <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
+                Payment information
+              </h1>
+
+              <p className="mt-2 text-sm text-slate-500">
+                {tier.name} ticket for {event.title}
+              </p>
+            </div>
+
+            {/* CONTENT */}
+            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+              {/* LEFT */}
+              <form
+                id="payment-form"
+                onSubmit={handleSubmit}
+                className="lg:col-span-7 flex flex-col gap-7"
+              >
+                {/* CARD */}
+                <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_12px_35px_rgba(15,23,42,0.06)] md:p-7">
+                  <div className="mb-6">
                     <p className="text-xs font-bold uppercase tracking-[0.15em] text-slate-400">
-                      Your order
+                      Your card
                     </p>
 
-                    <h3 className="mt-1 text-xl font-bold text-slate-900">
-                      Order summary
-                    </h3>
+                    <h2 className="mt-1 text-lg font-bold text-slate-900">
+                      Card details
+                    </h2>
                   </div>
 
-                  <span className="material-symbols-outlined text-[22px] text-violet-500">
-                    shopping_bag
-                  </span>
-                </div>
+                  <CreditCardPreview
+                    number={number}
+                    name={name}
+                    expiry={expiry}
+                    cvc={cvc}
+                  />
+                </section>
 
-                {/* ticket */}
-                <div className="mt-6 rounded-2xl bg-slate-50 p-4">
-                  <div className="flex items-center gap-4">
-                    <div
+                {/* FORM */}
+                <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_12px_35px_rgba(15,23,42,0.06)] md:p-7">
+                  <div className="mb-6">
+                    <p className="text-xs font-bold uppercase tracking-[0.15em] text-slate-400">
+                      Payment method
+                    </p>
+
+                    <h2 className="mt-1 text-lg font-bold text-slate-900">
+                      Enter your card details
+                    </h2>
+                  </div>
+
+                  <div className="flex flex-col gap-5">
+                    <Field
+                      label="Card number"
+                      error={errors.number}
+                    >
+                      <input
+                        className={INPUT_CLASS}
+                        inputMode="numeric"
+                        autoComplete="cc-number"
+                        placeholder="4532 3100 9999 1049"
+                        value={number}
+                        onChange={(input) =>
+                          setNumber(
+                            formatCardNumber(
+                              input.target.value,
+                            ),
+                          )
+                        }
+                      />
+                    </Field>
+
+                    <Field
+                      label="Cardholder name"
+                      error={errors.name}
+                    >
+                      <input
+                        className={INPUT_CLASS}
+                        autoComplete="cc-name"
+                        placeholder="ADA LOVELACE"
+                        value={name}
+                        onChange={(input) =>
+                          setName(
+                            formatCardName(
+                              input.target.value,
+                            ),
+                          )
+                        }
+                      />
+                    </Field>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <Field
+                        label="Expires"
+                        error={errors.expiry}
+                      >
+                        <input
+                          className={INPUT_CLASS}
+                          inputMode="numeric"
+                          autoComplete="cc-exp"
+                          placeholder="MM/YY"
+                          value={expiry}
+                          onChange={(input) =>
+                            setExpiry(
+                              formatExpiry(
+                                input.target.value,
+                              ),
+                            )
+                          }
+                        />
+                      </Field>
+
+                      <Field
+                        label="CVC"
+                        hint="3–4 digits"
+                        error={errors.cvc}
+                      >
+                        <input
+                          className={INPUT_CLASS}
+                          inputMode="numeric"
+                          autoComplete="cc-csc"
+                          placeholder="123"
+                          value={cvc}
+                          onChange={(input) =>
+                            setCvc(
+                              formatCvc(
+                                input.target.value,
+                              ),
+                            )
+                          }
+                        />
+                      </Field>
+                    </div>
+                  </div>
+                </section>
+              </form>
+
+              {/* RIGHT */}
+              <aside className="w-full lg:col-span-5 lg:sticky lg:top-24">
+                <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_15px_45px_rgba(15,23,42,0.08)]">
+                  <div className="p-6 md:p-7">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-[0.15em] text-slate-400">
+                          Your order
+                        </p>
+
+                        <h3 className="mt-1 text-xl font-bold text-slate-900">
+                          Order summary
+                        </h3>
+                      </div>
+
+                      <span className="material-symbols-outlined text-[22px] text-violet-500">
+                        shopping_bag
+                      </span>
+                    </div>
+
+                    {/* ticket */}
+                    <div className="mt-6 rounded-2xl bg-slate-50 p-4">
+                      <div className="flex items-center gap-4">
+                        <div
+                          className="
+                            h-16
+                            w-16
+                            shrink-0
+                            rounded-xl
+                            bg-cover
+                            bg-center
+                            bg-slate-200
+                          "
+                          style={{
+                            backgroundImage: `url('${event.image}')`,
+                          }}
+                        />
+
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-bold text-slate-900">
+                            {event.title}
+                          </p>
+
+                          <p className="mt-1 text-xs text-slate-500">
+                            {tier.name} ticket
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* prices */}
+                    <div className="mt-6 flex flex-col gap-4">
+                      <div className="flex items-center justify-between text-sm text-slate-500">
+                        <span>{tier.name} ticket</span>
+
+                        <span className="font-medium text-slate-800">
+                          {formatPrice(total)}
+                        </span>
+                      </div>
+
+                      <div className="h-px bg-slate-200" />
+
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-semibold text-slate-700">
+                          Total
+                        </span>
+
+                        <span className="text-2xl font-bold tracking-tight text-slate-900">
+                          {formatPrice(total)}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* CTA */}
+                    <button
+                      type="submit"
+                      form="payment-form"
                       className="
-                        h-16
-                        w-16
-                        shrink-0
+                        mt-7
+                        flex
+                        h-14
+                        w-full
+                        items-center
+                        justify-center
+                        gap-2
                         rounded-xl
-                        bg-cover
-                        bg-center
-                        bg-slate-200
+                        bg-violet-600
+                        text-sm
+                        font-bold
+                        text-white
+                        transition-all
+                        duration-300
+                        hover:-translate-y-0.5
+                        hover:bg-violet-700
+                        hover:shadow-lg
+                        hover:shadow-violet-500/20
+                        active:translate-y-0
                       "
-                      style={{
-                        backgroundImage: `url('${event.image}')`,
-                      }}
-                    />
+                    >
+                      <span className="material-symbols-outlined text-[19px]">
+                        lock
+                      </span>
 
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-slate-900">
-                        {event.title}
-                      </p>
+                      {total === 0
+                        ? 'Confirm my spot'
+                        : `Pay ${formatPrice(total)}`}
+                    </button>
 
-                      <p className="mt-1 text-xs text-slate-500">
-                        {tier.name} ticket
+                    <div className="mt-5 flex items-start gap-2">
+                      <span className="material-symbols-outlined mt-0.5 text-[16px] text-slate-400">
+                        verified_user
+                      </span>
+
+                      <p className="text-[11px] leading-5 text-slate-400">
+                        Demo checkout — no card is charged
+                        and no payment information is stored.
                       </p>
                     </div>
                   </div>
                 </div>
-
-                {/* prices */}
-                <div className="mt-6 flex flex-col gap-4">
-                  <div className="flex items-center justify-between text-sm text-slate-500">
-                    <span>{tier.name} ticket</span>
-
-                    <span className="font-medium text-slate-800">
-                      {formatPrice(total)}
-                    </span>
-                  </div>
-
-                  <div className="h-px bg-slate-200" />
-
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-slate-700">
-                      Total
-                    </span>
-
-                    <span className="text-2xl font-bold tracking-tight text-slate-900">
-                      {formatPrice(total)}
-                    </span>
-                  </div>
-                </div>
-
-                {/* CTA */}
-                <button
-                  type="submit"
-                  form="payment-form"
-                  className="
-                    mt-7
-                    flex
-                    h-14
-                    w-full
-                    items-center
-                    justify-center
-                    gap-2
-                    rounded-xl
-                    bg-violet-600
-                    text-sm
-                    font-bold
-                    text-white
-                    transition-all
-                    duration-300
-                    hover:-translate-y-0.5
-                    hover:bg-violet-700
-                    hover:shadow-lg
-                    hover:shadow-violet-500/20
-                    active:translate-y-0
-                  "
-                >
-                  <span className="material-symbols-outlined text-[19px]">
-                    lock
-                  </span>
-
-                  {total === 0
-                    ? 'Confirm my spot'
-                    : `Pay ${formatPrice(total)}`}
-                </button>
-
-                <div className="mt-5 flex items-start gap-2">
-                  <span className="material-symbols-outlined mt-0.5 text-[16px] text-slate-400">
-                    verified_user
-                  </span>
-
-                  <p className="text-[11px] leading-5 text-slate-400">
-                    Demo checkout — no card is charged
-                    and no payment information is stored.
-                  </p>
-                </div>
-              </div>
+              </aside>
             </div>
-          </aside>
-        </div>
+          </>
+        )}
       </main>
 
       <Footer />
