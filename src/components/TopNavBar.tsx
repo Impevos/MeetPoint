@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import {
+  Link,
+  NavLink,
+  useNavigate,
+} from 'react-router-dom'
 
 import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../lib/supabase'
@@ -52,6 +56,10 @@ type PanelLink = {
   icon: string
 }
 
+/* -------------------------------------------------
+   DESKTOP PROFILE MENU
+------------------------------------------------- */
+
 function ProfileMenu({
   label,
   initial,
@@ -65,7 +73,8 @@ function ProfileMenu({
 }) {
   const [open, setOpen] = useState(false)
 
-  const containerRef = useRef<HTMLDivElement | null>(null)
+  const containerRef =
+    useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -154,7 +163,7 @@ function ProfileMenu({
             absolute
             right-0
             top-full
-            z-50
+            z-[100]
             mt-3
             w-60
             overflow-hidden
@@ -200,22 +209,26 @@ function ProfileMenu({
               </div>
 
               <div className="min-w-0">
-                <p className="
-                  text-[11px]
-                  font-semibold
-                  uppercase
-                  tracking-wider
-                  text-violet-500
-                ">
+                <p
+                  className="
+                    text-[11px]
+                    font-semibold
+                    uppercase
+                    tracking-wider
+                    text-violet-500
+                  "
+                >
                   Account
                 </p>
 
-                <p className="
-                  truncate
-                  text-sm
-                  font-semibold
-                  text-slate-800
-                ">
+                <p
+                  className="
+                    truncate
+                    text-sm
+                    font-semibold
+                    text-slate-800
+                  "
+                >
                   {label}
                 </p>
               </div>
@@ -343,19 +356,228 @@ function ProfileMenu({
   )
 }
 
+/* -------------------------------------------------
+   MOBILE ACCOUNT
+------------------------------------------------- */
+
+function MobileAccount({
+  label,
+  initial,
+  panelLinks,
+  onLogOut,
+  onCloseMenu,
+}: {
+  label: string
+  initial: string
+  panelLinks: PanelLink[]
+  onLogOut: () => void
+  onCloseMenu: () => void
+}) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <div className="overflow-hidden rounded-2xl bg-slate-50/80">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        className="
+          flex
+          w-full
+          items-center
+          gap-3
+          px-4
+          py-3.5
+          text-left
+          transition-all
+          hover:bg-violet-50
+        "
+      >
+        <span
+          className="
+            flex
+            h-10
+            w-10
+            shrink-0
+            items-center
+            justify-center
+            rounded-full
+            bg-gradient-to-br
+            from-violet-600
+            to-blue-500
+            text-sm
+            font-bold
+            text-white
+            shadow-md
+            shadow-violet-500/20
+          "
+        >
+          {initial}
+        </span>
+
+        <span className="min-w-0 flex-1">
+          <span
+            className="
+              block
+              text-[10px]
+              font-bold
+              uppercase
+              tracking-wider
+              text-violet-500
+            "
+          >
+            Account
+          </span>
+
+          <span
+            className="
+              block
+              truncate
+              text-sm
+              font-semibold
+              text-slate-800
+            "
+          >
+            {label}
+          </span>
+        </span>
+
+        <span
+          className="
+            material-symbols-outlined
+            text-[20px]
+            text-slate-400
+            transition-transform
+            duration-300
+          "
+          style={{
+            transform: open
+              ? 'rotate(180deg)'
+              : 'rotate(0deg)',
+          }}
+        >
+          expand_more
+        </span>
+      </button>
+
+      {open && (
+        <div className="border-t border-slate-200/70 px-2 pb-2 pt-2">
+          {panelLinks.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              onClick={onCloseMenu}
+              className="
+                flex
+                w-full
+                items-center
+                gap-3
+                rounded-xl
+                px-3
+                py-3
+                text-sm
+                font-semibold
+                text-slate-600
+                transition-all
+                hover:bg-violet-50
+                hover:text-violet-700
+              "
+            >
+              <span
+                className="
+                  flex
+                  h-9
+                  w-9
+                  items-center
+                  justify-center
+                  rounded-lg
+                  bg-white
+                  text-slate-500
+                "
+              >
+                <span className="material-symbols-outlined text-[19px]">
+                  {link.icon}
+                </span>
+              </span>
+
+              {link.label}
+
+              <span className="material-symbols-outlined ml-auto text-[17px] text-slate-300">
+                arrow_forward
+              </span>
+            </Link>
+          ))}
+
+          <button
+            type="button"
+            onClick={() => {
+              onCloseMenu()
+              onLogOut()
+            }}
+            className="
+              flex
+              w-full
+              items-center
+              gap-3
+              rounded-xl
+              px-3
+              py-3
+              text-sm
+              font-semibold
+              text-slate-500
+              transition-all
+              hover:bg-red-50
+              hover:text-red-500
+            "
+          >
+            <span
+              className="
+                flex
+                h-9
+                w-9
+                items-center
+                justify-center
+                rounded-lg
+                bg-white
+              "
+            >
+              <span className="material-symbols-outlined text-[19px]">
+                logout
+              </span>
+            </span>
+
+            Log Out
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* -------------------------------------------------
+   TOP NAVBAR
+------------------------------------------------- */
+
 function TopNavBar() {
   const { session, loading } = useAuth()
 
   const [discoverOpen, setDiscoverOpen] =
     useState(false)
 
+  const [mobileMenuOpen, setMobileMenuOpen] =
+    useState(false)
+
   const navigate = useNavigate()
 
   const isAdmin =
-    sessionStorage.getItem(ADMIN_AUTH_KEY) === 'true'
+    sessionStorage.getItem(
+      ADMIN_AUTH_KEY,
+    ) === 'true'
 
   const workerId =
-    sessionStorage.getItem(WORKER_AUTH_KEY)
+    sessionStorage.getItem(
+      WORKER_AUTH_KEY,
+    )
 
   const worker = workerId
     ? getWorkerById(workerId)
@@ -363,79 +585,133 @@ function TopNavBar() {
 
   let profileMenu: React.ReactNode = null
 
+  let mobileAccount: React.ReactNode = null
+
   if (isAdmin) {
+    const adminLinks = [
+      {
+        to: '/admin',
+        label: 'Admin Panel',
+        icon: 'admin_panel_settings',
+      },
+    ]
+
+    const logout = () => {
+      sessionStorage.removeItem(
+        ADMIN_AUTH_KEY,
+      )
+
+      navigate('/')
+    }
+
     profileMenu = (
       <ProfileMenu
         label="Admin"
         initial="A"
-        panelLinks={[
-          {
-            to: '/admin',
-            label: 'Admin Panel',
-            icon: 'admin_panel_settings',
-          },
-        ]}
-        onLogOut={() => {
-          sessionStorage.removeItem(
-            ADMIN_AUTH_KEY,
-          )
+        panelLinks={adminLinks}
+        onLogOut={logout}
+      />
+    )
 
-          navigate('/')
-        }}
+    mobileAccount = (
+      <MobileAccount
+        label="Admin"
+        initial="A"
+        panelLinks={adminLinks}
+        onLogOut={logout}
+        onCloseMenu={() =>
+          setMobileMenuOpen(false)
+        }
       />
     )
   } else if (worker) {
+    const workerInitial = worker.name
+      .charAt(0)
+      .toUpperCase()
+
+    const workerLinks = [
+      {
+        to: '/worker',
+        label: 'Worker Console',
+        icon: 'badge',
+      },
+    ]
+
+    const logout = () => {
+      sessionStorage.removeItem(
+        WORKER_AUTH_KEY,
+      )
+
+      navigate('/')
+    }
+
     profileMenu = (
       <ProfileMenu
         label={worker.name}
-        initial={worker.name
-          .charAt(0)
-          .toUpperCase()}
-        panelLinks={[
-          {
-            to: '/worker',
-            label: 'Worker Console',
-            icon: 'badge',
-          },
-        ]}
-        onLogOut={() => {
-          sessionStorage.removeItem(
-            WORKER_AUTH_KEY,
-          )
+        initial={workerInitial}
+        panelLinks={workerLinks}
+        onLogOut={logout}
+      />
+    )
 
-          navigate('/')
-        }}
+    mobileAccount = (
+      <MobileAccount
+        label={worker.name}
+        initial={workerInitial}
+        panelLinks={workerLinks}
+        onLogOut={logout}
+        onCloseMenu={() =>
+          setMobileMenuOpen(false)
+        }
       />
     )
   } else if (!loading && session) {
     const email =
       session.user.email ?? 'Account'
 
+    const initial = email
+      .charAt(0)
+      .toUpperCase()
+
     const isOrganizer =
       session.user.user_metadata?.role ===
       'organizer'
 
+    const accountLinks = [
+      {
+        to: '/dashboard',
+        label: isOrganizer
+          ? 'Organizer Dashboard'
+          : 'Profile',
+        icon: isOrganizer
+          ? 'storefront'
+          : 'person',
+      },
+    ]
+
+    const logout = async () => {
+      await supabase.auth.signOut()
+      navigate('/')
+    }
+
     profileMenu = (
       <ProfileMenu
         label={email}
-        initial={email
-          .charAt(0)
-          .toUpperCase()}
-        panelLinks={[
-          {
-            to: '/dashboard',
-            label: isOrganizer
-              ? 'Organizer Dashboard'
-              : 'Profile',
-            icon: isOrganizer
-              ? 'storefront'
-              : 'person',
-          },
-        ]}
-        onLogOut={async () => {
-          await supabase.auth.signOut()
-          navigate('/')
-        }}
+        initial={initial}
+        panelLinks={accountLinks}
+        onLogOut={logout}
+      />
+    )
+
+    mobileAccount = (
+      <MobileAccount
+        label={email}
+        initial={initial}
+        panelLinks={accountLinks}
+        onLogOut={logout}
+        onCloseMenu={() =>
+          setMobileMenuOpen(false)
+        }
       />
     )
   }
@@ -444,6 +720,10 @@ function TopNavBar() {
     isAdmin ||
     Boolean(worker) ||
     (!loading && Boolean(session))
+
+  const closeMobileMenu = () => {
+    setMobileMenuOpen(false)
+  }
 
   return (
     <>
@@ -455,7 +735,7 @@ function TopNavBar() {
           w-full
           border-b
           border-white/60
-          bg-white/75
+          bg-white/80
           backdrop-blur-xl
         "
       >
@@ -463,13 +743,14 @@ function TopNavBar() {
           className="
             mx-auto
             flex
-            h-[72px]
+            h-[68px]
             w-full
             max-w-7xl
             items-center
             justify-between
-            gap-6
-            px-5
+            gap-3
+            px-4
+            sm:h-[72px]
             sm:px-8
             lg:px-10
           "
@@ -477,19 +758,20 @@ function TopNavBar() {
           {/* LOGO */}
 
           <Link
-          to="/"
-        className="
-          shrink-0
-          text-violet-600
-          transition-transform
-          duration-300
-          hover:scale-[1.02]
-        "
-      >
-        <Logo />
-      </Link>
+            to="/"
+            onClick={closeMobileMenu}
+            className="
+              shrink-0
+              text-violet-600
+              transition-transform
+              duration-300
+              hover:scale-[1.02]
+            "
+          >
+            <Logo />
+          </Link>
 
-          {/* NAVIGATION */}
+          {/* DESKTOP NAVIGATION */}
 
           <nav
             className="
@@ -597,7 +879,7 @@ function TopNavBar() {
               to="/events"
               className="
                 group
-                hidden
+                flex
                 h-10
                 w-10
                 items-center
@@ -616,7 +898,6 @@ function TopNavBar() {
                 hover:bg-violet-50
                 hover:text-violet-600
                 hover:shadow-md
-                md:flex
               "
               aria-label="Search events"
             >
@@ -642,7 +923,7 @@ function TopNavBar() {
                 className="
                   group
                   relative
-                  hidden
+                  flex
                   h-10
                   w-10
                   items-center
@@ -661,7 +942,6 @@ function TopNavBar() {
                   hover:bg-violet-50
                   hover:text-violet-600
                   hover:shadow-md
-                  md:flex
                 "
               >
                 <span
@@ -692,103 +972,107 @@ function TopNavBar() {
               </button>
             )}
 
-            {/* AUTHENTICATED */}
+            {/* DESKTOP AUTH */}
 
-            {authenticated
-              ? profileMenu
-              : !loading && (
-                  <>
-                    {/* LOGIN */}
-
-                    <Link
-                      className="
-                        rounded-full
-                        px-4
-                        py-2
-                        text-sm
-                        font-semibold
-                        text-slate-600
-                        transition-all
-                        duration-300
-                        hover:bg-violet-50
-                        hover:text-violet-700
-                      "
-                      to="/login"
-                    >
-                      Log In
-                    </Link>
-
-                    {/* SIGN UP */}
-
-                    <Link
-                      className="
-                        group
-                        relative
-                        inline-flex
-                        items-center
-                        gap-1.5
-                        overflow-hidden
-                        rounded-full
-                        bg-gradient-to-r
-                        from-violet-600
-                        via-purple-600
-                        to-blue-500
-                        px-5
-                        py-2.5
-                        text-sm
-                        font-bold
-                        text-white
-                        shadow-lg
-                        shadow-violet-500/20
-                        transition-all
-                        duration-300
-                        hover:-translate-y-0.5
-                        hover:shadow-xl
-                        hover:shadow-violet-500/30
-                      "
-                      to="/signup"
-                    >
-                      <span
+            <div className="hidden items-center md:flex">
+              {authenticated
+                ? profileMenu
+                : !loading && (
+                    <div className="flex items-center gap-2">
+                      <Link
                         className="
-                          absolute
-                          inset-0
-                          -translate-x-full
-                          bg-white/20
-                          transition-transform
-                          duration-500
-                          group-hover:translate-x-full
-                        "
-                      />
-
-                      <span className="relative z-10">
-                        Sign Up
-                      </span>
-
-                      <span
-                        className="
-                          material-symbols-outlined
-                          relative
-                          z-10
-                          text-[17px]
-                          transition-transform
+                          rounded-full
+                          px-4
+                          py-2
+                          text-sm
+                          font-semibold
+                          text-slate-600
+                          transition-all
                           duration-300
-                          group-hover:translate-x-0.5
+                          hover:bg-violet-50
+                          hover:text-violet-700
                         "
+                        to="/login"
                       >
-                        arrow_forward
-                      </span>
-                    </Link>
-                  </>
-                )}
+                        Log In
+                      </Link>
 
-            {/* MOBILE MENU */}
+                      <Link
+                        className="
+                          group
+                          relative
+                          inline-flex
+                          items-center
+                          gap-1.5
+                          overflow-hidden
+                          rounded-full
+                          bg-gradient-to-r
+                          from-violet-600
+                          via-purple-600
+                          to-blue-500
+                          px-5
+                          py-2.5
+                          text-sm
+                          font-bold
+                          text-white
+                          shadow-lg
+                          shadow-violet-500/20
+                          transition-all
+                          duration-300
+                          hover:-translate-y-0.5
+                          hover:shadow-xl
+                          hover:shadow-violet-500/30
+                        "
+                        to="/signup"
+                      >
+                        <span
+                          className="
+                            absolute
+                            inset-0
+                            -translate-x-full
+                            bg-white/20
+                            transition-transform
+                            duration-500
+                            group-hover:translate-x-full
+                          "
+                        />
+
+                        <span className="relative z-10">
+                          Sign Up
+                        </span>
+
+                        <span
+                          className="
+                            material-symbols-outlined
+                            relative
+                            z-10
+                            text-[17px]
+                            transition-transform
+                            duration-300
+                            group-hover:translate-x-0.5
+                          "
+                        >
+                          arrow_forward
+                        </span>
+                      </Link>
+                    </div>
+                  )}
+            </div>
+
+            {/* MOBILE HAMBURGER */}
 
             <button
               type="button"
+              onClick={() =>
+                setMobileMenuOpen(
+                  (open) => !open,
+                )
+              }
               className="
                 flex
                 h-10
                 w-10
+                shrink-0
                 items-center
                 justify-center
                 rounded-full
@@ -796,6 +1080,7 @@ function TopNavBar() {
                 border-slate-200
                 bg-white/80
                 text-slate-600
+                shadow-sm
                 transition-all
                 duration-300
                 hover:border-violet-200
@@ -803,17 +1088,208 @@ function TopNavBar() {
                 hover:text-violet-600
                 md:hidden
               "
-              aria-label="Open menu"
+              aria-label={
+                mobileMenuOpen
+                  ? 'Close menu'
+                  : 'Open menu'
+              }
+              aria-expanded={mobileMenuOpen}
             >
               <span className="material-symbols-outlined text-[21px]">
-                menu
+                {mobileMenuOpen
+                  ? 'close'
+                  : 'menu'}
               </span>
             </button>
           </div>
         </div>
-      </header>
 
-      {/* DISCOVER MODAL */}
+        {/* MOBILE MENU */}
+
+        {mobileMenuOpen && (
+          <div
+            className="
+              border-t
+              border-slate-100
+              bg-white/95
+              px-4
+              pb-5
+              pt-3
+              shadow-[0_20px_40px_rgba(60,45,120,0.10)]
+              backdrop-blur-xl
+              md:hidden
+            "
+          >
+            <div className="mx-auto w-full max-w-7xl">
+
+              {/* EVENTS */}
+
+              <NavLink
+                to="/events"
+                onClick={closeMobileMenu}
+                className={({ isActive }) =>
+                  `
+                    flex
+                    w-full
+                    items-center
+                    gap-3
+                    rounded-xl
+                    px-4
+                    py-3
+                    text-sm
+                    font-semibold
+                    transition-all
+                    ${
+                      isActive
+                        ? 'bg-violet-50 text-violet-700'
+                        : 'text-slate-600 hover:bg-violet-50 hover:text-violet-700'
+                    }
+                  `
+                }
+              >
+                <span className="material-symbols-outlined text-[20px]">
+                  event
+                </span>
+
+                Events
+              </NavLink>
+
+              {/* DISCOVER */}
+
+              <button
+                type="button"
+                onClick={() => {
+                  closeMobileMenu()
+                  setDiscoverOpen(true)
+                }}
+                className="
+                  mt-1
+                  flex
+                  w-full
+                  items-center
+                  gap-3
+                  rounded-xl
+                  px-4
+                  py-3
+                  text-left
+                  text-sm
+                  font-semibold
+                  text-slate-600
+                  transition-all
+                  hover:bg-violet-50
+                  hover:text-violet-700
+                "
+              >
+                <span className="text-lg text-violet-500">
+                  ✦
+                </span>
+
+                Discover
+              </button>
+
+              {/* SEARCH */}
+
+              <Link
+                to="/events"
+                onClick={closeMobileMenu}
+                className="
+                  mt-1
+                  flex
+                  w-full
+                  items-center
+                  gap-3
+                  rounded-xl
+                  px-4
+                  py-3
+                  text-sm
+                  font-semibold
+                  text-slate-600
+                  transition-all
+                  hover:bg-violet-50
+                  hover:text-violet-700
+                "
+              >
+                <span className="material-symbols-outlined text-[20px]">
+                  search
+                </span>
+
+                Search Events
+              </Link>
+
+              {/* ACCOUNT */}
+
+              {!loading && authenticated && (
+                <div className="mt-3 border-t border-slate-100 pt-3">
+                  {mobileAccount}
+                </div>
+              )}
+
+              {/* LOGIN / SIGN UP */}
+
+              {!loading && !authenticated && (
+                <div
+                  className="
+                    mt-3
+                    grid
+                    grid-cols-2
+                    gap-2
+                    border-t
+                    border-slate-100
+                    pt-4
+                  "
+                >
+                  <Link
+                    to="/login"
+                    onClick={closeMobileMenu}
+                    className="
+                      flex
+                      h-11
+                      items-center
+                      justify-center
+                      rounded-xl
+                      border
+                      border-slate-200
+                      text-sm
+                      font-semibold
+                      text-slate-600
+                      transition-all
+                      hover:border-violet-200
+                      hover:bg-violet-50
+                      hover:text-violet-700
+                    "
+                  >
+                    Log In
+                  </Link>
+
+                  <Link
+                    to="/signup"
+                    onClick={closeMobileMenu}
+                    className="
+                      flex
+                      h-11
+                      items-center
+                      justify-center
+                      rounded-xl
+                      bg-gradient-to-r
+                      from-violet-600
+                      to-blue-500
+                      text-sm
+                      font-bold
+                      text-white
+                      shadow-lg
+                      shadow-violet-500/20
+                      transition-all
+                      hover:-translate-y-0.5
+                    "
+                  >
+                    Sign Up
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </header>
 
       <DiscoverModal
         open={discoverOpen}
