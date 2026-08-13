@@ -2,45 +2,198 @@ import { useEffect, useRef, useState } from 'react'
 import { DayPicker } from 'react-day-picker'
 import 'react-day-picker/style.css'
 
-function formatDate(date: Date) {
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+type DatePickerProps = {
+  selected?: Date
+  onSelect: (date: Date | undefined) => void
 }
 
-function DatePicker() {
-  const [selected, setSelected] = useState<Date | undefined>(undefined)
+function formatDate(date: Date) {
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+}
+
+function DatePicker({
+  selected,
+  onSelect,
+}: DatePickerProps) {
   const [open, setOpen] = useState(false)
+
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
         setOpen(false)
       }
     }
+
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
   }, [])
 
+  function handleSelect(date: Date | undefined) {
+    onSelect(date)
+    setOpen(false)
+  }
+
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+
   return (
-    <div className="relative w-full h-full" ref={containerRef}>
+    <div
+      ref={containerRef}
+      className="relative h-full w-full"
+    >
+      {/* DATE INPUT */}
       <button
         type="button"
-        onClick={() => setOpen((wasOpen) => !wasOpen)}
-        className="w-full h-full flex items-center text-left bg-transparent outline-none text-body-md font-body-md"
+        onClick={() => setOpen((current) => !current)}
+        className="
+          flex
+          h-full
+          w-full
+          items-center
+          bg-transparent
+          text-left
+          font-body-md
+          text-body-md
+          outline-none
+        "
       >
-        <span className={selected ? 'text-on-surface' : 'text-outline'}>{selected ? formatDate(selected) : 'Any date'}</span>
+        <span
+          className={
+            selected
+              ? 'text-on-surface'
+              : 'text-outline'
+          }
+        >
+          {selected ? formatDate(selected) : 'Any date'}
+        </span>
+
+        <span
+          className="
+            material-symbols-outlined
+            ml-auto
+            text-[18px]
+            text-outline
+          "
+        >
+          {open ? 'expand_less' : 'expand_more'}
+        </span>
       </button>
 
+      {/* CALENDAR */}
       {open && (
-        <div className="meetpoint-datepicker absolute z-30 top-full mt-2 left-0 bg-surface-lowest rounded-2xl shadow-modal border border-outline-variant p-2">
+        <div
+          className="
+            meetpoint-datepicker
+            absolute
+            left-0
+            top-full
+            z-[9999]
+            mt-2
+            w-[232px]
+            rounded-2xl
+            border
+            border-outline-variant
+            bg-surface-lowest
+            p-2
+            shadow-modal
+          "
+        >
           <DayPicker
             mode="single"
             selected={selected}
-            onSelect={(date) => {
-              setSelected(date)
-              setOpen(false)
+            onSelect={handleSelect}
+            defaultMonth={selected ?? today}
+            disabled={{
+              before: today,
             }}
-            defaultMonth={selected}
+            showOutsideDays={false}
+            className="!m-0 !w-full !p-0"
+            style={
+              {
+                '--rdp-day-width': '29px',
+                '--rdp-day-height': '30px',
+                '--rdp-day_button-width': '27px',
+                '--rdp-day_button-height': '27px',
+              } as React.CSSProperties
+            }
+            styles={{
+              months: {
+                width: '100%',
+                margin: 0,
+              },
+
+              month: {
+                width: '100%',
+                margin: 0,
+              },
+
+              month_grid: {
+                width: '100%',
+                margin: 0,
+                borderCollapse: 'collapse',
+              },
+
+              weekdays: {
+                width: '100%',
+              },
+
+              weekday: {
+                width: '29px',
+                padding: '3px 0',
+                fontSize: '10px',
+                fontWeight: 600,
+                textAlign: 'center',
+              },
+
+              week: {
+                width: '100%',
+                height: '30px',
+              },
+
+              day: {
+                width: '29px',
+                height: '30px',
+                padding: 0,
+                textAlign: 'center',
+              },
+
+              day_button: {
+                width: '27px',
+                height: '27px',
+                padding: 0,
+                margin: '0 auto',
+                fontSize: '11px',
+              },
+
+              caption_label: {
+                fontSize: '13px',
+                fontWeight: 700,
+              },
+
+              button_previous: {
+                width: '24px',
+                height: '24px',
+                padding: 0,
+              },
+
+              button_next: {
+                width: '24px',
+                height: '24px',
+                padding: 0,
+              },
+            }}
           />
         </div>
       )}

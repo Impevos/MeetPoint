@@ -65,7 +65,7 @@ const SECTIONS = [
 
 function OrganizerFaq() {
   return (
-    <div className="font-body-md text-body-md bg-background min-h-screen flex flex-col pt-16">
+    <>
       <TopNavBar />
 
       <main className="flex-grow w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-stack-lg pb-stack-xl">
@@ -126,7 +126,7 @@ function OrganizerFaq() {
       </main>
 
       <Footer />
-    </div>
+    </>
   )
 }
 

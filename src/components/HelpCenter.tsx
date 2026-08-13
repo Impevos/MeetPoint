@@ -53,7 +53,7 @@ function HelpCenter() {
   }
 
   return (
-    <div className="font-body-md text-body-md bg-background min-h-screen flex flex-col pt-16">
+    <>
       <TopNavBar />
 
       <main className="flex-grow flex flex-col items-center w-full">
@@ -185,7 +185,7 @@ function HelpCenter() {
       </main>
 
       <Footer />
-    </div>
+    </>
   )
 }
 

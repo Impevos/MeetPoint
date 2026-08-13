@@ -1,14 +1,14 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 
-import './index.css'
-import App from './App.tsx'
-import MissingEnvNotice from './components/MissingEnvNotice.tsx'
-import Meet6OrganizerLink from './components/Meet6OrganizerLink.tsx'
-import OrganizerWorkspace from './pages/OrganizerWorkspace.tsx'
+import "./index.css";
+import App from "./App.tsx";
+import MissingEnvNotice from "./components/MissingEnvNotice.tsx";
+import Meet6OrganizerLink from "./components/Meet6OrganizerLink.tsx";
+import OrganizerWorkspace from "./pages/OrganizerWorkspace.tsx";
 
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
       <MissingEnvNotice />
@@ -21,4 +21,4 @@ createRoot(document.getElementById('root')!).render(
       </Routes>
     </BrowserRouter>
   </StrictMode>,
-)
+);
