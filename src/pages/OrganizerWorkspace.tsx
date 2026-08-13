@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import TopNavBar from '../components/TopNavBar'
 import Footer from '../components/Footer'
 import { notifyThemeChange, resolveDark, SETTINGS_KEY, type ThemeMode } from '../theme/settings'
@@ -183,7 +183,6 @@ function readImageAsDataUrl(file: File): Promise<string> {
 
 function OrganizerWorkspaceContent() {
   const location = useLocation()
-  const navigate = useNavigate()
   const section: Section = location.pathname.includes('settings')
     ? 'settings'
     : location.pathname.includes('profile')
@@ -553,14 +552,6 @@ function OrganizerWorkspaceContent() {
                 <p className="mt-1 truncate font-label-md text-label-md text-on-surface">{profile.orgName || 'MeetPoint'}</p>
                 <p className="mt-1 text-xs font-semibold text-emerald-600">{c.demoMode}</p>
               </div>
-              <button
-                type="button"
-                onClick={() => navigate('/')}
-                className={`${navLinkClass(false)} w-full text-left`}
-              >
-                <span className="material-symbols-outlined text-[20px]">home</span>
-                {c.signOut}
-              </button>
             </div>
           </aside>
 
@@ -898,7 +889,7 @@ function OrganizerWorkspaceContent() {
         </div>
       ) : null}
 
-      {section === 'profile' && typeof document !== 'undefined'
+      {section === 'profile' && dirty && typeof document !== 'undefined'
         ? createPortal(
             <div
               className="fixed z-[60] px-4 md:px-10"
@@ -917,27 +908,21 @@ function OrganizerWorkspaceContent() {
                       isDark ? 'text-slate-400' : 'text-slate-500'
                     }`}
                   >
-                    {dirty ? c.unsaved : c.noChanges}
+                    {c.unsaved}
                   </p>
                   <div className="order-1 flex justify-end gap-3 sm:order-2">
                     <button
                       type="button"
-                      disabled={!dirty}
                       onClick={discard}
                       className={
                         isDark
-                          ? 'inline-flex h-12 items-center justify-center rounded-xl border border-slate-600 bg-slate-700 px-5 text-sm font-semibold text-slate-200 transition-all duration-300 hover:border-violet-400 hover:text-violet-400 disabled:opacity-50'
+                          ? 'inline-flex h-12 items-center justify-center rounded-xl border border-slate-600 bg-slate-700 px-5 text-sm font-semibold text-slate-200 transition-all duration-300 hover:border-violet-400 hover:text-violet-400'
                           : btnSecondary
                       }
                     >
                       {c.discard}
                     </button>
-                    <button
-                      type="submit"
-                      form="organizer-profile-form"
-                      disabled={!dirty}
-                      className={btnPrimary}
-                    >
+                    <button type="submit" form="organizer-profile-form" className={btnPrimary}>
                       {c.update}
                     </button>
                   </div>
