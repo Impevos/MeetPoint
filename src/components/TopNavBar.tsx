@@ -679,10 +679,8 @@ function TopNavBar() {
 
     const accountLinks = [
       {
-        to: '/dashboard',
-        label: isOrganizer
-          ? 'Organizer Dashboard'
-          : 'Profile',
+        to: isOrganizer ? '/organizer' : '/dashboard',
+        label: 'Profile',
         icon: isOrganizer
           ? 'storefront'
           : 'person',
@@ -802,6 +800,45 @@ function TopNavBar() {
               </span>
 
               <span>Events</span>
+
+              <span
+                className="
+                  absolute
+                  bottom-1
+                  left-1/2
+                  h-0.5
+                  w-0
+                  -translate-x-1/2
+                  rounded-full
+                  bg-violet-600
+                  transition-all
+                  duration-300
+                  group-hover:w-5
+                "
+              />
+            </NavLink>
+
+            <NavLink
+              to="/organizer"
+              className={({ isActive }) =>
+                isActive
+                  ? ACTIVE_LINK
+                  : INACTIVE_LINK
+              }
+            >
+              <span
+                className="
+                  material-symbols-outlined
+                  text-[18px]
+                  transition-transform
+                  duration-300
+                  group-hover:scale-110
+                "
+              >
+                person
+              </span>
+
+              <span>Profile</span>
 
               <span
                 className="
@@ -1152,6 +1189,37 @@ function TopNavBar() {
                 </span>
 
                 Events
+              </NavLink>
+
+              <NavLink
+                to="/organizer"
+                onClick={closeMobileMenu}
+                className={({ isActive }) =>
+                  `
+                    mt-1
+                    flex
+                    w-full
+                    items-center
+                    gap-3
+                    rounded-xl
+                    px-4
+                    py-3
+                    text-sm
+                    font-semibold
+                    transition-all
+                    ${
+                      isActive
+                        ? 'bg-violet-50 text-violet-700'
+                        : 'text-slate-600 hover:bg-violet-50 hover:text-violet-700'
+                    }
+                  `
+                }
+              >
+                <span className="material-symbols-outlined text-[20px]">
+                  person
+                </span>
+
+                Profile
               </NavLink>
 
               {/* DISCOVER */}
