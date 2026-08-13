@@ -159,12 +159,12 @@ function DatePicker({
 
               week: {
                 width: '100%',
-                height: '30px',
+                height: '27px',
               },
 
               day: {
                 width: '29px',
-                height: '30px',
+                height: '27px',
                 padding: 0,
                 textAlign: 'center',
               },
