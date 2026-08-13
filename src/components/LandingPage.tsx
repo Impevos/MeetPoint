@@ -481,10 +481,13 @@ export default function LandingPage() {
                     />
                   </div>
 
+      
                   {/* DATE */}
 
                   <div
                     className="
+                      relative
+                      z-30
                       flex
                       h-12
                       min-w-0
@@ -505,7 +508,7 @@ export default function LandingPage() {
                       calendar_today
                     </span>
 
-                    <div className="min-w-0 flex-1 overflow-hidden">
+                    <div className="min-w-0 flex-1 overflow-visible">
                       <DatePicker
                         selected={selectedDate}
                         onSelect={setSelectedDate}
