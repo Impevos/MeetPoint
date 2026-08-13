@@ -21,12 +21,12 @@ function Footer() {
           Product
         </span>
 
-        <a
-          className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
-          href="#"
-        >
-          About Us
-        </a>
+        <Link
+        className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
+        to="/about-us"
+      >
+        About Us
+      </Link>
 
         <a
           className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
@@ -62,12 +62,12 @@ function Footer() {
           Contact
         </a>
 
-        <a
-          className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
-          href="#"
-        >
-          Status
-        </a>
+        <Link
+        className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
+        to="/status"
+      >
+        Status
+      </Link>
       </div>
 
       <div className="flex flex-col gap-3">
