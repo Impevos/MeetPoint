@@ -1,46 +1,144 @@
-# Supabase kurulumu — Help Center formu
+# Supabase kurulumu
 
-Help Center formundaki (`/help`) mesajlar `support_requests` tablosuna yazılır ve
-oradan destek e-postasına iletilir. Bu klasördeki dosyalar Supabase projesinde
-çalıştırılmak üzere hazırlandı; uygulama kodu tarafında yapılacak bir şey kalmadı.
+Bu klasördeki dosyalar Supabase projesinde çalıştırılmak üzere hazırlandı.
+Uygulama bağlantısı (`src/lib/supabase.ts`, `VITE_SUPABASE_URL` /
+`VITE_SUPABASE_ANON_KEY`) zaten kurulu.
 
-Projeye Supabase bağlantısı auth için zaten kurulu (`src/lib/supabase.ts` ve
-`VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` değişkenleri), o yüzden aşağıdaki
-adımlar yalnızca destek formunu ilgilendiriyor.
+| Dosya | Ne yapar |
+|---|---|
+| `migrations/0001_support_requests.sql` | Help Center formunun yazdığı tablo |
+| `migrations/0002_profiles_and_roles.sql` | Profiller, roller, ortak yardımcı fonksiyonlar |
+| `migrations/0003_events.sql` | Organizatörler ve etkinlikler |
+| `migrations/0004_workers.sql` | Kapı görevlisi hesapları, atamalar, müsaitlik |
+| `migrations/0005_tickets_and_checkins.sql` | Bilet tipleri, biletler, kapıda okutma |
+| `seed.sql` | `src/data/*.ts` içindeki demo içeriğin tablo karşılığı |
+| `functions/send-support-email/` | Destek mesajını e-postaya ileten Edge Function |
 
-Kurulum iki aşamalı. **1. adımdan sonra form çalışmaya başlar** ve mesajlar
-tabloya düşer; e-posta bildirimi 2. adımla devreye girer.
+Migration'lar birbirine bağımlı — **numara sırasıyla** çalıştırın.
 
 ---
 
-## 1. Tabloyu oluştur
+## 1. Şemayı kur
 
-Supabase panelinde `SQL Editor` bölümünü aç, `migrations/0001_support_requests.sql`
-dosyasının içeriğini yapıştır ve çalıştır.
+Supabase panelinde `SQL Editor` bölümünü açın, her dosyanın içeriğini sırayla
+yapıştırıp çalıştırın. Dosyalar `if not exists` / `on conflict do nothing` ile
+yazıldığı için tekrar çalıştırmak zarar vermez.
 
-Bu SQL şunları yapar:
+Supabase CLI kuruluysa tek komut yeterli:
 
-- `public.support_requests` tablosunu oluşturur
-- Row Level Security'yi açar
-- Ziyaretçilere **yalnızca kayıt ekleme** izni verir — kimse başkasının mesajını okuyamaz
-- Kayıtları tarihe göre sıralamak için indeks ekler
+```bash
+npx supabase link --project-ref <proje-ref>
+npx supabase db push
+```
 
-Bu adım tamamlanmadan formdan gönderim yapılırsa kullanıcı "Support requests are
-not set up on this environment yet" mesajını görür ve tarayıcı konsoluna
+Demo içeriği de isterseniz `seed.sql` dosyasını en son çalıştırın. Etkinlikler,
+bilet tipleri, dört worker hesabı ve yedi demo bilet gelir.
+
+---
+
+## 2. Kendinize admin rolü verin
+
+Rol bilgisi `user_roles` tablosunda ve o tabloya uygulamadan yazılamıyor —
+kullanıcı kendi rolünü değiştirebilseydi herkes kendini admin yapabilirdi.
+İlk admini panelden ekleyin:
+
+```sql
+insert into public.user_roles (user_id, role)
+select id, 'admin' from auth.users where email = 'siz@ornek.com';
+```
+
+Bundan sonra admin ekranları (`AdminEvents`, `AdminWorkers`, …) o hesapla
+çalışır.
+
+---
+
+## 3. Worker hesapları
+
+`src/data/workers.ts` içindeki `accessCode` alanı tabloya taşınmadı. O alan düz
+metin bir parola; worker'ın kendi satırını okuyabilmesi için gereken RLS izni,
+parolayı da okunur hale getirirdi. Bunun yerine her worker **gerçek bir Supabase
+auth kullanıcısı** olur ve `workers.user_id` ile bağlanır.
+
+Bir worker'ı etkinleştirmek için panelde `Authentication > Users > Add user` ile
+hesabı açın, sonra bağlayın:
+
+```sql
+update public.workers
+set user_id = (select id from auth.users where email = 'marcus.webb@meetpoint.io')
+where email = 'marcus.webb@meetpoint.io';
+
+insert into public.user_roles (user_id, role)
+select id, 'worker' from auth.users where email = 'marcus.webb@meetpoint.io';
+```
+
+Giriş artık `supabase.auth.signInWithPassword` ile yapılır; `sessionStorage`
+tabanlı statik oturumlara (`src/lib/session.ts`) gerek kalmaz.
+
+> Admin panelinden worker hesabı açmak service_role anahtarı gerektirir, yani
+> tarayıcıdan yapılamaz. Bunun için `admin-create-worker` adında bir Edge
+> Function gerekiyor — henüz yazılmadı, şimdilik hesaplar panelden açılıyor.
+
+---
+
+## Şema özeti
+
+- **profiles** — `auth.users` ile bire bir; kayıt olunca tetikleyiciyle otomatik
+  açılır. Kullanıcı yalnızca kendi profilini okur/günceller.
+- **user_roles** — `admin` / `worker` / `organizer`. Yalnızca service_role yazar.
+  Politikalarda `public.is_admin()` ve `public.has_role()` üzerinden okunur.
+- **organizers** — herkese açık okunur (etkinlik detayındaki organizatör kartı).
+  `approved` alanını yalnızca admin değiştirebilir.
+- **events** — slug id (`global-dev-summit`), çünkü rotalar bu id'yi kullanıyor.
+  Yayınlanmış etkinlikleri giriş yapmamış ziyaretçi de görür; taslakları
+  yalnızca sahibi ve admin görür.
+- **workers** + **worker_event_assignments** + **worker_unavailable_dates** —
+  worker kendi kaydını ve aynı etkinlikteki ekip arkadaşlarını görür.
+- **ticket_tiers** — herkese açık okunur, yalnızca admin yazar.
+- **tickets** — kullanıcı kendi biletlerini görür ve satın alır; o etkinliğe
+  atanmış worker biletleri okuyabilir.
+
+Şemadaki iki otomatik davranış:
+
+- **PNR** (`GDS-4F2K`) bilet eklenirken tetikleyiciyle üretilir; uygulamanın kod
+  üretmesi gerekmez.
+- **`events.attendees`** bilet eklenip silindikçe tetikleyiciyle güncellenir.
+  Kontenjan doluysa insert hata verir, yani aşırı satış veritabanı seviyesinde
+  engellenir.
+
+### Kapıda okutma
+
+Check-in için `tickets` üzerinde update politikası **yok**; okutma
+`check_in_ticket(code)` fonksiyonundan geçer:
+
+```js
+const { data, error } = await supabase.rpc('check_in_ticket', {
+  code: 'MEETPOINT:<bilet id>', // veya doğrudan PNR: 'GDS-4F2K'
+})
+```
+
+Fonksiyon QR yükünü de PNR'yi de kabul eder, çağıranın o etkinliğe atanmış bir
+worker (veya admin) olduğunu doğrular ve zaten okutulmuş biletlerde
+`already_checked_in: true` döner — böylece arayüz "bu bilet daha önce girdi"
+uyarısını gösterebilir.
+
+---
+
+## Help Center formu (destek e-postası)
+
+`/help` formundaki mesajlar `support_requests` tablosuna yazılır ve oradan
+destek e-postasına iletilir. Tablo 1. adımda `0001_support_requests.sql` ile
+zaten oluştu; **bu noktada form çalışır** ve mesajlar tabloya düşer. E-posta
+bildirimi aşağıdaki adımlarla devreye girer.
+
+Tablo oluşmadan form gönderilirse kullanıcı "Support requests are not set up on
+this environment yet" mesajını görür ve tarayıcı konsoluna
 `support_requests insert failed` kaydı düşer.
-
-Adım tamamlandıktan sonra `npm run dev` ile formu test edebilirsin; gönderilen
-mesajlar panelde `Table Editor > support_requests` altında görünür.
-
----
-
-## 2. E-posta bildirimini aç
 
 **a) E-posta sağlayıcısında hesap aç**
 
-Fonksiyon [Resend](https://resend.com) kullanacak şekilde yazıldı (ücretsiz kotası
-bu iş için yeterli). Gönderim yapacağın alan adını Resend'de doğrula ve bir API
-anahtarı oluştur.
+Fonksiyon [Resend](https://resend.com) kullanacak şekilde yazıldı (ücretsiz
+kotası bu iş için yeterli). Gönderim yapacağın alan adını Resend'de doğrula ve
+bir API anahtarı oluştur.
 
 **b) Fonksiyonu deploy et**
 
@@ -57,7 +155,8 @@ supabase secrets set SUPPORT_FROM_EMAIL=<Resend'de doğrulanmış gönderici adr
 ```
 
 Destek mesajlarının hangi adrese gideceği koda gömülmedi; `SUPPORT_EMAIL`
-secret'ıyla belirleniyor, yani adresi değiştirmek için kod değişikliği gerekmiyor.
+secret'ıyla belirleniyor, yani adresi değiştirmek için kod değişikliği
+gerekmiyor.
 
 **d) Database Webhook bağla**
 
@@ -74,9 +173,7 @@ Kaydettikten sonra formdan bir test mesajı gönder ve `SUPPORT_EMAIL` adresine
 ulaştığını doğrula. Gelmezse `Edge Functions > send-support-email > Logs`
 ekranındaki hata kaydına bak.
 
----
-
-## Notlar
+Notlar:
 
 - Form giriş yapmayı gerektirmez; RLS politikası `anon` rolüne de ekleme izni verir.
 - Fonksiyon yalnızca `INSERT` olaylarını işler, diğerlerini sessizce yok sayar.

@@ -13,6 +13,7 @@ alter table public.support_requests enable row level security;
 -- Ziyaretçiler (anon) yalnızca yeni kayıt ekleyebilir.
 -- Okuma/güncelleme/silme için politika tanımlanmadı; bu işlemler yalnızca
 -- service_role ile, yani Supabase panelinden veya Edge Function'dan yapılabilir.
+drop policy if exists "anyone can submit a support request" on public.support_requests;
 create policy "anyone can submit a support request"
   on public.support_requests
   for insert
