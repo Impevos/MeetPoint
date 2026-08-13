@@ -2,15 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
 import { useLanguage, LanguageProvider, type Lang } from '../i18n/LanguageContext'
 import './organizer-workspace.css'
 
@@ -441,17 +432,6 @@ function OrganizerWorkspaceContent() {
         : 'border-slate-200 text-slate-500 hover:border-violet-300 hover:text-violet-600'
     }`
 
-  const chartDays = metricRange === 'all' ? 30 : Number(metricRange)
-  const chartSeries = useMemo(
-    () =>
-      Array.from({ length: Math.min(chartDays, 30) }, (_, i) => ({
-        label: `${i + 1}`,
-        value: 0,
-      })),
-    [chartDays],
-  )
-  const axisColor = isDark ? '#94a3b8' : '#64748b'
-  const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(226,232,240,0.9)'
 
   function ImageSlot({
     label,
@@ -1096,43 +1076,8 @@ function OrganizerWorkspaceContent() {
                 </div>
               </div>
 
-              <div className="relative h-[14rem] w-full px-2 py-3 sm:h-[18rem] sm:px-4 sm:py-4">
-                <div className="absolute inset-0 z-10 flex items-center justify-center px-6 text-center text-sm text-slate-500">
-                  {c.metricModalEmpty}
-                </div>
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={chartSeries} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id={`metric-fill-${selectedMetric.id}`} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor={selectedMetric.color} stopOpacity={0.35} />
-                        <stop offset="100%" stopColor={selectedMetric.color} stopOpacity={0.02} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
-                    <XAxis
-                      dataKey="label"
-                      tick={{ fill: axisColor, fontSize: 11 }}
-                      tickLine={false}
-                      axisLine={false}
-                      minTickGap={28}
-                    />
-                    <YAxis
-                      tick={{ fill: axisColor, fontSize: 11 }}
-                      tickLine={false}
-                      axisLine={false}
-                      width={36}
-                    />
-                    <Tooltip />
-                    <Area
-                      type="monotone"
-                      dataKey="value"
-                      stroke={selectedMetric.color}
-                      strokeWidth={2.5}
-                      fill={`url(#metric-fill-${selectedMetric.id})`}
-                      dot={false}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
+              <div className="relative flex h-[14rem] w-full items-center justify-center px-6 py-3 sm:h-[18rem] sm:px-4 sm:py-4">
+                <p className="text-center text-sm text-slate-500">{c.metricModalEmpty}</p>
               </div>
             </div>
 
