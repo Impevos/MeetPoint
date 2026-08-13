@@ -27,45 +27,300 @@ export default function OrganizerOnboarding() {
   const [billingAddress, setBillingAddress] = useState("");
   const [invoiceEmail, setInvoiceEmail] = useState("");
 
+  const [emailError, setEmailError] = useState("");
+  const [invoiceEmailError, setInvoiceEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [confirmPasswordError, setConfirmPasswordError] = useState("");
+  const [phoneError, setPhoneError] = useState("");
+  const [logoError, setLogoError] = useState("");
+  const [taxNumberError, setTaxNumberError] = useState("");
+
+  function validateEmail(value: string) {
+    if (!value) {
+      return "";
+    }
+
+    if (!value.includes("@")) {
+      return "Please include an @ symbol in your email address.";
+    }
+
+    const parts = value.split("@");
+
+    if (parts.length !== 2) {
+      return "Please enter a valid email address.";
+    }
+
+    const username = parts[0];
+    const domain = parts[1];
+
+    if (!username) {
+      return "Please enter the part before @.";
+    }
+
+    if (!domain) {
+      return "Please enter the domain after @.";
+    }
+
+    if (!domain.includes(".")) {
+      return "Please enter a valid email domain, such as gmail.com.";
+    }
+
+    const domainParts = domain.split(".");
+
+    if (
+      domainParts.length < 2 ||
+      !domainParts[0] ||
+      !domainParts[domainParts.length - 1]
+    ) {
+      return "Please enter a valid email domain.";
+    }
+
+    const extension = domainParts[domainParts.length - 1];
+
+    if (extension.length < 2) {
+      return "Please enter a valid email extension, such as .com or .net.";
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    if (!emailRegex.test(value)) {
+      return "Please enter a valid email address.";
+    }
+
+    return "";
+  }
+
+  function formatPhone(value: string) {
+    const digits = value.replace(/\D/g, "").slice(0, 10);
+
+    if (digits.length === 0) {
+      return "";
+    }
+
+    if (digits.length <= 3) {
+      return `(${digits}`;
+    }
+
+    if (digits.length <= 6) {
+      return `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
+    }
+
+    if (digits.length <= 8) {
+      return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)} ${digits.slice(6)}`;
+    }
+
+    return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)} ${digits.slice(
+      6,
+      8,
+    )} ${digits.slice(8, 10)}`;
+  }
+
+  function handlePhoneChange(value: string) {
+    const digits = value.replace(/\D/g, "");
+
+    if (value !== "" && digits.length === 0) {
+      setPhoneError("Phone number can contain numbers only.");
+      setPhone("");
+      return;
+    }
+
+    if (value !== "" && /[a-zA-Z]/.test(value)) {
+      setPhoneError("Phone number can contain numbers only.");
+    } else {
+      setPhoneError("");
+    }
+
+    setPhone(formatPhone(value));
+  }
+
+  function validatePhone(value: string) {
+    const digits = value.replace(/\D/g, "");
+
+    if (!value) {
+      return "Phone number is required.";
+    }
+
+    if (digits.length !== 10) {
+      return "Please enter a valid 10-digit phone number.";
+    }
+
+    return "";
+  }
+
+  function handleEmailChange(value: string) {
+    setEmail(value);
+
+    if (!value) {
+      setEmailError("");
+      return;
+    }
+
+    setEmailError(validateEmail(value));
+  }
+
+  function handleInvoiceEmailChange(value: string) {
+    setInvoiceEmail(value);
+
+    if (!value) {
+      setInvoiceEmailError("");
+      return;
+    }
+
+    setInvoiceEmailError(validateEmail(value));
+  }
+
+  function handlePasswordChange(value: string) {
+    setPassword(value);
+
+    if (!value) {
+      setPasswordError("");
+      return;
+    }
+
+    if (value.length < 6) {
+      setPasswordError("Password must be at least 6 characters.");
+    } else {
+      setPasswordError("");
+    }
+
+    if (confirmPassword && value !== confirmPassword) {
+      setConfirmPasswordError("Passwords do not match.");
+    } else {
+      setConfirmPasswordError("");
+    }
+  }
+
+  function handleConfirmPasswordChange(value: string) {
+    setConfirmPassword(value);
+
+    if (!value) {
+      setConfirmPasswordError("");
+      return;
+    }
+
+    if (value !== password) {
+      setConfirmPasswordError("Passwords do not match.");
+    } else {
+      setConfirmPasswordError("");
+    }
+  }
+
+  function handleTaxNumberChange(value: string) {
+    const digitsOnly = value.replace(/\D/g, "");
+
+    if (value !== digitsOnly) {
+      setTaxNumberError("Tax number can contain numbers only.");
+    } else {
+      setTaxNumberError("");
+    }
+
+    setTaxNumber(digitsOnly);
+  }
+
+  function handleLogoChange(file: File | null) {
+    if (!file) {
+      setLogo(null);
+      setLogoError("");
+      return;
+    }
+
+    const maxSize = 5 * 1024 * 1024;
+
+    if (file.size > maxSize) {
+      setLogo(null);
+      setLogoError("Logo size must be 5 MB or smaller.");
+      return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+      setLogo(null);
+      setLogoError("Please upload a valid image file.");
+      return;
+    }
+
+    setLogo(file);
+    setLogoError("");
+  }
+
   async function handleSubmit(e?: React.FormEvent) {
     e?.preventDefault();
 
     setError("");
 
-    if (
-      !email ||
-      !password ||
-      !confirmPassword ||
-      !organizationName ||
-      !phone
-    ) {
-      setError("Please fill in the required fields.");
+    const currentEmailError = validateEmail(email);
+    const currentInvoiceEmailError = invoiceEmail
+      ? validateEmail(invoiceEmail)
+      : "";
+
+    const currentPhoneError = validatePhone(phone);
+
+    if (currentEmailError) {
+      setEmailError(currentEmailError);
+      document.getElementById("email")?.focus();
       return;
     }
 
-    const phoneRegex = /^[0-9+\s()-]{7,}$/;
-
-    if (!phoneRegex.test(phone)) {
-      setError(
-        "Phone number must contain only digits and be at least 7 digits long.",
-      );
+    if (currentInvoiceEmailError) {
+      setInvoiceEmailError(currentInvoiceEmailError);
+      document.getElementById("invoiceEmail")?.focus();
       return;
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email) {
+      setEmailError("Email is required.");
+      document.getElementById("email")?.focus();
+      return;
+    }
 
-    if (!emailRegex.test(email)) {
-      setError("Please enter a valid email address.");
+    if (!password) {
+      setPasswordError("Password is required.");
+      document.getElementById("password")?.focus();
       return;
     }
 
     if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
+      setPasswordError("Password must be at least 6 characters.");
+      document.getElementById("password")?.focus();
+      return;
+    }
+
+    if (!confirmPassword) {
+      setConfirmPasswordError("Please confirm your password.");
+      document.getElementById("confirmPassword")?.focus();
       return;
     }
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+      setConfirmPasswordError("Passwords do not match.");
+      document.getElementById("confirmPassword")?.focus();
+      return;
+    }
+
+    if (!organizationName) {
+      setError("Please enter your organization name.");
+      document.getElementById("organizationName")?.focus();
+      return;
+    }
+
+    if (!phone) {
+      setPhoneError("Phone number is required.");
+      document.getElementById("phone")?.focus();
+      return;
+    }
+
+    if (currentPhoneError) {
+      setPhoneError(currentPhoneError);
+      document.getElementById("phone")?.focus();
+      return;
+    }
+
+    if (taxNumberError) {
+      document.getElementById("taxNumber")?.focus();
+      return;
+    }
+
+    if (logoError) {
+      document.getElementById("logo")?.focus();
       return;
     }
 
@@ -104,6 +359,7 @@ export default function OrganizerOnboarding() {
   return (
     <div className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-10">
       <div className="mx-auto w-full max-w-5xl">
+
         {/* HEADER / LOGO */}
 
         <div className="mb-8">
@@ -112,31 +368,11 @@ export default function OrganizerOnboarding() {
             aria-label="MeetPoint home"
             className="inline-flex items-center gap-3"
           >
-            <div
-              className="
-                flex
-                h-11
-                w-11
-                items-center
-                justify-center
-                rounded-xl
-                bg-violet-600
-                text-white
-                shadow-sm
-                shadow-violet-500/20
-              "
-            >
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-600 text-white shadow-sm shadow-violet-500/20">
               <LogoMark />
             </div>
 
-            <span
-              className="
-                text-xl
-                font-bold
-                tracking-tight
-                text-violet-600
-              "
-            >
+            <span className="text-xl font-bold tracking-tight text-violet-600">
               MeetPoint
             </span>
           </Link>
@@ -144,72 +380,32 @@ export default function OrganizerOnboarding() {
 
         {/* MAIN CARD */}
 
-        <div
-          className="
-            overflow-hidden
-            rounded-3xl
-            border
-            border-slate-200
-            bg-white
-            shadow-xl
-            shadow-slate-900/5
-          "
-        >
-          {/* TOP ACCENT */}
+        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
 
           <div className="h-1.5 w-full bg-violet-600" />
 
           <div className="p-6 sm:p-8 lg:p-10">
+
             {/* TITLE */}
 
             <div className="mb-9 max-w-2xl">
-              <span
-                className="
-                  mb-3
-                  block
-                  text-xs
-                  font-bold
-                  uppercase
-                  tracking-[0.15em]
-                  text-violet-600
-                "
-              >
+              <span className="mb-3 block text-xs font-bold uppercase tracking-[0.15em] text-violet-600">
                 ORGANIZER ACCOUNT
               </span>
 
-              <h1
-                className="
-                  text-3xl
-                  font-bold
-                  tracking-tight
-                  text-slate-900
-                  sm:text-4xl
-                "
-              >
+              <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
                 Complete Organizer Profile
               </h1>
 
-              <p
-                className="
-                  mt-3
-                  text-sm
-                  leading-6
-                  text-slate-500
-                  sm:text-[15px]
-                "
-              >
+              <p className="mt-3 text-sm leading-6 text-slate-500 sm:text-[15px]">
                 Please complete your organization information before
                 creating your first event.
               </p>
             </div>
 
-            <form
-              onSubmit={handleSubmit}
-              className="space-y-10"
-            >
-              {/* =====================================================
-                  ACCOUNT INFORMATION
-              ====================================================== */}
+            <form onSubmit={handleSubmit} className="space-y-10">
+
+              {/* ACCOUNT INFORMATION */}
 
               <section>
                 <div className="mb-5">
@@ -223,18 +419,13 @@ export default function OrganizerOnboarding() {
                 </div>
 
                 <div className="grid gap-5 md:grid-cols-2">
+
                   {/* EMAIL */}
 
                   <div>
                     <label
                       htmlFor="email"
-                      className="
-                        mb-2
-                        block
-                        text-sm
-                        font-semibold
-                        text-slate-900
-                      "
+                      className="mb-2 block text-sm font-semibold text-slate-900"
                     >
                       Email
                     </label>
@@ -243,29 +434,21 @@ export default function OrganizerOnboarding() {
                       id="email"
                       type="email"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => handleEmailChange(e.target.value)}
                       placeholder="info@gmail.com"
                       autoComplete="email"
-                      className="
-                        h-12
-                        w-full
-                        rounded-xl
-                        border
-                        border-slate-200
-                        bg-slate-50
-                        px-4
-                        text-sm
-                        text-slate-900
-                        placeholder:text-slate-400
-                        outline-none
-                        transition-all
-                        duration-300
-                        focus:border-violet-600
-                        focus:bg-white
-                        focus:ring-4
-                        focus:ring-violet-600/10
-                      "
+                      className={`h-12 w-full rounded-xl border bg-slate-50 px-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:bg-white focus:ring-4 focus:ring-violet-600/10 ${
+                        emailError
+                          ? "border-red-400 focus:border-red-500"
+                          : "border-slate-200 focus:border-violet-600"
+                      }`}
                     />
+
+                    {emailError && (
+                      <p className="mt-2 text-xs text-red-500">
+                        {emailError}
+                      </p>
+                    )}
                   </div>
 
                   {/* PASSWORD */}
@@ -273,13 +456,7 @@ export default function OrganizerOnboarding() {
                   <div>
                     <label
                       htmlFor="password"
-                      className="
-                        mb-2
-                        block
-                        text-sm
-                        font-semibold
-                        text-slate-900
-                      "
+                      className="mb-2 block text-sm font-semibold text-slate-900"
                     >
                       Password
                     </label>
@@ -289,29 +466,16 @@ export default function OrganizerOnboarding() {
                         id="password"
                         type={showPassword ? "text" : "password"}
                         value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        onChange={(e) =>
+                          handlePasswordChange(e.target.value)
+                        }
                         placeholder="••••••••"
                         autoComplete="new-password"
-                        className="
-                          h-12
-                          w-full
-                          rounded-xl
-                          border
-                          border-slate-200
-                          bg-slate-50
-                          px-4
-                          pr-12
-                          text-sm
-                          text-slate-900
-                          placeholder:text-slate-400
-                          outline-none
-                          transition-all
-                          duration-300
-                          focus:border-violet-600
-                          focus:bg-white
-                          focus:ring-4
-                          focus:ring-violet-600/10
-                        "
+                        className={`h-12 w-full rounded-xl border bg-slate-50 px-4 pr-12 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:bg-white focus:ring-4 focus:ring-violet-600/10 ${
+                          passwordError
+                            ? "border-red-400 focus:border-red-500"
+                            : "border-slate-200 focus:border-violet-600"
+                        }`}
                       />
 
                       <button
@@ -320,26 +484,9 @@ export default function OrganizerOnboarding() {
                           setShowPassword((current) => !current)
                         }
                         aria-label={
-                          showPassword
-                            ? "Hide password"
-                            : "Show password"
+                          showPassword ? "Hide password" : "Show password"
                         }
-                        className="
-                          absolute
-                          right-3
-                          top-1/2
-                          flex
-                          h-9
-                          w-9
-                          -translate-y-1/2
-                          items-center
-                          justify-center
-                          rounded-lg
-                          text-slate-400
-                          transition
-                          hover:bg-slate-100
-                          hover:text-slate-600
-                        "
+                        className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
                       >
                         <span className="material-symbols-outlined text-[20px]">
                           {showPassword
@@ -348,6 +495,12 @@ export default function OrganizerOnboarding() {
                         </span>
                       </button>
                     </div>
+
+                    {passwordError && (
+                      <p className="mt-2 text-xs text-red-500">
+                        {passwordError}
+                      </p>
+                    )}
                   </div>
 
                   {/* CONFIRM PASSWORD */}
@@ -355,13 +508,7 @@ export default function OrganizerOnboarding() {
                   <div>
                     <label
                       htmlFor="confirmPassword"
-                      className="
-                        mb-2
-                        block
-                        text-sm
-                        font-semibold
-                        text-slate-900
-                      "
+                      className="mb-2 block text-sm font-semibold text-slate-900"
                     >
                       Confirm Password
                     </label>
@@ -370,36 +517,19 @@ export default function OrganizerOnboarding() {
                       <input
                         id="confirmPassword"
                         type={
-                          showConfirmPassword
-                            ? "text"
-                            : "password"
+                          showConfirmPassword ? "text" : "password"
                         }
                         value={confirmPassword}
                         onChange={(e) =>
-                          setConfirmPassword(e.target.value)
+                          handleConfirmPasswordChange(e.target.value)
                         }
                         placeholder="••••••••"
                         autoComplete="new-password"
-                        className="
-                          h-12
-                          w-full
-                          rounded-xl
-                          border
-                          border-slate-200
-                          bg-slate-50
-                          px-4
-                          pr-12
-                          text-sm
-                          text-slate-900
-                          placeholder:text-slate-400
-                          outline-none
-                          transition-all
-                          duration-300
-                          focus:border-violet-600
-                          focus:bg-white
-                          focus:ring-4
-                          focus:ring-violet-600/10
-                        "
+                        className={`h-12 w-full rounded-xl border bg-slate-50 px-4 pr-12 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:bg-white focus:ring-4 focus:ring-violet-600/10 ${
+                          confirmPasswordError
+                            ? "border-red-400 focus:border-red-500"
+                            : "border-slate-200 focus:border-violet-600"
+                        }`}
                       />
 
                       <button
@@ -414,22 +544,7 @@ export default function OrganizerOnboarding() {
                             ? "Hide password"
                             : "Show password"
                         }
-                        className="
-                          absolute
-                          right-3
-                          top-1/2
-                          flex
-                          h-9
-                          w-9
-                          -translate-y-1/2
-                          items-center
-                          justify-center
-                          rounded-lg
-                          text-slate-400
-                          transition
-                          hover:bg-slate-100
-                          hover:text-slate-600
-                        "
+                        className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
                       >
                         <span className="material-symbols-outlined text-[20px]">
                           {showConfirmPassword
@@ -438,15 +553,19 @@ export default function OrganizerOnboarding() {
                         </span>
                       </button>
                     </div>
+
+                    {confirmPasswordError && (
+                      <p className="mt-2 text-xs text-red-500">
+                        {confirmPasswordError}
+                      </p>
+                    )}
                   </div>
                 </div>
               </section>
 
               <div className="h-px bg-slate-200" />
 
-              {/* =====================================================
-                  ORGANIZATION INFORMATION
-              ====================================================== */}
+              {/* ORGANIZATION INFORMATION */}
 
               <section>
                 <div className="mb-5">
@@ -460,18 +579,13 @@ export default function OrganizerOnboarding() {
                 </div>
 
                 <div className="grid gap-5 md:grid-cols-2">
+
                   {/* ORGANIZATION NAME */}
 
                   <div>
                     <label
                       htmlFor="organizationName"
-                      className="
-                        mb-2
-                        block
-                        text-sm
-                        font-semibold
-                        text-slate-900
-                      "
+                      className="mb-2 block text-sm font-semibold text-slate-900"
                     >
                       Organization Name
                       <span className="ml-1 text-violet-600">*</span>
@@ -485,25 +599,7 @@ export default function OrganizerOnboarding() {
                         setOrganizationName(e.target.value)
                       }
                       placeholder="MeetPoint Events"
-                      className="
-                        h-12
-                        w-full
-                        rounded-xl
-                        border
-                        border-slate-200
-                        bg-slate-50
-                        px-4
-                        text-sm
-                        text-slate-900
-                        placeholder:text-slate-400
-                        outline-none
-                        transition-all
-                        duration-300
-                        focus:border-violet-600
-                        focus:bg-white
-                        focus:ring-4
-                        focus:ring-violet-600/10
-                      "
+                      className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:border-violet-600 focus:bg-white focus:ring-4 focus:ring-violet-600/10"
                     />
                   </div>
 
@@ -512,13 +608,7 @@ export default function OrganizerOnboarding() {
                   <div>
                     <label
                       htmlFor="phone"
-                      className="
-                        mb-2
-                        block
-                        text-sm
-                        font-semibold
-                        text-slate-900
-                      "
+                      className="mb-2 block text-sm font-semibold text-slate-900"
                     >
                       Phone
                       <span className="ml-1 text-violet-600">*</span>
@@ -528,28 +618,23 @@ export default function OrganizerOnboarding() {
                       id="phone"
                       type="tel"
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+90 5XX XXX XX XX"
-                      className="
-                        h-12
-                        w-full
-                        rounded-xl
-                        border
-                        border-slate-200
-                        bg-slate-50
-                        px-4
-                        text-sm
-                        text-slate-900
-                        placeholder:text-slate-400
-                        outline-none
-                        transition-all
-                        duration-300
-                        focus:border-violet-600
-                        focus:bg-white
-                        focus:ring-4
-                        focus:ring-violet-600/10
-                      "
+                      onChange={(e) =>
+                        handlePhoneChange(e.target.value)
+                      }
+                      placeholder="(5XX) XXX XX XX"
+                      inputMode="numeric"
+                      className={`h-12 w-full rounded-xl border bg-slate-50 px-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:bg-white focus:ring-4 focus:ring-violet-600/10 ${
+                        phoneError
+                          ? "border-red-400 focus:border-red-500"
+                          : "border-slate-200 focus:border-violet-600"
+                      }`}
                     />
+
+                    {phoneError && (
+                      <p className="mt-2 text-xs text-red-500">
+                        {phoneError}
+                      </p>
+                    )}
                   </div>
 
                   {/* ADDRESS */}
@@ -557,13 +642,7 @@ export default function OrganizerOnboarding() {
                   <div className="md:col-span-2">
                     <label
                       htmlFor="address"
-                      className="
-                        mb-2
-                        block
-                        text-sm
-                        font-semibold
-                        text-slate-900
-                      "
+                      className="mb-2 block text-sm font-semibold text-slate-900"
                     >
                       Address
                     </label>
@@ -574,26 +653,7 @@ export default function OrganizerOnboarding() {
                       onChange={(e) => setAddress(e.target.value)}
                       placeholder="Organization address"
                       rows={3}
-                      className="
-                        w-full
-                        resize-none
-                        rounded-xl
-                        border
-                        border-slate-200
-                        bg-slate-50
-                        px-4
-                        py-3
-                        text-sm
-                        text-slate-900
-                        placeholder:text-slate-400
-                        outline-none
-                        transition-all
-                        duration-300
-                        focus:border-violet-600
-                        focus:bg-white
-                        focus:ring-4
-                        focus:ring-violet-600/10
-                      "
+                      className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:border-violet-600 focus:bg-white focus:ring-4 focus:ring-violet-600/10"
                     />
                   </div>
 
@@ -602,48 +662,20 @@ export default function OrganizerOnboarding() {
                   <div className="md:col-span-2">
                     <label
                       htmlFor="logo"
-                      className="
-                        mb-2
-                        block
-                        text-sm
-                        font-semibold
-                        text-slate-900
-                      "
+                      className="mb-2 block text-sm font-semibold text-slate-900"
                     >
                       Organization Logo
                     </label>
 
                     <label
                       htmlFor="logo"
-                      className="
-                        flex
-                        min-h-28
-                        cursor-pointer
-                        flex-col
-                        items-center
-                        justify-center
-                        rounded-xl
-                        border-2
-                        border-dashed
-                        border-slate-200
-                        bg-slate-50
-                        px-6
-                        py-5
-                        text-center
-                        transition-all
-                        duration-300
-                        hover:border-violet-300
-                        hover:bg-violet-50/40
-                      "
+                      className={`flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-5 text-center transition-all duration-300 ${
+                        logoError
+                          ? "border-red-300 bg-red-50"
+                          : "border-slate-200 bg-slate-50 hover:border-violet-300 hover:bg-violet-50/40"
+                      }`}
                     >
-                      <span
-                        className="
-                          material-symbols-outlined
-                          mb-2
-                          text-[28px]
-                          text-violet-600
-                        "
-                      >
+                      <span className="material-symbols-outlined mb-2 text-[28px] text-violet-600">
                         upload
                       </span>
 
@@ -654,30 +686,34 @@ export default function OrganizerOnboarding() {
                       </span>
 
                       <span className="mt-1 text-xs text-slate-400">
-                        PNG, JPG or JPEG
+                        PNG, JPG or JPEG · Max 5 MB
                       </span>
                     </label>
 
                     <input
                       id="logo"
                       type="file"
-                      accept="image/*"
+                      accept="image/png,image/jpeg,image/jpg"
                       className="hidden"
-                      onChange={(e) => {
-                        if (e.target.files?.length) {
-                          setLogo(e.target.files[0]);
-                        }
-                      }}
+                      onChange={(e) =>
+                        handleLogoChange(
+                          e.target.files?.[0] ?? null,
+                        )
+                      }
                     />
+
+                    {logoError && (
+                      <p className="mt-2 text-xs text-red-500">
+                        {logoError}
+                      </p>
+                    )}
                   </div>
                 </div>
               </section>
 
               <div className="h-px bg-slate-200" />
 
-              {/* =====================================================
-                  BILLING INFORMATION
-              ====================================================== */}
+              {/* BILLING INFORMATION */}
 
               <section>
                 <div className="mb-5">
@@ -691,18 +727,13 @@ export default function OrganizerOnboarding() {
                 </div>
 
                 <div className="grid gap-5 md:grid-cols-2">
+
                   {/* COMPANY NAME */}
 
                   <div>
                     <label
                       htmlFor="companyName"
-                      className="
-                        mb-2
-                        block
-                        text-sm
-                        font-semibold
-                        text-slate-900
-                      "
+                      className="mb-2 block text-sm font-semibold text-slate-900"
                     >
                       Company Name
                     </label>
@@ -715,25 +746,7 @@ export default function OrganizerOnboarding() {
                         setCompanyName(e.target.value)
                       }
                       placeholder="Company name"
-                      className="
-                        h-12
-                        w-full
-                        rounded-xl
-                        border
-                        border-slate-200
-                        bg-slate-50
-                        px-4
-                        text-sm
-                        text-slate-900
-                        placeholder:text-slate-400
-                        outline-none
-                        transition-all
-                        duration-300
-                        focus:border-violet-600
-                        focus:bg-white
-                        focus:ring-4
-                        focus:ring-violet-600/10
-                      "
+                      className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:border-violet-600 focus:bg-white focus:ring-4 focus:ring-violet-600/10"
                     />
                   </div>
 
@@ -742,13 +755,7 @@ export default function OrganizerOnboarding() {
                   <div>
                     <label
                       htmlFor="taxNumber"
-                      className="
-                        mb-2
-                        block
-                        text-sm
-                        font-semibold
-                        text-slate-900
-                      "
+                      className="mb-2 block text-sm font-semibold text-slate-900"
                     >
                       Tax Number
                     </label>
@@ -758,29 +765,22 @@ export default function OrganizerOnboarding() {
                       type="text"
                       value={taxNumber}
                       onChange={(e) =>
-                        setTaxNumber(e.target.value)
+                        handleTaxNumberChange(e.target.value)
                       }
                       placeholder="Tax number"
-                      className="
-                        h-12
-                        w-full
-                        rounded-xl
-                        border
-                        border-slate-200
-                        bg-slate-50
-                        px-4
-                        text-sm
-                        text-slate-900
-                        placeholder:text-slate-400
-                        outline-none
-                        transition-all
-                        duration-300
-                        focus:border-violet-600
-                        focus:bg-white
-                        focus:ring-4
-                        focus:ring-violet-600/10
-                      "
+                      inputMode="numeric"
+                      className={`h-12 w-full rounded-xl border bg-slate-50 px-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:bg-white focus:ring-4 focus:ring-violet-600/10 ${
+                        taxNumberError
+                          ? "border-red-400 focus:border-red-500"
+                          : "border-slate-200 focus:border-violet-600"
+                      }`}
                     />
+
+                    {taxNumberError && (
+                      <p className="mt-2 text-xs text-red-500">
+                        {taxNumberError}
+                      </p>
+                    )}
                   </div>
 
                   {/* TAX OFFICE */}
@@ -788,13 +788,7 @@ export default function OrganizerOnboarding() {
                   <div>
                     <label
                       htmlFor="taxOffice"
-                      className="
-                        mb-2
-                        block
-                        text-sm
-                        font-semibold
-                        text-slate-900
-                      "
+                      className="mb-2 block text-sm font-semibold text-slate-900"
                     >
                       Tax Office
                     </label>
@@ -807,25 +801,7 @@ export default function OrganizerOnboarding() {
                         setTaxOffice(e.target.value)
                       }
                       placeholder="Tax office"
-                      className="
-                        h-12
-                        w-full
-                        rounded-xl
-                        border
-                        border-slate-200
-                        bg-slate-50
-                        px-4
-                        text-sm
-                        text-slate-900
-                        placeholder:text-slate-400
-                        outline-none
-                        transition-all
-                        duration-300
-                        focus:border-violet-600
-                        focus:bg-white
-                        focus:ring-4
-                        focus:ring-violet-600/10
-                      "
+                      className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:border-violet-600 focus:bg-white focus:ring-4 focus:ring-violet-600/10"
                     />
                   </div>
 
@@ -834,13 +810,7 @@ export default function OrganizerOnboarding() {
                   <div>
                     <label
                       htmlFor="invoiceEmail"
-                      className="
-                        mb-2
-                        block
-                        text-sm
-                        font-semibold
-                        text-slate-900
-                      "
+                      className="mb-2 block text-sm font-semibold text-slate-900"
                     >
                       Invoice Email
                     </label>
@@ -850,29 +820,22 @@ export default function OrganizerOnboarding() {
                       type="email"
                       value={invoiceEmail}
                       onChange={(e) =>
-                        setInvoiceEmail(e.target.value)
+                        handleInvoiceEmailChange(e.target.value)
                       }
                       placeholder="billing@company.com"
-                      className="
-                        h-12
-                        w-full
-                        rounded-xl
-                        border
-                        border-slate-200
-                        bg-slate-50
-                        px-4
-                        text-sm
-                        text-slate-900
-                        placeholder:text-slate-400
-                        outline-none
-                        transition-all
-                        duration-300
-                        focus:border-violet-600
-                        focus:bg-white
-                        focus:ring-4
-                        focus:ring-violet-600/10
-                      "
+                      autoComplete="email"
+                      className={`h-12 w-full rounded-xl border bg-slate-50 px-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:bg-white focus:ring-4 focus:ring-violet-600/10 ${
+                        invoiceEmailError
+                          ? "border-red-400 focus:border-red-500"
+                          : "border-slate-200 focus:border-violet-600"
+                      }`}
                     />
+
+                    {invoiceEmailError && (
+                      <p className="mt-2 text-xs text-red-500">
+                        {invoiceEmailError}
+                      </p>
+                    )}
                   </div>
 
                   {/* BILLING ADDRESS */}
@@ -880,13 +843,7 @@ export default function OrganizerOnboarding() {
                   <div className="md:col-span-2">
                     <label
                       htmlFor="billingAddress"
-                      className="
-                        mb-2
-                        block
-                        text-sm
-                        font-semibold
-                        text-slate-900
-                      "
+                      className="mb-2 block text-sm font-semibold text-slate-900"
                     >
                       Billing Address
                     </label>
@@ -899,26 +856,7 @@ export default function OrganizerOnboarding() {
                       }
                       placeholder="Billing address"
                       rows={3}
-                      className="
-                        w-full
-                        resize-none
-                        rounded-xl
-                        border
-                        border-slate-200
-                        bg-slate-50
-                        px-4
-                        py-3
-                        text-sm
-                        text-slate-900
-                        placeholder:text-slate-400
-                        outline-none
-                        transition-all
-                        duration-300
-                        focus:border-violet-600
-                        focus:bg-white
-                        focus:ring-4
-                        focus:ring-violet-600/10
-                      "
+                      className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:border-violet-600 focus:bg-white focus:ring-4 focus:ring-violet-600/10"
                     />
                   </div>
                 </div>
@@ -927,27 +865,8 @@ export default function OrganizerOnboarding() {
               {/* ERROR */}
 
               {error && (
-                <div
-                  className="
-                    flex
-                    items-start
-                    gap-3
-                    rounded-xl
-                    border
-                    border-red-200
-                    bg-red-50
-                    px-4
-                    py-3
-                  "
-                >
-                  <span
-                    className="
-                      material-symbols-outlined
-                      mt-0.5
-                      text-[19px]
-                      text-red-500
-                    "
-                  >
+                <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+                  <span className="material-symbols-outlined mt-0.5 text-[19px] text-red-500">
                     error
                   </span>
 
@@ -959,36 +878,12 @@ export default function OrganizerOnboarding() {
 
               {/* ACTIONS */}
 
-              <div
-                className="
-                  flex
-                  flex-col-reverse
-                  gap-3
-                  border-t
-                  border-slate-200
-                  pt-6
-                  sm:flex-row
-                  sm:justify-end
-                "
-              >
+              <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
+
                 <button
                   type="button"
                   onClick={() => navigate("/signup")}
-                  className="
-                    h-12
-                    rounded-xl
-                    border
-                    border-slate-200
-                    bg-white
-                    px-6
-                    text-sm
-                    font-semibold
-                    text-slate-700
-                    transition-all
-                    duration-300
-                    hover:border-slate-300
-                    hover:bg-slate-50
-                  "
+                  className="h-12 rounded-xl border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-700 transition-all duration-300 hover:border-slate-300 hover:bg-slate-50"
                 >
                   Back
                 </button>
@@ -996,30 +891,7 @@ export default function OrganizerOnboarding() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="
-                    group
-                    flex
-                    h-12
-                    items-center
-                    justify-center
-                    gap-2
-                    rounded-xl
-                    bg-violet-600
-                    px-7
-                    text-sm
-                    font-semibold
-                    text-white
-                    shadow-sm
-                    transition-all
-                    duration-300
-                    hover:-translate-y-0.5
-                    hover:bg-violet-700
-                    hover:shadow-lg
-                    hover:shadow-violet-500/20
-                    disabled:cursor-not-allowed
-                    disabled:opacity-60
-                    disabled:hover:translate-y-0
-                  "
+                  className="group flex h-12 items-center justify-center gap-2 rounded-xl bg-violet-600 px-7 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-violet-700 hover:shadow-lg hover:shadow-violet-500/20 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
                 >
                   {loading ? (
                     <>
@@ -1033,15 +905,7 @@ export default function OrganizerOnboarding() {
                     <>
                       Create Organizer Account
 
-                      <span
-                        className="
-                          material-symbols-outlined
-                          text-[18px]
-                          transition-transform
-                          duration-300
-                          group-hover:translate-x-1
-                        "
-                      >
+                      <span className="material-symbols-outlined text-[18px] transition-transform duration-300 group-hover:translate-x-1">
                         arrow_forward
                       </span>
                     </>
