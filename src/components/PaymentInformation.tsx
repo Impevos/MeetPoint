@@ -2,8 +2,16 @@ import { useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import Footer from './Footer'
 import TopNavBar from './TopNavBar'
-import { formatPrice, getEventById } from '../data/events'
+import { getEventById } from '../data/events'
 import { getTicketTier, ticketPrice } from '../data/tickets'
+import { useLanguage } from '../i18n/LanguageContext'
+import { formatPriceI18n, localizeEvent } from '../i18n/localizeEvent'
+import type { AppMessages } from '../i18n/appMessages'
+
+function tierCopy(tierId: string, t: AppMessages) {
+  const key = tierId as keyof AppMessages['tickets']['tiers']
+  return t.tickets.tiers[key]
+}
 
 /* -----------------------------
    Card formatting helpers
@@ -86,11 +94,15 @@ function CreditCardPreview({
   name,
   expiry,
   cvc,
+  card,
+  expiresLabel,
 }: {
   number: string
   name: string
   expiry: string
   cvc: string
+  card: AppMessages['payment']['card']
+  expiresLabel: string
 }) {
   return (
     <div className="group w-full [perspective:1200px]">
@@ -162,7 +174,7 @@ function CreditCardPreview({
                 </p>
 
                 <p className="mt-1 text-sm font-semibold">
-                  Event Pass
+                  {card.eventPass}
                 </p>
               </div>
 
@@ -202,7 +214,7 @@ function CreditCardPreview({
             <div className="flex items-end justify-between">
               <div>
                 <p className="text-[8px] uppercase tracking-[0.16em] text-white/50">
-                  Cardholder
+                  {card.cardholder}
                 </p>
 
                 <p className="mt-1 max-w-[190px] truncate text-xs font-semibold tracking-wide">
@@ -212,7 +224,7 @@ function CreditCardPreview({
 
               <div>
                 <p className="text-[8px] uppercase tracking-[0.16em] text-white/50">
-                  Expires
+                  {expiresLabel}
                 </p>
 
                 <p className="mt-1 text-xs font-semibold">
@@ -249,7 +261,7 @@ function CreditCardPreview({
             {/* cvc */}
             <div className="px-6">
               <p className="mb-2 text-[8px] uppercase tracking-[0.15em] text-white/50">
-                Authorized signature
+                {card.authorizedSignature}
               </p>
 
               <div className="flex items-center gap-3">
@@ -264,8 +276,7 @@ function CreditCardPreview({
             {/* info */}
             <div className="px-6 pb-1">
               <p className="text-[8px] leading-4 text-white/40">
-                This card is issued for demonstration purposes.
-                No real payment information is stored.
+                {card.demoNote}
               </p>
             </div>
           </div>
@@ -274,7 +285,7 @@ function CreditCardPreview({
 
       {/* hover hint */}
       <p className="mt-4 text-center text-xs text-slate-400">
-        Hover over the card to see the back
+        {card.hoverHint}
       </p>
     </div>
   )
@@ -285,13 +296,17 @@ function CreditCardPreview({
 ----------------------------- */
 
 function PaymentInformation() {
+  const { lang, app: t } = useLanguage()
   const { eventId } = useParams()
   const [searchParams] = useSearchParams()
 
-  const event = eventId
+  const rawEvent = eventId
     ? getEventById(eventId)
     : undefined
 
+  const event = rawEvent ? localizeEvent(rawEvent, lang) : undefined
+
+  const tierMeta = tierCopy(searchParams.get('ticket') ?? '', t)
   const tier = getTicketTier(searchParams.get('ticket'))
 
   const [number, setNumber] = useState('')
@@ -323,30 +338,25 @@ function PaymentInformation() {
     const nextErrors: Record<string, string> = {}
 
     if (number.replace(/\s/g, '').length !== 16) {
-      nextErrors.number =
-        'Enter all 16 digits of your card.'
+      nextErrors.number = t.payment.errors.cardDigits
     }
 
     if (!name.trim()) {
-      nextErrors.name =
-        'Enter the name printed on the card.'
+      nextErrors.name = t.payment.errors.cardName
     }
 
     if (expiry.length !== 5) {
-      nextErrors.expiry =
-        'Use the MM/YY format.'
+      nextErrors.expiry = t.payment.errors.expiryFormat
     } else {
       const month = Number(expiry.slice(0, 2))
 
       if (month < 1 || month > 12) {
-        nextErrors.expiry =
-          'Month must be 01-12.'
+        nextErrors.expiry = t.payment.errors.expiryMonth
       }
     }
 
     if (cvc.length < 3) {
-      nextErrors.cvc =
-        'CVC is 3 or 4 digits.'
+      nextErrors.cvc = t.payment.errors.cvcDigits
     }
 
     setErrors(nextErrors)
@@ -385,17 +395,18 @@ function PaymentInformation() {
             </div>
 
             <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-violet-600">
-              Booking confirmed
+              {t.payment.confirmed}
             </p>
 
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
-              You're going!
+              {t.payment.going}
             </h1>
 
             <p className="mt-4 max-w-md text-sm leading-6 text-slate-500">
-              Your {tier.name} ticket for{' '}
-              {event.title} is confirmed.
-              Your event details are ready.
+              {t.payment.confirmedDesc
+                .replace('{tier}', tierMeta?.name ?? '')
+                .replace('{event}', event.title)}{' '}
+              {t.payment.confirmedReady}
             </p>
 
             <Link
@@ -423,7 +434,7 @@ function PaymentInformation() {
                 arrow_back
               </span>
 
-              Back to event
+              {t.payment.backToEvent}
             </Link>
           </div>
         ) : (
@@ -454,7 +465,7 @@ function PaymentInformation() {
                 arrow_back
               </span>
 
-              Back to tickets
+              {t.payment.backToTickets}
             </Link>
 
             {/* HEADER */}
@@ -467,20 +478,22 @@ function PaymentInformation() {
                 <div className="h-px w-12 bg-violet-200" />
 
                 <span className="text-xs font-semibold text-slate-400">
-                  Payment
+                  {t.payment.paymentLabel}
                 </span>
               </div>
 
               <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-violet-600">
-                Step 2 of 2
+                {t.payment.step2}
               </p>
 
               <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
-                Payment information
+                {t.payment.title}
               </h1>
 
               <p className="mt-2 text-sm text-slate-500">
-                {tier.name} ticket for {event.title}
+                {t.payment.ticketTierFor
+                  .replace('{tier}', tierMeta?.name ?? '')
+                  .replace('{event}', event.title)}
               </p>
             </div>
 
@@ -496,11 +509,11 @@ function PaymentInformation() {
                 <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_12px_35px_rgba(15,23,42,0.06)] md:p-7">
                   <div className="mb-6">
                     <p className="text-xs font-bold uppercase tracking-[0.15em] text-slate-400">
-                      Your card
+                      {t.payment.yourCard}
                     </p>
 
                     <h2 className="mt-1 text-lg font-bold text-slate-900">
-                      Card details
+                      {t.payment.cardDetails}
                     </h2>
                   </div>
 
@@ -509,6 +522,8 @@ function PaymentInformation() {
                     name={name}
                     expiry={expiry}
                     cvc={cvc}
+                    card={t.payment.card}
+                    expiresLabel={t.payment.expires}
                   />
                 </section>
 
@@ -516,17 +531,17 @@ function PaymentInformation() {
                 <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_12px_35px_rgba(15,23,42,0.06)] md:p-7">
                   <div className="mb-6">
                     <p className="text-xs font-bold uppercase tracking-[0.15em] text-slate-400">
-                      Payment method
+                      {t.payment.paymentMethod}
                     </p>
 
                     <h2 className="mt-1 text-lg font-bold text-slate-900">
-                      Enter your card details
+                      {t.payment.enterCard}
                     </h2>
                   </div>
 
                   <div className="flex flex-col gap-5">
                     <Field
-                      label="Card number"
+                      label={t.payment.cardNumber}
                       error={errors.number}
                     >
                       <input
@@ -546,7 +561,7 @@ function PaymentInformation() {
                     </Field>
 
                     <Field
-                      label="Cardholder name"
+                      label={t.payment.cardholder}
                       error={errors.name}
                     >
                       <input
@@ -566,7 +581,7 @@ function PaymentInformation() {
 
                     <div className="grid grid-cols-2 gap-4">
                       <Field
-                        label="Expires"
+                        label={t.payment.expires}
                         error={errors.expiry}
                       >
                         <input
@@ -586,8 +601,8 @@ function PaymentInformation() {
                       </Field>
 
                       <Field
-                        label="CVC"
-                        hint="3–4 digits"
+                        label={t.payment.cvc}
+                        hint={t.payment.cvcHint}
                         error={errors.cvc}
                       >
                         <input
@@ -617,11 +632,11 @@ function PaymentInformation() {
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-xs font-bold uppercase tracking-[0.15em] text-slate-400">
-                          Your order
+                          {t.payment.yourOrder}
                         </p>
 
                         <h3 className="mt-1 text-xl font-bold text-slate-900">
-                          Order summary
+                          {t.payment.orderSummary}
                         </h3>
                       </div>
 
@@ -654,7 +669,7 @@ function PaymentInformation() {
                           </p>
 
                           <p className="mt-1 text-xs text-slate-500">
-                            {tier.name} ticket
+                            {t.payment.ticketLine.replace('{tier}', tierMeta?.name ?? '')}
                           </p>
                         </div>
                       </div>
@@ -663,10 +678,10 @@ function PaymentInformation() {
                     {/* prices */}
                     <div className="mt-6 flex flex-col gap-4">
                       <div className="flex items-center justify-between text-sm text-slate-500">
-                        <span>{tier.name} ticket</span>
+                        <span>{t.payment.ticketLine.replace('{tier}', tierMeta?.name ?? '')}</span>
 
                         <span className="font-medium text-slate-800">
-                          {formatPrice(total)}
+                          {formatPriceI18n(total, t)}
                         </span>
                       </div>
 
@@ -674,11 +689,11 @@ function PaymentInformation() {
 
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-semibold text-slate-700">
-                          Total
+                          {t.tickets.total}
                         </span>
 
                         <span className="text-2xl font-bold tracking-tight text-slate-900">
-                          {formatPrice(total)}
+                          {formatPriceI18n(total, t)}
                         </span>
                       </div>
                     </div>
@@ -714,8 +729,11 @@ function PaymentInformation() {
                       </span>
 
                       {total === 0
-                        ? 'Confirm my spot'
-                        : `Pay ${formatPrice(total)}`}
+                        ? t.payment.confirmSpot
+                        : t.payment.payAmount.replace(
+                            '{amount}',
+                            formatPriceI18n(total, t),
+                          )}
                     </button>
 
                     <div className="mt-5 flex items-start gap-2">
@@ -724,8 +742,7 @@ function PaymentInformation() {
                       </span>
 
                       <p className="text-[11px] leading-5 text-slate-400">
-                        Demo checkout — no card is charged
-                        and no payment information is stored.
+                        {t.payment.demoNote}
                       </p>
                     </div>
                   </div>

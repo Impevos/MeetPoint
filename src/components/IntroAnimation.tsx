@@ -1,7 +1,10 @@
 import { motion } from 'motion/react'
 import { DotLottieReact } from '@lottiefiles/dotlottie-react'
+import { useLanguage } from '../i18n/LanguageContext'
 
 export default function IntroAnimation() {
+  const { app: t } = useLanguage()
+
   return (
     <motion.div
       initial={{
@@ -256,7 +259,7 @@ export default function IntroAnimation() {
             sm:text-sm
           "
         >
-          Find your next experience
+          {t.intro.tagline}
         </motion.p>
 
         {/* ============================================
@@ -337,7 +340,7 @@ export default function IntroAnimation() {
           text-white/50
         "
       >
-        Discover • Connect • Experience
+        {t.intro.footer}
       </motion.div>
     </motion.div>
   )

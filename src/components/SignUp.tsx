@@ -2,8 +2,10 @@ import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useNavigate } from "react-router-dom";
 import { LogoMark } from "./Logo";
+import { useLanguage } from "../i18n/LanguageContext";
 
 export default function SignUp() {
+  const { app: t } = useLanguage();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -20,19 +22,19 @@ export default function SignUp() {
     setMessage("");
 
     if (!email || !password) {
-      setError("Please fill in both email and password.");
+      setError(t.auth.fillBoth);
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(email)) {
-      setError("Please enter a valid email address.");
+      setError(t.auth.invalidEmail);
       return;
     }
 
     if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
+      setError(t.auth.passwordShort);
       return;
     }
 
@@ -118,7 +120,7 @@ export default function SignUp() {
                 text-white/80
               "
             >
-              JOIN · DISCOVER · EXPERIENCE
+              {t.auth.signUpHeroBadge}
             </span>
 
             <h1
@@ -131,16 +133,16 @@ export default function SignUp() {
                 xl:text-5xl
               "
             >
-              Your next
+              {t.auth.signUpHeroLine1}
               <br />
 
               <span className="text-violet-200">
-                experience
+                {t.auth.signUpHeroHighlight}
               </span>
 
               <br />
 
-              starts here.
+              {t.auth.signUpHeroLine2}
             </h1>
 
             <p
@@ -152,9 +154,7 @@ export default function SignUp() {
                 text-white/80
               "
             >
-              Create your account and discover events,
-              communities, and experiences that match
-              what you love.
+              {t.auth.signUpHeroDesc}
             </p>
           </div>
         </div>
@@ -211,7 +211,7 @@ export default function SignUp() {
                 arrow_back
               </span>
 
-              Back to Home
+              {t.auth.backHome}
             </button>
           </div>
 
@@ -265,7 +265,7 @@ export default function SignUp() {
                 text-violet-600
               "
             >
-              GET STARTED
+              {t.auth.getStarted}
             </span>
 
             <h2
@@ -276,7 +276,7 @@ export default function SignUp() {
                 text-slate-900
               "
             >
-              Create your account
+              {t.auth.signUpTitle}
             </h2>
 
             <p
@@ -287,8 +287,7 @@ export default function SignUp() {
                 text-slate-500
               "
             >
-              Join MeetPoint and start discovering
-              experiences made for you.
+              {t.auth.signUpSubtitleLong}
             </p>
           </div>
 
@@ -316,7 +315,7 @@ export default function SignUp() {
                   text-slate-900
                 "
               >
-                Email
+                {t.auth.email}
               </label>
 
               <input
@@ -360,7 +359,7 @@ export default function SignUp() {
                   text-slate-900
                 "
               >
-                Password
+                {t.auth.password}
               </label>
 
               <div className="relative">
@@ -399,8 +398,8 @@ export default function SignUp() {
                   }
                   aria-label={
                     showPassword
-                      ? "Hide password"
-                      : "Show password"
+                      ? t.auth.hidePassword
+                      : t.auth.showPassword
                   }
                   className="
                     absolute
@@ -429,7 +428,7 @@ export default function SignUp() {
               </div>
 
               <p className="mt-2 text-xs text-slate-400">
-                Password must be at least 6 characters.
+                {t.auth.passwordHint}
               </p>
             </div>
 
@@ -554,11 +553,11 @@ export default function SignUp() {
                     progress_activity
                   </span>
 
-                  Please wait...
+                  {t.auth.pleaseWait}
                 </>
               ) : (
                 <>
-                  Create Account
+                  {t.auth.createAccountBtn}
 
                   <span
                     className="
@@ -592,7 +591,7 @@ export default function SignUp() {
                 text-slate-400
               "
             >
-              or
+              {t.auth.or}
             </span>
 
             <div className="h-px flex-1 bg-slate-200" />
@@ -630,7 +629,7 @@ export default function SignUp() {
                 hover:shadow-sm
               "
             >
-              Register as Organizer
+              {t.auth.registerOrganizer}
 
               <span
                 className="
@@ -652,7 +651,7 @@ export default function SignUp() {
 
           <div className="mt-8 text-center">
             <p className="text-sm text-slate-500">
-              Already have an account?
+              {t.auth.hasAccount}
             </p>
 
             <button
@@ -670,7 +669,7 @@ export default function SignUp() {
                 hover:text-violet-700
               "
             >
-              Login
+              {t.auth.login}
 
               <span
                 className="
@@ -687,7 +686,7 @@ export default function SignUp() {
 
           <div className="mt-10 text-center lg:hidden">
             <p className="text-xs text-slate-400">
-              MeetPoint · Discover your next experience
+              {t.auth.mobileFooter}
             </p>
           </div>
         </div>

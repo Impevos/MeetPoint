@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'motion/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 
 import DatePicker from './DatePicker'
@@ -7,6 +7,7 @@ import Footer from './Footer'
 import LivingBackground from './LivingBackground'
 import TopNavBar from './TopNavBar'
 import FeaturedEvents from './FeaturedEvents'
+import { useLanguage } from '../i18n/LanguageContext'
 
 const HERO_EVENTS = [
   {
@@ -35,39 +36,6 @@ const HERO_EVENTS = [
   },
 ]
 
-const SURPRISE_MESSAGES = [
-  {
-    title: 'The best experiences',
-    highlight: 'are often unexpected.',
-    description:
-      'You never know which moment might become your next favorite memory.',
-  },
-  {
-    title: 'Maybe your next',
-    highlight: 'favorite memory starts here.',
-    description:
-      'Sometimes all it takes is saying yes to something you have never tried before.',
-  },
-  {
-    title: 'Go somewhere',
-    highlight: 'you have never been.',
-    description:
-      'A new place, a new experience, and maybe a story worth telling later.',
-  },
-  {
-    title: 'Your next adventure',
-    highlight: 'might be closer than you think.',
-    description:
-      'There is always something happening. You just have to discover it.',
-  },
-  {
-    title: 'Do something',
-    highlight: 'you did not plan today.',
-    description:
-      'The unexpected moments are sometimes the ones we remember the longest.',
-  },
-]
-
 function formatDateForUrl(date: Date) {
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
@@ -78,6 +46,8 @@ function formatDateForUrl(date: Date) {
 
 export default function LandingPage() {
   const navigate = useNavigate()
+  const { app: t } = useLanguage()
+  const surpriseMessages = t.landing.surpriseMessages
 
   const [showMessage, setShowMessage] = useState(false)
 
@@ -87,8 +57,13 @@ export default function LandingPage() {
   const [selectedDate, setSelectedDate] =
     useState<Date | undefined>(undefined)
 
-  const [selectedMessage, setSelectedMessage] =
-    useState(SURPRISE_MESSAGES[0])
+  const [messageIndex, setMessageIndex] = useState(0)
+
+  useEffect(() => {
+    setMessageIndex(0)
+  }, [surpriseMessages])
+
+  const selectedMessage = surpriseMessages[messageIndex] ?? surpriseMessages[0]
 
   const handleExplore = () => {
     const params = new URLSearchParams()
@@ -119,34 +94,28 @@ export default function LandingPage() {
 
   const handleSurprise = () => {
     const randomIndex = Math.floor(
-      Math.random() * SURPRISE_MESSAGES.length,
+      Math.random() * surpriseMessages.length,
     )
 
-    setSelectedMessage(
-      SURPRISE_MESSAGES[randomIndex],
-    )
-
+    setMessageIndex(randomIndex)
     setShowMessage(true)
   }
 
   const handleAgain = () => {
     let randomIndex = Math.floor(
-      Math.random() * SURPRISE_MESSAGES.length,
+      Math.random() * surpriseMessages.length,
     )
 
     while (
-      SURPRISE_MESSAGES.length > 1 &&
-      SURPRISE_MESSAGES[randomIndex] ===
-        selectedMessage
+      surpriseMessages.length > 1 &&
+      randomIndex === messageIndex
     ) {
       randomIndex = Math.floor(
-        Math.random() * SURPRISE_MESSAGES.length,
+        Math.random() * surpriseMessages.length,
       )
     }
 
-    setSelectedMessage(
-      SURPRISE_MESSAGES[randomIndex],
-    )
+    setMessageIndex(randomIndex)
   }
 
   const closeMessage = () => {
@@ -283,7 +252,7 @@ export default function LandingPage() {
                 </span>
 
                 <span className="truncate">
-                  Discover something worth remembering
+                  {t.landing.badge}
                 </span>
               </motion.div>
 
@@ -303,7 +272,7 @@ export default function LandingPage() {
                   lg:text-[76px]
                 "
               >
-                Discover your
+                {t.landing.title}
                 <br />
                 <span
                   className="
@@ -315,7 +284,7 @@ export default function LandingPage() {
                     text-transparent
                   "
                 >
-                  next experience.
+                  {t.landing.titleHighlight}
                 </span>
               </h1>
 
@@ -333,10 +302,7 @@ export default function LandingPage() {
                   sm:leading-7
                 "
               >
-                Find events worth remembering.
-                Explore technology, music, art,
-                workshops, business and more —
-                all in one place.
+                {t.landing.subtitle}
               </p>
 
               {/* SEARCH */}
@@ -403,7 +369,7 @@ export default function LandingPage() {
 
                     <input
                       type="text"
-                      placeholder="Search events..."
+                      placeholder={t.landing.searchPlaceholder}
                       autoComplete="off"
                       value={search}
                       onChange={(event) =>
@@ -455,7 +421,7 @@ export default function LandingPage() {
 
                     <input
                       type="text"
-                      placeholder="Location"
+                      placeholder={t.landing.location}
                       autoComplete="off"
                       value={location}
                       onChange={(event) =>
@@ -546,7 +512,7 @@ export default function LandingPage() {
                       lg:w-auto
                     "
                   >
-                    Explore
+                    {t.landing.explore}
 
                     <span className="material-symbols-outlined ml-1.5 text-[18px]">
                       arrow_forward
@@ -571,19 +537,19 @@ export default function LandingPage() {
                 "
               >
                 <span className="mr-1">
-                  Popular:
+                  {t.landing.popular}
                 </span>
 
                 {[
-                  'Tech',
-                  'Music',
-                  'Workshop',
-                  'Art',
+                  { key: 'tech', label: t.landing.tech },
+                  { key: 'music', label: t.landing.music },
+                  { key: 'workshop', label: t.landing.workshop },
+                  { key: 'art', label: t.landing.art },
                 ].map((category) => (
                   <Link
-                    key={category}
+                    key={category.key}
                     to={`/events?search=${encodeURIComponent(
-                      category,
+                      category.label,
                     )}`}
                     className="
                       rounded-full
@@ -604,7 +570,7 @@ export default function LandingPage() {
                       sm:text-xs
                     "
                   >
-                    {category}
+                    {category.label}
                   </Link>
                 ))}
               </div>
@@ -955,14 +921,11 @@ export default function LandingPage() {
                         md:text-5xl
                       "
                     >
-                      Don't know what to
-                      do next?
+                      {t.landing.surpriseTitle}
                     </h2>
 
                     <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-white/75 sm:text-base sm:leading-7">
-                      Sometimes the best
-                      experiences are the ones
-                      you didn't plan for.
+                      {t.landing.surpriseSubtitle}
                     </p>
 
                     <motion.button
@@ -1047,7 +1010,7 @@ export default function LandingPage() {
                       </motion.span>
 
                       <span className="relative z-10">
-                        Show me something
+                        {t.landing.surpriseCta}
                       </span>
 
                       <motion.span
@@ -1249,7 +1212,7 @@ export default function LandingPage() {
                           sm:px-5
                         "
                       >
-                        ✦ Again
+                        {t.landing.surpriseAgain}
                       </motion.button>
 
                       <motion.button
@@ -1275,7 +1238,7 @@ export default function LandingPage() {
                           sm:px-5
                         "
                       >
-                        Close
+                        {t.landing.close}
                       </motion.button>
                     </div>
                   </motion.div>

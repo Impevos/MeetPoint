@@ -2,12 +2,14 @@ import { useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { useLanguage, LanguageProvider, type Lang } from '../i18n/LanguageContext'
+import TopNavBar from '../components/TopNavBar'
+import Footer from '../components/Footer'
+import { notifyThemeChange, resolveDark, SETTINGS_KEY, type ThemeMode } from '../theme/settings'
+import { useLanguage, type Lang } from '../i18n/LanguageContext'
 import './organizer-workspace.css'
 
 type Section = 'dashboard' | 'profile' | 'settings'
 type ProfileTab = 'personal' | 'organization'
-type ThemeMode = 'light' | 'dark' | 'system'
 type MetricId = 'events' | 'tickets' | 'attendees' | 'checkins'
 type MetricRangeKey = '7' | '30' | '90' | '180' | '365' | 'all'
 
@@ -21,13 +23,13 @@ const METRIC_COLORS: Record<MetricId, string> = {
 }
 
 const INPUT =
-  'mt-2 w-full h-12 rounded-lg border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 outline-none transition focus:border-violet-600 focus:ring-4 focus:ring-violet-600/20 placeholder:text-slate-400'
+  'mt-2 w-full h-12 rounded-lg border border-outline-variant bg-surface px-4 font-body-md text-body-md text-on-surface outline-none transition focus:border-primary focus:ring-1 focus:ring-primary placeholder:text-outline'
 
 const BTN_PRIMARY =
-  'inline-flex h-12 items-center justify-center rounded-xl bg-violet-600 px-5 text-sm font-semibold text-white transition-all duration-300 hover:bg-violet-700 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-500/20 disabled:opacity-50'
+  'inline-flex h-12 items-center justify-center rounded-xl bg-primary px-5 font-label-md text-label-md text-on-primary transition-all duration-300 hover:opacity-90 hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-50'
 
 const BTN_SECONDARY =
-  'inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition-all duration-300 hover:border-violet-300 hover:text-violet-600 hover:-translate-y-0.5 disabled:opacity-50'
+  'inline-flex h-12 items-center justify-center rounded-xl border border-outline-variant bg-surface-lowest px-5 font-label-md text-label-md text-on-surface transition-all duration-300 hover:border-primary hover:text-primary hover:-translate-y-0.5 disabled:opacity-50'
 
 type StatCard = {
   label: string
@@ -40,7 +42,7 @@ type StatCard = {
 
 function StatCardView({ stat }: { stat: StatCard }) {
   return (
-    <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="flex flex-col justify-between rounded-2xl border border-outline-variant bg-surface-lowest p-6 shadow-glow">
       <div className="mb-4 flex items-start justify-between">
         <div className={`rounded-lg p-2 ${stat.iconBg} ${stat.iconColor}`}>
           <span className="material-symbols-outlined">{stat.icon}</span>
@@ -52,30 +54,10 @@ function StatCardView({ stat }: { stat: StatCard }) {
         ) : null}
       </div>
       <div>
-        <p className="mb-1 text-xs font-bold uppercase tracking-[0.15em] text-slate-500">{stat.label}</p>
-        <p className="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">{stat.value}</p>
+        <p className="mb-1 font-label-sm text-label-sm uppercase tracking-[0.15em] text-on-surface-variant">{stat.label}</p>
+        <p className="font-headline-md text-headline-md text-on-surface">{stat.value}</p>
       </div>
     </div>
-  )
-}
-
-function PageHeader({
-  title,
-  subtitle,
-  children,
-}: {
-  title: string
-  subtitle: string
-  children?: React.ReactNode
-}) {
-  return (
-    <header className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">{title}</h1>
-        <p className="mt-1 text-sm leading-6 text-slate-500">{subtitle}</p>
-      </div>
-      {children ? <div className="flex items-center gap-3">{children}</div> : null}
-    </header>
   )
 }
 
@@ -89,10 +71,10 @@ function Panel({
   children: React.ReactNode
 }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-lowest shadow-glow">
       {title ? (
-        <div className="flex items-center justify-between gap-4 border-b border-slate-200 p-6">
-          <h2 className="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">{title}</h2>
+        <div className="flex items-center justify-between gap-4 border-b border-outline-variant p-6">
+          <h2 className="font-headline-md text-headline-md text-on-surface">{title}</h2>
         </div>
       ) : null}
       <div className={padded ? 'p-6' : ''}>{children}</div>
@@ -131,7 +113,6 @@ type AppSettings = {
 }
 
 const STORAGE_KEY = 'meetpoint-mee6-profile'
-const SETTINGS_KEY = 'meetpoint-mee6-settings'
 const MAX_IMAGE_BYTES = 200 * 1024
 
 const defaultProfile: ProfileData = {
@@ -148,7 +129,7 @@ const defaultProfile: ProfileData = {
 }
 
 const defaultSettings: AppSettings = {
-  theme: 'system',
+  theme: 'light',
   notifyEmail: true,
   notifyPush: false,
   notifyMarketing: false,
@@ -185,12 +166,6 @@ function initials(name: string, email: string) {
       .join('')
   }
   return (email || 'US').slice(0, 2).toUpperCase()
-}
-
-function resolveDark(theme: ThemeMode) {
-  if (theme === 'dark') return true
-  if (theme === 'light') return false
-  return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
 function readImageAsDataUrl(file: File): Promise<string> {
@@ -231,19 +206,9 @@ function OrganizerWorkspaceContent() {
 
   useEffect(() => {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
-    const apply = () => setIsDark(resolveDark(settings.theme))
-    apply()
-    if (settings.theme !== 'system') return
-    const mq = window.matchMedia('(prefers-color-scheme: dark)')
-    const onChange = () => apply()
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
+    setIsDark(resolveDark(settings.theme))
+    notifyThemeChange()
   }, [settings])
-
-  useEffect(() => {
-    // Clear any leftover global dark class from older builds (landing must stay untouched)
-    document.documentElement.classList.remove('dark')
-  }, [])
 
   useEffect(() => {
     if (!toast) return
@@ -418,19 +383,74 @@ function OrganizerWorkspaceContent() {
   }
 
   const inputClass = INPUT
-  const labelClass = 'block text-sm font-medium text-slate-900'
+  const labelClass = 'block font-label-md text-label-md text-on-surface'
   const btnPrimary = BTN_PRIMARY
   const btnSecondary = BTN_SECONDARY
-  const sidebarActive =
-    'flex items-center gap-3 rounded-lg bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-600 transition-colors duration-300'
-  const sidebarInactive =
-    'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-500 transition-colors duration-300 hover:text-violet-600'
+  const navLinkClass = (isActive: boolean) =>
+    isActive
+      ? 'flex items-center gap-3 rounded-xl bg-primary/10 px-3 py-2.5 font-label-md text-label-md font-semibold text-primary transition-colors'
+      : 'flex items-center gap-3 rounded-xl px-3 py-2.5 font-label-md text-label-md text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary'
   const themeBtn = (mode: ThemeMode) =>
-    `rounded-xl border px-4 py-3 text-sm font-semibold transition-all duration-300 ${
+    `rounded-xl border px-4 py-3 font-label-md text-label-md transition-all duration-300 ${
       settings.theme === mode
-        ? 'border-violet-600 bg-violet-50 text-violet-600'
-        : 'border-slate-200 text-slate-500 hover:border-violet-300 hover:text-violet-600'
+        ? 'border-primary bg-primary/10 text-primary'
+        : 'border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary'
     }`
+
+  const heroTitle =
+    section === 'dashboard' ? c.overview : section === 'profile' ? c.profileTitle : c.settingsTitle
+  const heroSubtitle =
+    section === 'dashboard'
+      ? `${c.overviewDesc} ${c.metricsWaiting}`
+      : section === 'profile'
+        ? c.profileDesc
+        : c.settingsDesc
+
+  function WorkspaceNav({ onNavigate }: { onNavigate?: () => void }) {
+    return (
+      <>
+        <NavLink to="/organizer" end onClick={onNavigate} className={({ isActive }) => navLinkClass(isActive)}>
+          {({ isActive }) => (
+            <>
+              <span
+                className="material-symbols-outlined text-[20px]"
+                style={isActive ? { fontVariationSettings: "'FILL' 1" } : undefined}
+              >
+                dashboard
+              </span>
+              {c.overview}
+            </>
+          )}
+        </NavLink>
+        <NavLink to="/organizer/profile" onClick={onNavigate} className={({ isActive }) => navLinkClass(isActive)}>
+          {({ isActive }) => (
+            <>
+              <span
+                className="material-symbols-outlined text-[20px]"
+                style={isActive ? { fontVariationSettings: "'FILL' 1" } : undefined}
+              >
+                person
+              </span>
+              {c.profile}
+            </>
+          )}
+        </NavLink>
+        <NavLink to="/organizer/settings" onClick={onNavigate} className={({ isActive }) => navLinkClass(isActive)}>
+          {({ isActive }) => (
+            <>
+              <span
+                className="material-symbols-outlined text-[20px]"
+                style={isActive ? { fontVariationSettings: "'FILL' 1" } : undefined}
+              >
+                settings
+              </span>
+              {c.settings}
+            </>
+          )}
+        </NavLink>
+      </>
+    )
+  }
 
 
   function ImageSlot({
@@ -503,141 +523,63 @@ function OrganizerWorkspaceContent() {
   }
 
   return (
-    <div className={`min-h-screen bg-slate-50 ${isDark ? 'organizer-dark' : ''}`}>
-      <div className="min-h-screen lg:grid lg:grid-cols-[16rem_1fr]">
-        <aside className="hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200 bg-slate-100 p-stack-md lg:sticky lg:top-0 lg:flex">
-          <div className="mb-stack-xl flex items-center gap-3 px-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-600 font-display text-headline-md font-bold text-white">
-              M
-            </div>
+    <div className="flex min-h-screen flex-col bg-surface">
+      <TopNavBar />
+
+      <main className="flex w-full flex-1 flex-col">
+        <section className="relative flex w-full flex-col items-center overflow-hidden bg-surface-container-low px-margin-mobile pb-stack-lg pt-stack-xl md:px-margin-desktop">
+          <div className="pointer-events-none absolute inset-0 bg-grid-pattern opacity-50" />
+          <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-primary/10 blur-3xl" />
+          <div className="relative z-10 w-full max-w-container-max space-y-stack-md">
             <div>
-              <h1 className="font-display text-headline-md font-bold leading-tight text-violet-600">MeetPoint</h1>
-              <p className="font-label-sm text-label-sm text-slate-500">{c.workspace}</p>
+              <p className="font-label-sm text-label-sm uppercase tracking-wider text-primary">{c.workspace}</p>
+              <h1 className="mt-1 font-headline-lg text-headline-lg text-on-surface">{heroTitle}</h1>
+              <p className="mt-1 max-w-2xl font-body-md text-body-md text-on-surface-variant">{heroSubtitle}</p>
             </div>
+            <nav className="flex flex-wrap gap-2 lg:hidden">
+              <WorkspaceNav />
+            </nav>
           </div>
+        </section>
 
-          <nav className="flex flex-1 flex-col gap-2">
-            <NavLink to="/organizer" end className={({ isActive }) => (isActive ? sidebarActive : sidebarInactive)}>
-              {({ isActive }) => (
-                <>
-                  <span
-                    className="material-symbols-outlined"
-                    style={isActive ? { fontVariationSettings: "'FILL' 1" } : undefined}
-                  >
-                    dashboard
-                  </span>
-                  {c.overview}
-                </>
-              )}
-            </NavLink>
-            <NavLink to="/organizer/profile" className={({ isActive }) => (isActive ? sidebarActive : sidebarInactive)}>
-              {({ isActive }) => (
-                <>
-                  <span
-                    className="material-symbols-outlined"
-                    style={isActive ? { fontVariationSettings: "'FILL' 1" } : undefined}
-                  >
-                    person
-                  </span>
-                  {c.profile}
-                </>
-              )}
-            </NavLink>
-          </nav>
-
-          <div className="mt-auto space-y-2 border-t border-slate-200 pt-4">
-            <div className="rounded-lg border border-slate-200 bg-white px-3 py-2.5">
-              <p className="font-label-sm text-label-sm uppercase tracking-wider text-slate-500">{c.workspace}</p>
-              <p className="mt-1 truncate font-label-md text-label-md text-slate-900">{profile.orgName || 'MeetPoint'}</p>
-              <p className="mt-1 text-xs font-semibold text-emerald-600">{c.demoMode}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className={`${sidebarInactive} w-full text-left`}
-            >
-              <span className="material-symbols-outlined">logout</span>
-              {c.signOut}
-            </button>
-          </div>
-        </aside>
-
-        <div className="flex min-w-0 flex-col">
-          <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-md">
-            <div className="flex h-14 items-center justify-between gap-4 px-margin-mobile sm:h-16 md:px-margin-desktop">
-              <div className="flex items-center gap-2 lg:hidden">
-                <Link to="/organizer" className="text-lg font-semibold text-violet-600">
-                  MeetPoint
-                </Link>
-                <nav className="flex gap-1">
-                  <Link
-                    to="/organizer"
-                    className={`rounded-lg px-2.5 py-1.5 text-sm font-medium ${
-                      section === 'dashboard' ? 'bg-violet-600 text-white' : 'text-slate-500'
-                    }`}
-                  >
-                    {c.overview}
-                  </Link>
-                  <Link
-                    to="/organizer/profile"
-                    className={`rounded-lg px-2.5 py-1.5 text-sm font-medium ${
-                      section === 'profile' ? 'bg-violet-600 text-white' : 'text-slate-500'
-                    }`}
-                  >
-                    {c.profile}
-                  </Link>
-                </nav>
+        <div className="mx-auto grid w-full max-w-container-max flex-1 grid-cols-1 items-start gap-gutter px-margin-mobile py-stack-lg md:px-margin-desktop lg:grid-cols-[280px_1fr]">
+          <aside className="sticky top-24 hidden flex-col gap-stack-md rounded-2xl border border-outline-variant bg-surface-lowest p-6 shadow-glow lg:flex">
+            <nav className="flex flex-col gap-1">
+              <WorkspaceNav />
+            </nav>
+            <div className="mt-auto space-y-2 border-t border-outline-variant/60 pt-stack-md">
+              <div className="rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2.5">
+                <p className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">{c.workspace}</p>
+                <p className="mt-1 truncate font-label-md text-label-md text-on-surface">{profile.orgName || 'MeetPoint'}</p>
+                <p className="mt-1 text-xs font-semibold text-emerald-600">{c.demoMode}</p>
               </div>
-              <div className="ml-auto flex items-center gap-1.5">
-                <button
-                  type="button"
-                  aria-label={isDark ? c.themeToLight : c.themeToDark}
-                  onClick={() => patchSettings({ theme: isDark ? 'light' : 'dark' })}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-violet-300 hover:text-violet-600"
-                >
-                  <span className="material-symbols-outlined text-[20px]">{isDark ? 'light_mode' : 'dark_mode'}</span>
-                </button>
-                <button
-                  type="button"
-                  aria-label={c.settings}
-                  onClick={() => navigate('/organizer/settings')}
-                  className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition ${
-                    section === 'settings'
-                      ? 'border-violet-300 bg-violet-100 text-violet-600'
-                      : 'border-slate-200 text-slate-500 hover:border-violet-300 hover:text-violet-600'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[20px]">settings</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/')}
+                className={`${navLinkClass(false)} w-full text-left`}
+              >
+                <span className="material-symbols-outlined text-[20px]">home</span>
+                {c.signOut}
+              </button>
             </div>
-          </header>
+          </aside>
 
-          <main className="mx-auto w-full max-w-container-max flex-1 px-margin-mobile py-stack-lg md:px-margin-desktop sm:py-stack-xl">
-            <div className="mb-stack-lg rounded-2xl border border-slate-200 bg-slate-100 px-4 py-3 font-body-sm text-body-sm text-slate-500">
+          <div className="min-w-0 space-y-stack-lg">
+            <div className="rounded-2xl border border-outline-variant bg-surface-container-low px-4 py-3 font-body-sm text-body-sm text-on-surface-variant">
               {c.demoBanner}
             </div>
 
             {section === 'dashboard' && (
               <div className="space-y-stack-xl">
-                <PageHeader
-                  title={c.overview}
-                  subtitle={`${c.overviewDesc} ${c.metricsWaiting}`}
-                >
-                  <Link
-                    to="/organizer/profile"
-                    className={`${BTN_PRIMARY} gap-2`}
-                  >
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                  <Link to="/organizer/profile" className={`${BTN_PRIMARY} gap-2`}>
                     {c.goToProfile}
                     <span className="material-symbols-outlined text-[18px]">arrow_outward</span>
                   </Link>
-                  <Link
-                    to="/organizer/settings"
-                    className={BTN_SECONDARY}
-                  >
+                  <Link to="/organizer/settings" className={BTN_SECONDARY}>
                     {c.settings}
                   </Link>
-                </PageHeader>
+                </div>
 
                 <section className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-4">
                   {metrics.map((m) => (
@@ -669,8 +611,6 @@ function OrganizerWorkspaceContent() {
 
             {section === 'profile' && (
               <form id="organizer-profile-form" onSubmit={saveProfile} className="space-y-stack-xl pb-28">
-                <PageHeader title={c.profileTitle} subtitle={c.profileDesc} />
-
                 <Panel padded>
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                     {profile.avatarUrl ? (
@@ -839,8 +779,6 @@ function OrganizerWorkspaceContent() {
 
             {section === 'settings' && (
               <div className="space-y-stack-xl">
-                <PageHeader title={c.settingsTitle} subtitle={c.settingsDesc} />
-
                 <Panel title={c.language} padded>
                   <select
                     className={`${inputClass} max-w-md`}
@@ -948,9 +886,11 @@ function OrganizerWorkspaceContent() {
                 </Panel>
               </div>
             )}
-          </main>
+          </div>
         </div>
-      </div>
+      </main>
+
+      <Footer />
 
       {toast ? (
         <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-modal">
@@ -1094,10 +1034,4 @@ function OrganizerWorkspaceContent() {
   )
 }
 
-export default function OrganizerWorkspace() {
-  return (
-    <LanguageProvider>
-      <OrganizerWorkspaceContent />
-    </LanguageProvider>
-  )
-}
+export default OrganizerWorkspaceContent

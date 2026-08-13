@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useLanguage } from '../i18n/LanguageContext'
 import {
   ADMIN_BUTTON_GHOST,
   ADMIN_BUTTON_PRIMARY,
@@ -30,6 +31,8 @@ const TYPE_FILTERS: (WorkerAccountType | 'All')[] = ['All', 'Staff', 'Organizer-
 const STATUS_FILTERS: (WorkerStatus | 'All')[] = ['All', 'Active', 'Passive']
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const { admin: t } = useLanguage()
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-inverse-surface/40 px-margin-mobile" onClick={onClose}>
       <div
@@ -38,7 +41,7 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
       >
         <div className="p-stack-lg border-b border-outline-variant flex items-center justify-between">
           <h2 className="font-headline-md text-headline-md text-on-surface">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-on-surface-variant hover:text-primary transition-colors">
+          <button type="button" onClick={onClose} aria-label={t.common.close} className="text-on-surface-variant hover:text-primary transition-colors">
             <span className="material-symbols-outlined">close</span>
           </button>
         </div>
@@ -55,8 +58,10 @@ function AssignedEvents({
   worker: WorkerAccount
   onRemove: (eventId: string) => void
 }) {
+  const { admin: t } = useLanguage()
+
   if (worker.assignedEventIds.length === 0) {
-    return <span className="font-body-sm text-body-sm text-on-surface-variant">Unassigned</span>
+    return <span className="font-body-sm text-body-sm text-on-surface-variant">{t.workers.unassigned}</span>
   }
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -69,7 +74,7 @@ function AssignedEvents({
           <button
             type="button"
             onClick={() => onRemove(eventId)}
-            aria-label="Unassign"
+            aria-label={t.workers.unassign}
             className="w-4 h-4 rounded-full hover:bg-outline-variant flex items-center justify-center"
           >
             <span className="material-symbols-outlined text-[14px]">close</span>
@@ -81,6 +86,7 @@ function AssignedEvents({
 }
 
 function AddWorkerForm({ onAdd }: { onAdd: (worker: WorkerAccount) => void }) {
+  const { admin: t } = useLanguage()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [type, setType] = useState<WorkerAccountType>('Staff')
@@ -114,29 +120,29 @@ function AddWorkerForm({ onAdd }: { onAdd: (worker: WorkerAccount) => void }) {
     <form onSubmit={handleSubmit} className="flex flex-col gap-stack-md">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-stack-md">
         <div className="flex flex-col gap-1">
-          <label className="font-label-sm text-label-sm text-on-surface-variant">Name</label>
-          <input className={ADMIN_INPUT} value={name} onChange={(e) => setName(e.target.value)} placeholder="Worker name" required />
+          <label className="font-label-sm text-label-sm text-on-surface-variant">{t.workers.name}</label>
+          <input className={ADMIN_INPUT} value={name} onChange={(e) => setName(e.target.value)} placeholder={t.workers.namePlaceholder} required />
         </div>
         <div className="flex flex-col gap-1">
-          <label className="font-label-sm text-label-sm text-on-surface-variant">Email</label>
+          <label className="font-label-sm text-label-sm text-on-surface-variant">{t.workers.email}</label>
           <input
             className={ADMIN_INPUT}
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="worker@example.com"
+            placeholder={t.workers.emailPlaceholder}
             required
           />
         </div>
         <div className="flex flex-col gap-1">
-          <label className="font-label-sm text-label-sm text-on-surface-variant">Account type</label>
+          <label className="font-label-sm text-label-sm text-on-surface-variant">{t.workers.accountType}</label>
           <select className={ADMIN_INPUT} value={type} onChange={(e) => setType(e.target.value as WorkerAccountType)}>
-            <option value="Staff">Staff</option>
-            <option value="Organizer-provided">Organizer-provided (temporary)</option>
+            <option value="Staff">{t.workerType.staff}</option>
+            <option value="Organizer-provided">{t.workerType.organizerProvidedOption}</option>
           </select>
         </div>
         <div className="flex flex-col gap-1">
-          <label className="font-label-sm text-label-sm text-on-surface-variant">Assign to event</label>
+          <label className="font-label-sm text-label-sm text-on-surface-variant">{t.workers.assignToEvent}</label>
           <select className={ADMIN_INPUT} value={eventId} onChange={(e) => setEventId(e.target.value)}>
             {EVENTS.map((event) => (
               <option key={event.id} value={event.id}>
@@ -147,35 +153,42 @@ function AddWorkerForm({ onAdd }: { onAdd: (worker: WorkerAccount) => void }) {
         </div>
         {type === 'Organizer-provided' && (
           <div className="flex flex-col gap-1 md:col-span-2">
-            <label className="font-label-sm text-label-sm text-on-surface-variant">Provided by (organizer)</label>
+            <label className="font-label-sm text-label-sm text-on-surface-variant">{t.workers.providedBy}</label>
             <input
               className={ADMIN_INPUT}
               value={organizer}
               onChange={(e) => setOrganizer(e.target.value)}
-              placeholder="Organizer / team name"
+              placeholder={t.workers.providedByPlaceholder}
             />
           </div>
         )}
       </div>
       {type === 'Organizer-provided' && (
         <p className="font-body-sm text-body-sm text-on-surface-variant">
-          This account will be marked temporary — remember to set it Passive once the event is over.
+          {t.workers.temporaryHint}
         </p>
       )}
       <button type="submit" className={`${ADMIN_BUTTON_PRIMARY} self-start`}>
-        Create Worker Account
+        {t.workers.createAccount}
       </button>
     </form>
   )
 }
 
 function AdminWorkers() {
+  const { admin: t } = useLanguage()
   const [workers, setWorkers] = useState<WorkerAccount[]>(WORKERS)
   const [search, setSearch] = useState('')
   const [type, setType] = useState<WorkerAccountType | 'All'>('All')
   const [status, setStatus] = useState<WorkerStatus | 'All'>('All')
   const [assigningId, setAssigningId] = useState<string | null>(null)
   const [calendarWorkerId, setCalendarWorkerId] = useState<string | null>(null)
+
+  const typeLabel = (value: WorkerAccountType) =>
+    value === 'Staff' ? t.workerType.staff : t.workerType.organizerProvided
+
+  const statusLabel = (value: WorkerStatus) =>
+    value === 'Active' ? t.workerStatus.active : t.workerStatus.passive
 
   function toggleStatus(worker: WorkerAccount) {
     setWorkers((current) =>
@@ -219,12 +232,12 @@ function AdminWorkers() {
     const temporary = workers.filter((w) => w.temporary).length
     const assigned = workers.filter((w) => w.assignedEventIds.length > 0).length
     return [
-      { label: 'Active Workers', value: `${active}`, icon: 'badge', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
-      { label: 'Passive', value: `${passive}`, icon: 'block', iconBg: 'bg-surface-variant', iconColor: 'text-on-surface-variant' },
-      { label: 'Organizer-provided', value: `${temporary}`, icon: 'group_add', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
-      { label: 'Assigned to an Event', value: `${assigned}`, icon: 'event_available', iconBg: 'bg-primary/10', iconColor: 'text-primary' },
+      { label: t.workers.activeWorkers, value: `${active}`, icon: 'badge', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
+      { label: t.workers.passive, value: `${passive}`, icon: 'block', iconBg: 'bg-surface-variant', iconColor: 'text-on-surface-variant' },
+      { label: t.workers.organizerProvided, value: `${temporary}`, icon: 'group_add', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
+      { label: t.workers.assignedToEvent, value: `${assigned}`, icon: 'event_available', iconBg: 'bg-primary/10', iconColor: 'text-primary' },
     ]
-  }, [workers])
+  }, [workers, t])
 
   const visibleWorkers = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -236,9 +249,14 @@ function AdminWorkers() {
     })
   }, [workers, search, type, status])
 
+  const countLabel =
+    visibleWorkers.length === 1
+      ? `${visibleWorkers.length} ${t.common.workerSingular}`
+      : `${visibleWorkers.length} ${t.common.workerPlural}`
+
   return (
     <>
-      <PageHeader title="Workers" subtitle="Assign check-in staff to events and manage account access.">
+      <PageHeader title={t.workers.title} subtitle={t.workers.subtitle}>
       </PageHeader>
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
@@ -247,31 +265,31 @@ function AdminWorkers() {
         ))}
       </section>
 
-      <Panel title="Add a worker" padded>
+      <Panel title={t.workers.addWorker} padded>
         <AddWorkerForm onAdd={(worker) => setWorkers((current) => [worker, ...current])} />
       </Panel>
 
       <Panel
-        title={`${visibleWorkers.length} ${visibleWorkers.length === 1 ? 'worker' : 'workers'}`}
+        title={countLabel}
         action={
           <div className="flex flex-wrap items-center gap-2">
             <input
               className={`${ADMIN_INPUT} w-48`}
-              placeholder="Search name or email"
+              placeholder={t.workers.searchPlaceholder}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
             <select className={ADMIN_INPUT} value={type} onChange={(event) => setType(event.target.value as WorkerAccountType | 'All')}>
               {TYPE_FILTERS.map((option) => (
                 <option key={option} value={option}>
-                  {option === 'All' ? 'All types' : option}
+                  {option === 'All' ? t.common.allTypes : typeLabel(option)}
                 </option>
               ))}
             </select>
             <select className={ADMIN_INPUT} value={status} onChange={(event) => setStatus(event.target.value as WorkerStatus | 'All')}>
               {STATUS_FILTERS.map((option) => (
                 <option key={option} value={option}>
-                  {option === 'All' ? 'All statuses' : option}
+                  {option === 'All' ? t.common.allStatuses : statusLabel(option)}
                 </option>
               ))}
             </select>
@@ -279,17 +297,17 @@ function AdminWorkers() {
         }
       >
         {visibleWorkers.length === 0 ? (
-          <EmptyState message="No workers match those filters." />
+          <EmptyState message={t.workers.empty} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[920px] text-left">
               <thead className="bg-surface-container-low border-b border-outline-variant">
                 <tr className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
-                  <th className="px-stack-md py-3">Worker</th>
-                  <th className="px-stack-md py-3">Type</th>
-                  <th className="px-stack-md py-3">Status</th>
-                  <th className="px-stack-md py-3">Assigned Events</th>
-                  <th className="px-stack-md py-3 text-right">Actions</th>
+                  <th className="px-stack-md py-3">{t.workers.colWorker}</th>
+                  <th className="px-stack-md py-3">{t.workers.colType}</th>
+                  <th className="px-stack-md py-3">{t.workers.colStatus}</th>
+                  <th className="px-stack-md py-3">{t.workers.colAssignedEvents}</th>
+                  <th className="px-stack-md py-3 text-right">{t.workers.colActions}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
@@ -302,16 +320,19 @@ function AdminWorkers() {
                           <p className="font-label-md text-label-md text-on-surface font-bold">{worker.name}</p>
                           <p className="font-body-sm text-body-sm text-on-surface-variant">{worker.email}</p>
                           {worker.providedByOrganizer && (
-                            <p className="font-body-sm text-body-sm text-on-surface-variant">via {worker.providedByOrganizer}</p>
+                            <p className="font-body-sm text-body-sm text-on-surface-variant">{t.common.via} {worker.providedByOrganizer}</p>
                           )}
                         </div>
                       </div>
                     </td>
                     <td className="px-stack-md py-3">
-                      <StatusBadge label={worker.temporary ? `${worker.type} • Temp` : worker.type} tone={TYPE_TONE[worker.type]} />
+                      <StatusBadge
+                        label={worker.temporary ? `${typeLabel(worker.type)} • ${t.common.temp}` : typeLabel(worker.type)}
+                        tone={TYPE_TONE[worker.type]}
+                      />
                     </td>
                     <td className="px-stack-md py-3">
-                      <StatusBadge label={worker.status} tone={STATUS_TONE[worker.status]} />
+                      <StatusBadge label={statusLabel(worker.status)} tone={STATUS_TONE[worker.status]} />
                     </td>
                     <td className="px-stack-md py-3 max-w-xs">
                       <AssignedEvents worker={worker} onRemove={(eventId) => unassignEvent(worker, eventId)} />
@@ -324,30 +345,30 @@ function AdminWorkers() {
                           onBlur={() => setAssigningId(null)}
                         >
                           <option value="" disabled>
-                            Choose event…
+                            {t.workers.chooseEvent}
                           </option>
                           {EVENTS.filter((event) => !worker.assignedEventIds.includes(event.id)).map((event) => {
                             const available = isWorkerAvailableForEvent(worker, event.id)
                             return (
                               <option key={event.id} value={event.id} disabled={!available}>
-                                {event.title} ({event.date}){available ? '' : ' — unavailable'}
+                                {event.title} ({event.date}){available ? '' : t.common.unavailable}
                               </option>
                             )
                           })}
                         </select>
                       ) : (
                         <button type="button" onClick={() => setAssigningId(worker.id)} className="mt-2 font-label-sm text-label-sm text-primary hover:underline">
-                          + Assign to event
+                          {t.workers.assignEvent}
                         </button>
                       )}
                     </td>
                     <td className="px-stack-md py-3">
                       <div className="flex justify-end gap-2">
                         <button type="button" onClick={() => setCalendarWorkerId(worker.id)} className={ADMIN_BUTTON_GHOST}>
-                          Calendar
+                          {t.workers.calendar}
                         </button>
                         <button type="button" onClick={() => toggleStatus(worker)} className={ADMIN_BUTTON_GHOST}>
-                          {worker.status === 'Active' ? 'Set Passive' : 'Reactivate'}
+                          {worker.status === 'Active' ? t.workers.setPassive : t.workers.reactivate}
                         </button>
                       </div>
                     </td>
@@ -360,7 +381,7 @@ function AdminWorkers() {
       </Panel>
 
       {calendarWorker && (
-        <Modal title={`${calendarWorker.name}'s calendar`} onClose={() => setCalendarWorkerId(null)}>
+        <Modal title={`${calendarWorker.name}${t.workers.calendarTitle}`} onClose={() => setCalendarWorkerId(null)}>
           <WorkerCalendar worker={calendarWorker} onToggleUnavailable={(isoDate) => toggleUnavailable(calendarWorker, isoDate)} />
         </Modal>
       )}

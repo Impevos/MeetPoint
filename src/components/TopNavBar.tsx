@@ -11,6 +11,8 @@ import { getWorkerById } from '../data/workers'
 
 import DiscoverModal from './DiscoverModal'
 import Logo from './Logo'
+import ThemeToggle from './ThemeToggle'
+import { useLanguage } from '../i18n/LanguageContext'
 
 const ACTIVE_LINK = `
   group
@@ -71,6 +73,7 @@ function ProfileMenu({
   panelLinks: PanelLink[]
   onLogOut: () => void
 }) {
+  const { app: t } = useLanguage()
   const [open, setOpen] = useState(false)
 
   const containerRef =
@@ -111,7 +114,7 @@ function ProfileMenu({
         onClick={() =>
           setOpen((wasOpen) => !wasOpen)
         }
-        aria-label="Account menu"
+        aria-label={t.nav.account}
         aria-expanded={open}
         className="
           group
@@ -218,7 +221,7 @@ function ProfileMenu({
                     text-violet-500
                   "
                 >
-                  Account
+                  {t.nav.account}
                 </p>
 
                 <p
@@ -347,7 +350,7 @@ function ProfileMenu({
                 </span>
               </span>
 
-              Log Out
+              {t.nav.logOut}
             </button>
           </div>
         </div>
@@ -373,6 +376,7 @@ function MobileAccount({
   onLogOut: () => void
   onCloseMenu: () => void
 }) {
+  const { app: t } = useLanguage()
   const [open, setOpen] = useState(false)
 
   return (
@@ -426,7 +430,7 @@ function MobileAccount({
               text-violet-500
             "
           >
-            Account
+            {t.nav.account}
           </span>
 
           <span
@@ -546,7 +550,7 @@ function MobileAccount({
               </span>
             </span>
 
-            Log Out
+            {t.nav.logOut}
           </button>
         </div>
       )}
@@ -559,6 +563,7 @@ function MobileAccount({
 ------------------------------------------------- */
 
 function TopNavBar() {
+  const { app: t } = useLanguage()
   const { session, loading } = useAuth()
 
   const [discoverOpen, setDiscoverOpen] =
@@ -591,7 +596,7 @@ function TopNavBar() {
     const adminLinks = [
       {
         to: '/admin',
-        label: 'Admin Panel',
+        label: t.nav.adminPanel,
         icon: 'admin_panel_settings',
       },
     ]
@@ -606,7 +611,7 @@ function TopNavBar() {
 
     profileMenu = (
       <ProfileMenu
-        label="Admin"
+        label={t.common.admin}
         initial="A"
         panelLinks={adminLinks}
         onLogOut={logout}
@@ -615,7 +620,7 @@ function TopNavBar() {
 
     mobileAccount = (
       <MobileAccount
-        label="Admin"
+        label={t.common.admin}
         initial="A"
         panelLinks={adminLinks}
         onLogOut={logout}
@@ -632,7 +637,7 @@ function TopNavBar() {
     const workerLinks = [
       {
         to: '/worker',
-        label: 'Worker Console',
+        label: t.nav.workerConsole,
         icon: 'badge',
       },
     ]
@@ -679,8 +684,8 @@ function TopNavBar() {
 
     const accountLinks = [
       {
-        to: isOrganizer ? '/organizer' : '/dashboard',
-        label: 'Profile',
+        to: isOrganizer ? '/organizer/profile' : '/dashboard',
+        label: t.nav.profile,
         icon: isOrganizer
           ? 'storefront'
           : 'person',
@@ -718,6 +723,10 @@ function TopNavBar() {
     isAdmin ||
     Boolean(worker) ||
     (!loading && Boolean(session))
+
+  const canAccessOrganizerWorkspace =
+    isAdmin ||
+    session?.user.user_metadata?.role === 'organizer'
 
   const closeMobileMenu = () => {
     setMobileMenuOpen(false)
@@ -799,46 +808,7 @@ function TopNavBar() {
                 event
               </span>
 
-              <span>Events</span>
-
-              <span
-                className="
-                  absolute
-                  bottom-1
-                  left-1/2
-                  h-0.5
-                  w-0
-                  -translate-x-1/2
-                  rounded-full
-                  bg-violet-600
-                  transition-all
-                  duration-300
-                  group-hover:w-5
-                "
-              />
-            </NavLink>
-
-            <NavLink
-              to="/organizer"
-              className={({ isActive }) =>
-                isActive
-                  ? ACTIVE_LINK
-                  : INACTIVE_LINK
-              }
-            >
-              <span
-                className="
-                  material-symbols-outlined
-                  text-[18px]
-                  transition-transform
-                  duration-300
-                  group-hover:scale-110
-                "
-              >
-                person
-              </span>
-
-              <span>Profile</span>
+              <span>{t.nav.events}</span>
 
               <span
                 className="
@@ -880,7 +850,7 @@ function TopNavBar() {
                 ✦
               </span>
 
-              <span>Discover</span>
+              <span>{t.nav.discover}</span>
 
               <span
                 className="
@@ -912,6 +882,8 @@ function TopNavBar() {
           >
             {/* SEARCH */}
 
+            <ThemeToggle />
+
             <Link
               to="/events"
               className="
@@ -936,7 +908,7 @@ function TopNavBar() {
                 hover:text-violet-600
                 hover:shadow-md
               "
-              aria-label="Search events"
+              aria-label={t.nav.searchEvents}
             >
               <span
                 className="
@@ -956,7 +928,7 @@ function TopNavBar() {
             {authenticated && (
               <button
                 type="button"
-                aria-label="Notifications"
+                aria-label={t.common.notifications}
                 className="
                   group
                   relative
@@ -1031,7 +1003,7 @@ function TopNavBar() {
                         "
                         to="/login"
                       >
-                        Log In
+                        {t.nav.logIn}
                       </Link>
 
                       <Link
@@ -1075,7 +1047,7 @@ function TopNavBar() {
                         />
 
                         <span className="relative z-10">
-                          Sign Up
+                          {t.nav.signUp}
                         </span>
 
                         <span
@@ -1127,8 +1099,8 @@ function TopNavBar() {
               "
               aria-label={
                 mobileMenuOpen
-                  ? 'Close menu'
-                  : 'Open menu'
+                  ? t.nav.closeMenu
+                  : t.nav.openMenu
               }
               aria-expanded={mobileMenuOpen}
             >
@@ -1188,38 +1160,7 @@ function TopNavBar() {
                   event
                 </span>
 
-                Events
-              </NavLink>
-
-              <NavLink
-                to="/organizer"
-                onClick={closeMobileMenu}
-                className={({ isActive }) =>
-                  `
-                    mt-1
-                    flex
-                    w-full
-                    items-center
-                    gap-3
-                    rounded-xl
-                    px-4
-                    py-3
-                    text-sm
-                    font-semibold
-                    transition-all
-                    ${
-                      isActive
-                        ? 'bg-violet-50 text-violet-700'
-                        : 'text-slate-600 hover:bg-violet-50 hover:text-violet-700'
-                    }
-                  `
-                }
-              >
-                <span className="material-symbols-outlined text-[20px]">
-                  person
-                </span>
-
-                Profile
+                {t.nav.events}
               </NavLink>
 
               {/* DISCOVER */}
@@ -1252,7 +1193,7 @@ function TopNavBar() {
                   ✦
                 </span>
 
-                Discover
+                {t.nav.discover}
               </button>
 
               {/* SEARCH */}
@@ -1281,8 +1222,111 @@ function TopNavBar() {
                   search
                 </span>
 
-                Search Events
+                {t.nav.searchEvents}
               </Link>
+
+              {/* PROFILE & SETTINGS (mobile, organizer workspace) */}
+
+              {!loading && authenticated && canAccessOrganizerWorkspace && (
+                <>
+                  <NavLink
+                    to="/organizer/profile"
+                    onClick={closeMobileMenu}
+                    className={({ isActive }) =>
+                      `
+                        mt-1
+                        flex
+                        w-full
+                        items-center
+                        gap-3
+                        rounded-xl
+                        px-4
+                        py-3
+                        text-sm
+                        font-semibold
+                        transition-all
+                        ${
+                          isActive
+                            ? 'bg-violet-50 text-violet-700'
+                            : 'text-slate-600 hover:bg-violet-50 hover:text-violet-700'
+                        }
+                      `
+                    }
+                  >
+                    <span className="material-symbols-outlined text-[20px]">
+                      person
+                    </span>
+                    {t.nav.profile}
+                  </NavLink>
+
+                  <NavLink
+                    to="/organizer/settings"
+                    onClick={closeMobileMenu}
+                    className={({ isActive }) =>
+                      `
+                        mt-1
+                        flex
+                        w-full
+                        items-center
+                        gap-3
+                        rounded-xl
+                        px-4
+                        py-3
+                        text-sm
+                        font-semibold
+                        transition-all
+                        ${
+                          isActive
+                            ? 'bg-violet-50 text-violet-700'
+                            : 'text-slate-600 hover:bg-violet-50 hover:text-violet-700'
+                        }
+                      `
+                    }
+                  >
+                    <span className="material-symbols-outlined text-[20px]">
+                      settings
+                    </span>
+                    {t.nav.settings}
+                  </NavLink>
+                </>
+              )}
+
+              {!loading &&
+                authenticated &&
+                !canAccessOrganizerWorkspace &&
+                !worker &&
+                !isAdmin &&
+                session && (
+                  <NavLink
+                    to="/dashboard"
+                    onClick={closeMobileMenu}
+                    className={({ isActive }) =>
+                      `
+                        mt-1
+                        flex
+                        w-full
+                        items-center
+                        gap-3
+                        rounded-xl
+                        px-4
+                        py-3
+                        text-sm
+                        font-semibold
+                        transition-all
+                        ${
+                          isActive
+                            ? 'bg-violet-50 text-violet-700'
+                            : 'text-slate-600 hover:bg-violet-50 hover:text-violet-700'
+                        }
+                      `
+                    }
+                  >
+                    <span className="material-symbols-outlined text-[20px]">
+                      person
+                    </span>
+                    {t.nav.profile}
+                  </NavLink>
+                )}
 
               {/* ACCOUNT */}
 
@@ -1326,7 +1370,7 @@ function TopNavBar() {
                       hover:text-violet-700
                     "
                   >
-                    Log In
+                    {t.nav.logIn}
                   </Link>
 
                   <Link
@@ -1350,7 +1394,7 @@ function TopNavBar() {
                       hover:-translate-y-0.5
                     "
                   >
-                    Sign Up
+                    {t.nav.signUp}
                   </Link>
                 </div>
               )}

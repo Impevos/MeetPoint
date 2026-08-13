@@ -1,22 +1,43 @@
 # MeetPoint i18n
 
+Organizer paneline **giriş yaptıktan sonra** navbar sağ üstteki hesap menüsündeki **Profile** linkinden gidilir. `/organizer/*` rotaları `RequireAuth` ile korunur — oturum yoksa `/login`e yönlendirilir.
 
+## Merge sonrası — tam kapsam
 
-Şu an TR/EN sadece organizer sayfalarında (`/organizer/*`) çalışıyor.
+| Özellik | Merge ile gelir mi? |
+|--------|---------------------|
+| **Tema (açık/koyu)** | Evet — tüm uygulama |
+| **Dil (TR/EN)** | Evet — tüm uygulama |
 
+Organizer → Ayarlar'dan dil seçilince tercih `localStorage` (`meetpoint-lang`) ile saklanır — tema gibi **tüm uygulamaya** yansır.
 
+## Kapsanan alanlar
 
-Organizer paneline navbar'daki **Profile** linkinden veya giriş yapmış organizer hesabında profil menüsündeki **Profile** ile gidilir.
+- Ana sayfa, etkinlikler, detay, bilet, ödeme
+- Giriş, kayıt, şifre sıfırlama, organizer kayıt
+- Profil, yardım, organizer SSS
+- Navbar, footer, keşfet modalı, etkinlik asistanı
+- Admin paneli, worker konsolu
+- Organizer workspace (`messages.ts`)
 
+## Dosya yapısı
 
+| Dosya | İçerik |
+|-------|--------|
+| `appMessages.ts` | Genel uygulama metinleri |
+| `messages.ts` | Organizer panel metinleri |
+| `adminMessages.ts` | Admin panel |
+| `workerMessages.ts` | Worker konsolu |
+| `assistantMessages.ts` | Etkinlik asistanı |
+| `faqContent.ts` | Organizer SSS içeriği |
+| `eventContent.ts` | Demo etkinlik TR çevirileri |
+| `LanguageContext.tsx` | `useLanguage()` — `app`, `organizer`, `admin`, `worker`, `assistant`, `faq` |
 
-Tüm uygulamada geçerli olması için:
+## Kullanım
 
-1. `messages.ts` — metinleri tr/en ekle
+```tsx
+const { lang, setLang, app: t } = useLanguage()
+return <h1>{t.landing.title}</h1>
+```
 
-2. `useLanguage()` — bileşende kullan
-
-3. Sabit yazıları çeviri anahtarlarıyla değiştir
-
-4. `App.tsx` — `<LanguageProvider>` ekle
-
+Yeni metin eklerken hem `tr` hem `en` anahtarını `appMessages.ts` (veya ilgili dosyaya) ekleyin.

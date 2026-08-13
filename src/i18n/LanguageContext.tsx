@@ -1,5 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { organizerMessages, type Lang, type OrganizerMessages } from './messages'
+import { appMessages, type AppMessages } from './appMessages'
+import { adminMessages, type AdminMessages } from './adminMessages'
+import { workerMessages, type WorkerMessages } from './workerMessages'
+import { assistantMessages, type AssistantMessages } from './assistantMessages'
+import { faqContent, type FaqContent } from './faqContent'
 
 export const LANG_STORAGE_KEY = 'meetpoint-lang'
 const LEGACY_LANG_KEY = 'meetpoint-mee6-lang'
@@ -7,7 +12,12 @@ const LEGACY_LANG_KEY = 'meetpoint-mee6-lang'
 type LanguageContextValue = {
   lang: Lang
   setLang: (lang: Lang) => void
+  app: AppMessages
   organizer: OrganizerMessages
+  admin: AdminMessages
+  worker: WorkerMessages
+  assistant: AssistantMessages
+  faq: FaqContent
 }
 
 const LanguageContext = createContext<LanguageContextValue | null>(null)
@@ -33,6 +43,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     } catch {
       /* ignore storage errors */
     }
+    document.documentElement.lang = lang
   }, [lang])
 
   const setLang = (next: Lang) => setLangState(next)
@@ -41,7 +52,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     () => ({
       lang,
       setLang,
+      app: appMessages[lang],
       organizer: organizerMessages[lang],
+      admin: adminMessages[lang],
+      worker: workerMessages[lang],
+      assistant: assistantMessages[lang],
+      faq: faqContent[lang],
     }),
     [lang],
   )

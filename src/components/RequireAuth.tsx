@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { hasStaffSession } from '../lib/session'
+import { useLanguage } from '../i18n/LanguageContext'
 
 /**
  * Giriş yapmamış ziyaretçileri login ekranına yollayan route sarmalayıcısı.
@@ -16,6 +17,7 @@ import { hasStaffSession } from '../lib/session'
 function RequireAuth() {
   const location = useLocation()
   const { session, loading } = useAuth()
+  const { app: t } = useLanguage()
 
   // Oturum okunurken karar verilmemeli; aksi halde sayfa yenilendiğinde
   // giriş yapmış kullanıcı da bir anlığına login'e atılıyor.
@@ -23,7 +25,7 @@ function RequireAuth() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-surface">
         <p className="font-body-md text-body-md text-on-surface-variant">
-          Loading…
+          {t.common.loading}
         </p>
       </div>
     )

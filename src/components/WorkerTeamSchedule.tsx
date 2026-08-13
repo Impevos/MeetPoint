@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useLanguage } from '../i18n/LanguageContext'
 import { getEventById, type EventItem } from '../data/events'
 import { WORKERS, formatIsoDate, type WorkerAccount } from '../data/workers'
 
@@ -34,6 +35,8 @@ function WorkerTeamSchedule({
   localUnavailable: Set<string>
   onToggleUnavailable: (isoDate: string) => void
 }) {
+  const { lang, worker: t } = useLanguage()
+  const locale = lang === 'tr' ? 'tr-TR' : 'en-US'
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()))
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)), [weekStart])
 
@@ -42,23 +45,23 @@ function WorkerTeamSchedule({
     return [worker, ...active.filter((w) => w.id !== worker.id)]
   }, [worker])
 
-  const weekLabel = `${weekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${addDays(
+  const weekLabel = `${weekStart.toLocaleDateString(locale, { month: 'short', day: 'numeric' })} – ${addDays(
     weekStart,
     6,
-  ).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+  ).toLocaleDateString(locale, { month: 'short', day: 'numeric' })}`
 
   return (
     <div className="bg-white border border-outline-variant rounded-2xl shadow-sm overflow-hidden">
       <div className="p-stack-lg border-b border-outline-variant flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h2 className="font-headline-md text-headline-md text-on-surface">Team Schedule</h2>
+          <h2 className="font-headline-md text-headline-md text-on-surface">{t.schedule.title}</h2>
           <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">{weekLabel}</p>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setWeekStart((d) => addDays(d, -7))}
-            aria-label="Previous week"
+            aria-label={t.schedule.previousWeek}
             className="w-9 h-9 rounded-lg border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-variant transition-colors"
           >
             <span className="material-symbols-outlined text-[18px]">chevron_left</span>
@@ -68,12 +71,12 @@ function WorkerTeamSchedule({
             onClick={() => setWeekStart(startOfWeek(new Date()))}
             className="px-3 h-9 rounded-lg border border-outline-variant font-label-sm text-label-sm text-on-surface hover:bg-surface-variant transition-colors"
           >
-            Today
+            {t.schedule.today}
           </button>
           <button
             type="button"
             onClick={() => setWeekStart((d) => addDays(d, 7))}
-            aria-label="Next week"
+            aria-label={t.schedule.nextWeek}
             className="w-9 h-9 rounded-lg border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-variant transition-colors"
           >
             <span className="material-symbols-outlined text-[18px]">chevron_right</span>
@@ -86,14 +89,14 @@ function WorkerTeamSchedule({
           <thead>
             <tr>
               <th className="text-left px-stack-md py-2 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider border-b border-outline-variant w-40">
-                Staff
+                {t.schedule.staff}
               </th>
               {days.map((day) => (
                 <th
                   key={day.toISOString()}
                   className="px-2 py-2 font-label-sm text-label-sm text-on-surface-variant border-b border-outline-variant text-center"
                 >
-                  {day.toLocaleDateString('en-US', { weekday: 'short' })}
+                  {day.toLocaleDateString(locale, { weekday: 'short' })}
                   <br />
                   <span className="text-on-surface font-bold">{day.getDate()}</span>
                 </th>
@@ -111,7 +114,7 @@ function WorkerTeamSchedule({
                       <div className="w-7 h-7 rounded-full bg-surface-variant flex items-center justify-center text-primary font-bold font-label-sm text-label-sm shrink-0">
                         {member.name.charAt(0).toUpperCase()}
                       </div>
-                      <span className="font-label-sm text-label-sm text-on-surface truncate">{isYou ? 'You' : member.name}</span>
+                      <span className="font-label-sm text-label-sm text-on-surface truncate">{isYou ? t.schedule.you : member.name}</span>
                     </div>
                   </td>
                   {days.map((day) => {
@@ -131,7 +134,7 @@ function WorkerTeamSchedule({
                             onClick={() => isYou && onToggleUnavailable(iso)}
                             className="w-full rounded-lg bg-surface-variant px-2 py-1.5 text-left disabled:cursor-default"
                           >
-                            <p className="font-label-sm text-label-sm text-on-surface-variant">Unavailable</p>
+                            <p className="font-label-sm text-label-sm text-on-surface-variant">{t.schedule.unavailable}</p>
                           </button>
                         ) : (
                           <button
@@ -157,12 +160,12 @@ function WorkerTeamSchedule({
 
       <div className="px-stack-lg py-3 border-t border-outline-variant flex flex-wrap items-center gap-stack-md">
         <span className="flex items-center gap-1.5 font-body-sm text-body-sm text-on-surface-variant">
-          <span className="w-3 h-3 rounded-lg bg-primary/20 border border-primary/30" /> Assigned event
+          <span className="w-3 h-3 rounded-lg bg-primary/20 border border-primary/30" /> {t.schedule.legendAssigned}
         </span>
         <span className="flex items-center gap-1.5 font-body-sm text-body-sm text-on-surface-variant">
-          <span className="w-3 h-3 rounded-lg bg-surface-variant border border-outline-variant" /> Unavailable
+          <span className="w-3 h-3 rounded-lg bg-surface-variant border border-outline-variant" /> {t.schedule.legendUnavailable}
         </span>
-        <span className="font-body-sm text-body-sm text-on-surface-variant">Click an empty day in your row to mark yourself unavailable.</span>
+        <span className="font-body-sm text-body-sm text-on-surface-variant">{t.schedule.legendHint}</span>
       </div>
     </div>
   )

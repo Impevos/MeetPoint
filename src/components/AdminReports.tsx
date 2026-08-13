@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLanguage } from '../i18n/LanguageContext'
 import {
   ADMIN_BUTTON_GHOST,
   ADMIN_BUTTON_PRIMARY,
@@ -24,13 +25,6 @@ type Report = {
   severity: Severity
   reported: string
 }
-
-const STATS: StatCard[] = [
-  { label: 'Open Reports', value: '34', icon: 'report', iconBg: 'bg-error-container/40', iconColor: 'text-error' },
-  { label: 'Critical', value: '3', icon: 'priority_high', iconBg: 'bg-error-container/40', iconColor: 'text-error' },
-  { label: 'Resolved (7d)', value: '128', change: '9%', icon: 'task_alt', iconBg: 'bg-emerald-100', iconColor: 'text-emerald-700' },
-  { label: 'Avg. Response', value: '2.4h', icon: 'timer', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
-]
 
 const REPORTS: Report[] = [
   {
@@ -100,8 +94,33 @@ const STATE_TONE: Record<ReportState, Tone> = {
 const STATE_FILTERS: ReportState[] = ['Open', 'Resolved', 'Dismissed']
 
 function AdminReports() {
+  const { admin: t } = useLanguage()
   const [states, setStates] = useState<Record<string, ReportState>>({})
   const [filter, setFilter] = useState<ReportState>('Open')
+
+  const kindLabel = (kind: Report['kind']) => {
+    if (kind === 'Event') return t.reportKind.event
+    if (kind === 'User') return t.reportKind.user
+    return t.reportKind.organizer
+  }
+
+  const severityLabel = (severity: Severity) => {
+    if (severity === 'Critical') return t.reportSeverity.critical
+    if (severity === 'High') return t.reportSeverity.high
+    return t.reportSeverity.normal
+  }
+
+  const stateLabel = (state: ReportState) => {
+    if (state === 'Open') return t.reportState.open
+    if (state === 'Resolved') return t.reportState.resolved
+    return t.reportState.dismissed
+  }
+
+  const emptyMessage = (state: ReportState) => {
+    if (state === 'Open') return t.reports.emptyOpen
+    if (state === 'Resolved') return t.reports.emptyResolved
+    return t.reports.emptyDismissed
+  }
 
   function stateOf(report: Report) {
     return states[report.id] ?? 'Open'
@@ -113,18 +132,25 @@ function AdminReports() {
 
   const visibleReports = REPORTS.filter((report) => stateOf(report) === filter)
 
+  const stats: StatCard[] = [
+    { label: t.reports.openReports, value: '34', icon: 'report', iconBg: 'bg-error-container/40', iconColor: 'text-error' },
+    { label: t.reports.critical, value: '3', icon: 'priority_high', iconBg: 'bg-error-container/40', iconColor: 'text-error' },
+    { label: t.reports.resolved7d, value: '128', change: '9%', icon: 'task_alt', iconBg: 'bg-emerald-100', iconColor: 'text-emerald-700' },
+    { label: t.reports.avgResponse, value: '2.4h', icon: 'timer', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
+  ]
+
   return (
     <>
-      <PageHeader title="Reports" subtitle="Moderation queue for events, organizers, and accounts." />
+      <PageHeader title={t.reports.title} subtitle={t.reports.subtitle} />
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
-        {STATS.map((stat) => (
+        {stats.map((stat) => (
           <StatCardView key={stat.label} stat={stat} />
         ))}
       </section>
 
       <Panel
-        title="Moderation queue"
+        title={t.reports.moderationQueue}
         action={
           <div className="flex items-center gap-1 bg-surface-container-low border border-outline-variant rounded-lg p-1">
             {STATE_FILTERS.map((option) => (
@@ -138,14 +164,14 @@ function AdminReports() {
                     : 'px-3 py-1.5 rounded-md text-on-surface-variant hover:bg-surface-variant font-label-sm text-label-sm transition-colors'
                 }
               >
-                {option}
+                {stateLabel(option)}
               </button>
             ))}
           </div>
         }
       >
         {visibleReports.length === 0 ? (
-          <EmptyState message={`Nothing in the ${filter.toLowerCase()} queue.`} />
+          <EmptyState message={emptyMessage(filter)} />
         ) : (
           <div className="divide-y divide-outline-variant">
             {visibleReports.map((report) => {
@@ -164,13 +190,14 @@ function AdminReports() {
                       <div>
                         <div className="flex flex-wrap items-center gap-2 mb-1">
                           <p className="font-label-md text-label-md text-on-surface font-bold">{report.subject}</p>
-                          <StatusBadge label={report.kind} tone="primary" />
-                          <StatusBadge label={report.severity} tone={SEVERITY_TONE[report.severity]} />
-                          {state !== 'Open' && <StatusBadge label={state} tone={STATE_TONE[state]} />}
+                          <StatusBadge label={kindLabel(report.kind)} tone="primary" />
+                          <StatusBadge label={severityLabel(report.severity)} tone={SEVERITY_TONE[report.severity]} />
+                          {state !== 'Open' && <StatusBadge label={stateLabel(state)} tone={STATE_TONE[state]} />}
                         </div>
                         <p className="font-body-sm text-body-sm text-on-surface-variant">{report.detail}</p>
                         <p className="font-body-sm text-body-sm text-outline mt-2">
-                          {report.reason} • {report.reporters} {report.reporters === 1 ? 'report' : 'reports'} •{' '}
+                          {report.reason} • {report.reporters}{' '}
+                          {report.reporters === 1 ? t.reports.reportSingular : t.reports.reportPlural} •{' '}
                           {report.reported}
                         </p>
                       </div>
@@ -180,15 +207,15 @@ function AdminReports() {
                       {state === 'Open' ? (
                         <>
                           <button type="button" onClick={() => setState(report.id, 'Dismissed')} className={ADMIN_BUTTON_GHOST}>
-                            Dismiss
+                            {t.reports.dismiss}
                           </button>
                           <button type="button" onClick={() => setState(report.id, 'Resolved')} className={ADMIN_BUTTON_PRIMARY}>
-                            Resolve
+                            {t.reports.resolve}
                           </button>
                         </>
                       ) : (
                         <button type="button" onClick={() => setState(report.id, 'Open')} className={ADMIN_BUTTON_GHOST}>
-                          Reopen
+                          {t.reports.reopen}
                         </button>
                       )}
                     </div>

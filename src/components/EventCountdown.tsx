@@ -1,8 +1,8 @@
 import { motion } from 'motion/react'
 import { useCountdown } from '../hooks/useCountdown'
+import { useLanguage } from '../i18n/LanguageContext'
 
 type EventCountdownProps = {
-  /** Etkinliğin ISO başlangıç tarihi ('YYYY-MM-DD') */
   startDate: string
 }
 
@@ -52,6 +52,7 @@ function Unit({ value, label }: { value: number; label: string }) {
 export default function EventCountdown({
   startDate,
 }: EventCountdownProps) {
+  const { app: t } = useLanguage()
   const { days, hours, minutes, seconds, ended } =
     useCountdown(startDate)
 
@@ -75,7 +76,7 @@ export default function EventCountdown({
           event_busy
         </span>
 
-        This event has already started
+        {t.event.started}
       </div>
     )
   }
@@ -108,22 +109,21 @@ export default function EventCountdown({
           timer
         </span>
 
-        Starts in
+        {t.event.startsIn}
       </p>
 
-      {/*
-        Saniye her tick'te değişiyor; ekran okuyucunun bunu sürekli
-        seslendirmemesi için blok aria-hidden, özet ayrı bir satırda veriliyor.
-      */}
       <div className="flex items-stretch gap-2" aria-hidden="true">
-        <Unit value={days} label="days" />
-        <Unit value={hours} label="hrs" />
-        <Unit value={minutes} label="min" />
-        <Unit value={seconds} label="sec" />
+        <Unit value={days} label={t.event.days} />
+        <Unit value={hours} label={t.event.hrs} />
+        <Unit value={minutes} label={t.event.min} />
+        <Unit value={seconds} label={t.event.sec} />
       </div>
 
       <p className="sr-only">
-        Starts in {days} days, {hours} hours and {minutes} minutes.
+        {t.event.startsInSr
+          .replace('{days}', String(days))
+          .replace('{hours}', String(hours))
+          .replace('{minutes}', String(minutes))}
       </p>
     </motion.div>
   )

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { EVENTS } from "../data/events";
 import { useNavigate } from "react-router-dom";
+import { useLanguage } from "../i18n/LanguageContext";
+import { categoryLabel, localizeEvent } from "../i18n/localizeEvent";
 
 type DiscoverModalProps = {
   open: boolean;
@@ -18,6 +20,7 @@ export default function DiscoverModal({
   const [currentTitle, setCurrentTitle] = useState("");
 
   const navigate = useNavigate();
+  const { lang, app: t } = useLanguage();
 
   useEffect(() => {
     if (open) {
@@ -36,7 +39,7 @@ export default function DiscoverModal({
     let index = 0;
 
     const interval = setInterval(() => {
-      setCurrentTitle(EVENTS[index % EVENTS.length].title);
+      setCurrentTitle(localizeEvent(EVENTS[index % EVENTS.length], lang).title);
       index++;
     }, 80);
 
@@ -47,7 +50,7 @@ export default function DiscoverModal({
         EVENTS[Math.floor(Math.random() * EVENTS.length)];
 
       setSelectedEvent(random);
-      setCurrentTitle(random.title);
+      setCurrentTitle(localizeEvent(random, lang).title);
       setDiscovering(false);
     }, 1200);
   };
@@ -158,7 +161,7 @@ export default function DiscoverModal({
             hover:bg-white/10
             hover:text-white
           "
-          aria-label="Close discover"
+          aria-label={t.discover.close}
         >
           <span className="material-symbols-outlined text-[17px]">
             close
@@ -190,11 +193,11 @@ export default function DiscoverModal({
 
             <div>
               <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-violet-300">
-                MeetPoint Discover
+                {t.discover.badge}
               </p>
 
               <p className="mt-0.5 text-xs text-slate-400">
-                Find something unexpected.
+                {t.discover.tagline}
               </p>
             </div>
           </div>
@@ -247,11 +250,11 @@ export default function DiscoverModal({
               </div>
 
               <h2 className="text-xl font-bold tracking-tight text-white">
-                Discover something new.
+                {t.discover.title}
               </h2>
 
               <p className="mt-1.5 text-sm text-slate-400">
-                Let MeetPoint surprise you.
+                {t.discover.subtitle}
               </p>
 
               {/* FIND EVENT */}
@@ -283,7 +286,7 @@ export default function DiscoverModal({
                   hover:shadow-violet-500/30
                 "
               >
-                <span>Find an Event</span>
+                <span>{t.discover.findEvent}</span>
 
                 <span
                   className="
@@ -352,11 +355,11 @@ export default function DiscoverModal({
               </div>
 
               <p className="mt-5 text-[9px] font-bold uppercase tracking-[0.2em] text-violet-300">
-                Rolling the dice
+                {t.discover.rolling}
               </p>
 
               <h2 className="mt-1.5 text-lg font-bold text-white">
-                Finding something for you...
+                {t.discover.finding}
               </h2>
 
               {/* CURRENT EVENT TITLE */}
@@ -382,7 +385,7 @@ export default function DiscoverModal({
           {!discovering && selectedEvent && (
             <div className="text-center">
               <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-violet-300">
-                Your discovery
+                {t.discover.yourDiscovery}
               </p>
 
               {/* CATEGORY */}
@@ -404,14 +407,14 @@ export default function DiscoverModal({
                     text-violet-300
                   "
                 >
-                  {selectedEvent.category}
+                  {categoryLabel(selectedEvent.category, t)}
                 </span>
               </div>
 
               {/* EVENT NAME */}
 
               <h2 className="mt-3 text-xl font-bold tracking-tight text-white">
-                {selectedEvent.title}
+                {localizeEvent(selectedEvent, lang).title}
               </h2>
 
               {/* VIEW EVENT */}
@@ -446,7 +449,7 @@ export default function DiscoverModal({
                   hover:shadow-violet-500/30
                 "
               >
-                <span>View Event</span>
+                <span>{t.discover.viewEvent}</span>
 
                 <span
                   className="
@@ -485,7 +488,7 @@ export default function DiscoverModal({
                   refresh
                 </span>
 
-                Try another
+                {t.discover.tryAnother}
               </button>
             </div>
           )}
