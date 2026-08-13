@@ -22,18 +22,18 @@ function Footer() {
         </span>
 
         <Link
-        className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
-        to="/about-us"
-      >
-        About Us
-      </Link>
-
-        <a
           className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
-          href="#"
+          to="/about-us"
+        >
+          About Us
+        </Link>
+
+        <Link
+          className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
+          to="/pricing"
         >
           Pricing
-        </a>
+        </Link>
 
         <Link
           className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
@@ -55,19 +55,19 @@ function Footer() {
           Help Center
         </Link>
 
-        <a
+        <Link
           className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
-          href="#"
+          to="/contact"
         >
           Contact
-        </a>
+        </Link>
 
         <Link
-        className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
-        to="/status"
-      >
-        Status
-      </Link>
+          className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
+          to="/status"
+        >
+          Status
+        </Link>
       </div>
 
       <div className="flex flex-col gap-3">
@@ -75,19 +75,19 @@ function Footer() {
           Legal
         </span>
 
-        <a
+        <Link
           className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
-          href="#"
+          to="/terms-of-service"
         >
           Terms of Service
-        </a>
+        </Link>
 
-        <a
+        <Link
           className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
-          href="#"
+          to="/privacy-policy"
         >
           Privacy Policy
-        </a>
+        </Link>
       </div>
     </footer>
   )

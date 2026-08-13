@@ -15,6 +15,10 @@ import EventDetails from './components/EventDetails'
 import HelpCenter from './components/HelpCenter'
 import AboutUs from './components/AboutUs'
 import Status from './components/Status'
+import Pricing from './components/Pricing'
+import Contact from './components/Contact'
+import TermsOfService from './components/TermsOfService'
+import PrivacyPolicy from './components/PrivacyPolicy'
 import IntroAnimation from './components/IntroAnimation'
 import LandingPage from './components/LandingPage'
 import OrganizerFaq from './components/OrganizerFaq'
@@ -120,6 +124,14 @@ function App() {
           <Route path="/about-us" element={<AboutUs />} />
 
           <Route path="/status" element={<Status />} />
+
+          <Route path="/pricing" element={<Pricing />} />
+
+          <Route path="/contact" element={<Contact />} />
+
+          <Route path="/terms-of-service" element={<TermsOfService />} />
+
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
 
           <Route path="/organizer-faq" element={<OrganizerFaq />} />
 
