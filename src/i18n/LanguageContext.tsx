@@ -5,6 +5,7 @@ import { adminMessages, type AdminMessages } from './adminMessages'
 import { workerMessages, type WorkerMessages } from './workerMessages'
 import { assistantMessages, type AssistantMessages } from './assistantMessages'
 import { faqContent, type FaqContent } from './faqContent'
+import { pageContent, type PageContent } from './pageContent'
 
 export const LANG_STORAGE_KEY = 'meetpoint-lang'
 const LEGACY_LANG_KEY = 'meetpoint-mee6-lang'
@@ -18,6 +19,7 @@ type LanguageContextValue = {
   worker: WorkerMessages
   assistant: AssistantMessages
   faq: FaqContent
+  pages: PageContent
 }
 
 const LanguageContext = createContext<LanguageContextValue | null>(null)
@@ -58,6 +60,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       worker: workerMessages[lang],
       assistant: assistantMessages[lang],
       faq: faqContent[lang],
+      pages: pageContent[lang],
     }),
     [lang],
   )

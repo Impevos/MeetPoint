@@ -1,63 +1,34 @@
 import { Link } from 'react-router-dom'
 import { PageHeader, PageShell } from './PageShell'
+import { useLanguage } from '../i18n/LanguageContext'
 
-type Channel = {
-  icon: string
-  iconClass: string
-  title: string
-  description: string
-  action: { label: string; to: string }
-}
-
-/**
- * Buradaki yollar mevcut ekranlara gidiyor; yeni bir iletişim formu eklenmedi.
- * Destek mesajları zaten Help Center formundan `support_requests` tablosuna
- * yazılıyor, ikinci bir form iki ayrı kutu anlamına gelirdi.
- */
-const CHANNELS: Channel[] = [
-  {
-    icon: 'support_agent',
-    iconClass: 'bg-violet-50 text-violet-600',
-    title: 'Support',
-    description:
-      'Problems with a ticket, a payment, or your account. We reply by email within one business day.',
-    action: { label: 'Open the support form', to: '/help' },
-  },
-  {
-    icon: 'campaign',
-    iconClass: 'bg-blue-50 text-blue-600',
-    title: 'Organizing an event',
-    description:
-      'Questions about listing an event, ticket tiers, or staff check-in accounts.',
-    action: { label: 'Read the organizer FAQ', to: '/organizer-faq' },
-  },
-  {
-    icon: 'handshake',
-    iconClass: 'bg-indigo-50 text-indigo-600',
-    title: 'Venues and partnerships',
-    description:
-      'Recurring events across multiple cities, or a venue that needs several organizer accounts.',
-    action: { label: 'See Partner plan', to: '/pricing' },
-  },
-]
+const CHANNEL_ICONS = ['support_agent', 'campaign', 'handshake'] as const
+const CHANNEL_ICON_CLASS = [
+  'bg-violet-50 text-violet-600',
+  'bg-blue-50 text-blue-600',
+  'bg-indigo-50 text-indigo-600',
+] as const
+const CHANNEL_ROUTES = ['/help', '/organizer-faq', '/pricing'] as const
 
 function Contact() {
+  const { pages: p } = useLanguage()
+
   return (
     <PageShell>
       <PageHeader
-        eyebrow="Contact"
+        eyebrow={p.contact.eyebrow}
         title={
           <>
-            Talk to us.
+            {p.contact.titleLine1}
             <br />
-            <span className="text-violet-500">We read everything.</span>
+            <span className="text-violet-500">{p.contact.titleHighlight}</span>
           </>
         }
-        intro="Pick the route that matches your question — it gets to the right place faster than a general inbox."
+        intro={p.contact.intro}
       />
 
       <div className="mt-12 grid gap-6 md:grid-cols-3">
-        {CHANNELS.map((channel) => (
+        {p.contact.channels.map((channel, index) => (
           <section
             key={channel.title}
             className="
@@ -90,24 +61,20 @@ function Contact() {
                 transition-transform
                 duration-300
                 group-hover:scale-105
-                ${channel.iconClass}
+                ${CHANNEL_ICON_CLASS[index]}
               `}
             >
               <span className="material-symbols-outlined" aria-hidden="true">
-                {channel.icon}
+                {CHANNEL_ICONS[index]}
               </span>
             </div>
 
-            <h2 className="text-lg font-bold text-slate-900">
-              {channel.title}
-            </h2>
+            <h2 className="text-lg font-bold text-slate-900">{channel.title}</h2>
 
-            <p className="mt-3 flex-1 text-sm leading-6 text-slate-500">
-              {channel.description}
-            </p>
+            <p className="mt-3 flex-1 text-sm leading-6 text-slate-500">{channel.description}</p>
 
             <Link
-              to={channel.action.to}
+              to={CHANNEL_ROUTES[index]}
               className="
                 mt-6
                 inline-flex
@@ -121,8 +88,7 @@ function Contact() {
                 hover:text-violet-700
               "
             >
-              {channel.action.label}
-
+              {channel.action}
               <span
                 className="
                   material-symbols-outlined
@@ -140,7 +106,6 @@ function Contact() {
         ))}
       </div>
 
-      {/* RESPONSE TIMES */}
       <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm md:p-10">
         <div className="flex items-start gap-4">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
@@ -150,27 +115,16 @@ function Contact() {
           </div>
 
           <div>
-            <h2 className="text-2xl font-bold text-slate-900">
-              When to expect a reply
-            </h2>
+            <h2 className="text-2xl font-bold text-slate-900">{p.contact.replyTitle}</h2>
 
             <div className="mt-4 space-y-2 text-sm leading-6 text-slate-500">
+              <p>{p.contact.replyP1}</p>
               <p>
-                Support messages are answered within one business day. If your
-                event starts within the next 24 hours, say so in the message —
-                those move to the front of the queue.
-              </p>
-
-              <p>
-                Before writing in, it is worth checking{' '}
-                <Link
-                  to="/status"
-                  className="font-semibold text-violet-600 hover:underline"
-                >
-                  the status page
-                </Link>{' '}
-                — if something platform-wide is going on, it shows up there
-                first.
+                {p.contact.replyP2Before}{' '}
+                <Link to="/status" className="font-semibold text-violet-600 hover:underline">
+                  {p.contact.statusLink}
+                </Link>
+                {p.contact.replyP2After}
               </p>
             </div>
           </div>
