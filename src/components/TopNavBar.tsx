@@ -122,7 +122,13 @@ function TopNavBar() {
       <ProfileMenu
         label={email}
         initial={email.charAt(0).toUpperCase()}
-        panelLinks={[{ to: '/dashboard', label: isOrganizer ? 'Organizer Dashboard' : 'Profile', icon: isOrganizer ? 'storefront' : 'person' }]}
+        panelLinks={[
+          {
+            to: isOrganizer ? '/organizer' : '/dashboard',
+            label: isOrganizer ? 'Organizer Panel' : 'Profile',
+            icon: isOrganizer ? 'storefront' : 'person',
+          },
+        ]}
         onLogOut={async () => {
           await supabase.auth.signOut()
           navigate('/')
@@ -142,6 +148,10 @@ function TopNavBar() {
         <nav className="hidden md:flex items-center gap-stack-md">
           <NavLink className={({ isActive }) => (isActive ? ACTIVE_LINK : INACTIVE_LINK)} to="/events">
             Events
+          </NavLink>
+
+          <NavLink className={({ isActive }) => (isActive ? ACTIVE_LINK : INACTIVE_LINK)} to="/organizer">
+            Organizer
           </NavLink>
 
           <button
