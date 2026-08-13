@@ -13,6 +13,8 @@ import AdminWorkers from './components/AdminWorkers'
 import BrowseEvents from './components/BrowseEvents'
 import EventDetails from './components/EventDetails'
 import HelpCenter from './components/HelpCenter'
+import AboutUs from './components/AboutUs'
+import Status from './components/Status'
 import IntroAnimation from './components/IntroAnimation'
 import LandingPage from './components/LandingPage'
 import OrganizerFaq from './components/OrganizerFaq'
@@ -114,6 +116,10 @@ function App() {
           {/* =========================
               OTHER ROUTES
           ========================= */}
+
+          <Route path="/about-us" element={<AboutUs />} />
+
+          <Route path="/status" element={<Status />} />
 
           <Route path="/organizer-faq" element={<OrganizerFaq />} />
 
