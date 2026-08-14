@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useLanguage } from '../i18n'
 import {
   ADMIN_BUTTON_GHOST,
   ADMIN_INPUT,
@@ -15,7 +16,6 @@ import { EVENTS, EVENT_CATEGORIES, formatAttendees, formatPrice, type EventCateg
 
 type EventStatus = 'Live' | 'Full' | 'Unlisted'
 
-/** Etkinliğin doluluk durumu — admin listesinde durum rozeti olarak gösterilir. */
 function baseStatus(attendees: number, capacity: number): EventStatus {
   return attendees >= capacity ? 'Full' : 'Live'
 }
@@ -29,9 +29,16 @@ const STATUS_TONE: Record<EventStatus, Tone> = {
 const CATEGORY_FILTERS: (EventCategory | 'All')[] = ['All', ...EVENT_CATEGORIES]
 
 function AdminEvents() {
+  const { admin: t } = useLanguage()
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<EventCategory | 'All'>('All')
   const [unlisted, setUnlisted] = useState<string[]>([])
+
+  const statusLabel = (value: EventStatus) => {
+    if (value === 'Live') return t.eventStatus.live
+    if (value === 'Full') return t.eventStatus.full
+    return t.eventStatus.unlisted
+  }
 
   function statusOf(eventId: string, attendees: number, capacity: number): EventStatus {
     return unlisted.includes(eventId) ? 'Unlisted' : baseStatus(attendees, capacity)
@@ -47,12 +54,12 @@ function AdminEvents() {
     const totalAttendees = EVENTS.reduce((sum, event) => sum + event.attendees, 0)
     const fullCount = EVENTS.filter((event) => event.attendees >= event.capacity).length
     return [
-      { label: 'Total Events', value: `${EVENTS.length}`, icon: 'event', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
-      { label: 'Total Attendees', value: formatAttendees(totalAttendees), icon: 'group', iconBg: 'bg-primary/10', iconColor: 'text-primary' },
-      { label: 'At Capacity', value: `${fullCount}`, icon: 'event_busy', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
-      { label: 'Unlisted', value: `${unlisted.length}`, icon: 'visibility_off', iconBg: 'bg-error-container/40', iconColor: 'text-error' },
+      { label: t.events.totalEvents, value: `${EVENTS.length}`, icon: 'event', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
+      { label: t.events.totalAttendees, value: formatAttendees(totalAttendees), icon: 'group', iconBg: 'bg-primary/10', iconColor: 'text-primary' },
+      { label: t.events.atCapacity, value: `${fullCount}`, icon: 'event_busy', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
+      { label: t.events.unlisted, value: `${unlisted.length}`, icon: 'visibility_off', iconBg: 'bg-error-container/40', iconColor: 'text-error' },
     ]
-  }, [unlisted])
+  }, [unlisted, t])
 
   const visibleEvents = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -63,15 +70,20 @@ function AdminEvents() {
     })
   }, [search, category])
 
+  const countLabel =
+    visibleEvents.length === 1
+      ? `${visibleEvents.length} ${t.common.eventSingular}`
+      : `${visibleEvents.length} ${t.common.eventPlural}`
+
   return (
     <>
-      <PageHeader title="Events" subtitle="Moderate published events, capacity, and visibility.">
+      <PageHeader title={t.events.title} subtitle={t.events.subtitle}>
         <Link
           to="/events"
           className="px-4 py-2 bg-white border border-outline-variant rounded-lg font-label-md text-label-md text-on-surface hover:bg-surface-variant transition-colors flex items-center gap-2 shadow-sm"
         >
           <span className="material-symbols-outlined text-[20px]">open_in_new</span>
-          Public view
+          {t.events.publicView}
         </Link>
       </PageHeader>
 
@@ -82,12 +94,12 @@ function AdminEvents() {
       </section>
 
       <Panel
-        title={`${visibleEvents.length} ${visibleEvents.length === 1 ? 'event' : 'events'}`}
+        title={countLabel}
         action={
           <div className="flex flex-wrap items-center gap-2">
             <input
               className={`${ADMIN_INPUT} w-48`}
-              placeholder="Search title or organizer"
+              placeholder={t.events.searchPlaceholder}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
@@ -98,7 +110,7 @@ function AdminEvents() {
             >
               {CATEGORY_FILTERS.map((option) => (
                 <option key={option} value={option}>
-                  {option === 'All' ? 'All categories' : option}
+                  {option === 'All' ? t.common.allCategories : option}
                 </option>
               ))}
             </select>
@@ -106,19 +118,19 @@ function AdminEvents() {
         }
       >
         {visibleEvents.length === 0 ? (
-          <EmptyState message="No events match those filters." />
+          <EmptyState message={t.events.empty} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[860px] text-left">
               <thead className="bg-surface-container-low border-b border-outline-variant">
                 <tr className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
-                  <th className="px-stack-md py-3">Event</th>
-                  <th className="px-stack-md py-3">Organizer</th>
-                  <th className="px-stack-md py-3">Date</th>
-                  <th className="px-stack-md py-3">Capacity</th>
-                  <th className="px-stack-md py-3">Price</th>
-                  <th className="px-stack-md py-3">Status</th>
-                  <th className="px-stack-md py-3 text-right">Actions</th>
+                  <th className="px-stack-md py-3">{t.events.colEvent}</th>
+                  <th className="px-stack-md py-3">{t.events.colOrganizer}</th>
+                  <th className="px-stack-md py-3">{t.events.colDate}</th>
+                  <th className="px-stack-md py-3">{t.events.colCapacity}</th>
+                  <th className="px-stack-md py-3">{t.events.colPrice}</th>
+                  <th className="px-stack-md py-3">{t.events.colStatus}</th>
+                  <th className="px-stack-md py-3 text-right">{t.events.colActions}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
@@ -160,15 +172,15 @@ function AdminEvents() {
                         {formatPrice(event.price)}
                       </td>
                       <td className="px-stack-md py-3">
-                        <StatusBadge label={status} tone={STATUS_TONE[status]} />
+                        <StatusBadge label={statusLabel(status)} tone={STATUS_TONE[status]} />
                       </td>
                       <td className="px-stack-md py-3">
                         <div className="flex justify-end gap-2">
                           <Link to={`/events/${event.id}`} className={ADMIN_BUTTON_GHOST}>
-                            View
+                            {t.common.view}
                           </Link>
                           <button type="button" onClick={() => toggleUnlisted(event.id)} className={ADMIN_BUTTON_GHOST}>
-                            {status === 'Unlisted' ? 'Relist' : 'Unlist'}
+                            {status === 'Unlisted' ? t.events.relist : t.events.unlist}
                           </button>
                         </div>
                       </td>

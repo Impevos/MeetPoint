@@ -9,6 +9,7 @@ import {
   type AttendeeTicket,
 } from '../data/checkins'
 import type { WorkerAccount } from '../data/workers'
+import { useLanguage } from '../i18n'
 import { LogoMark } from './Logo'
 import QrScanner from './QrScanner'
 import WorkerTeamSchedule from './WorkerTeamSchedule'
@@ -21,10 +22,10 @@ type CheckInResult =
   | { type: 'wrong-event'; ticket: AttendeeTicket }
   | { type: 'invalid'; input: string }
 
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
-  { id: 'checkin', label: 'Check-In', icon: 'qr_code_scanner' },
-  { id: 'calendar', label: 'Calendar', icon: 'calendar_month' },
+const TABS: { id: Tab; icon: string }[] = [
+  { id: 'dashboard', icon: 'dashboard' },
+  { id: 'checkin', icon: 'qr_code_scanner' },
+  { id: 'calendar', icon: 'calendar_month' },
 ]
 
 function ResultBanner({
@@ -34,6 +35,8 @@ function ResultBanner({
   result: CheckInResult
   eventTitle: string
 }) {
+  const { worker: t } = useLanguage()
+
   if (result.type === 'success') {
     return (
       <div className="flex items-center gap-3 p-4 rounded-2xl bg-green-50 border border-green-200">
@@ -43,10 +46,10 @@ function ResultBanner({
 
         <div>
           <p className="text-sm font-semibold text-green-800">
-            Checked in — {result.ticket.attendeeName}
+            {t.results.checkedIn} {result.ticket.attendeeName}
           </p>
           <p className="text-sm text-green-700 mt-0.5">
-            PNR {result.ticket.pnr}
+            {t.results.pnr} {result.ticket.pnr}
           </p>
         </div>
       </div>
@@ -62,10 +65,10 @@ function ResultBanner({
 
         <div>
           <p className="text-sm font-semibold text-slate-900">
-            Already checked in — {result.ticket.attendeeName}
+            {t.results.alreadyCheckedIn} {result.ticket.attendeeName}
           </p>
           <p className="text-sm text-slate-500 mt-0.5">
-            PNR {result.ticket.pnr}
+            {t.results.pnr} {result.ticket.pnr}
           </p>
         </div>
       </div>
@@ -81,11 +84,11 @@ function ResultBanner({
 
         <div>
           <p className="text-sm font-semibold text-slate-900">
-            Wrong event — {result.ticket.attendeeName}
+            {t.results.wrongEvent} {result.ticket.attendeeName}
           </p>
 
           <p className="text-sm text-slate-500 mt-0.5">
-            This ticket is for a different event, not {eventTitle}.
+            {t.results.wrongEventDetail.replace('{eventTitle}', eventTitle)}
           </p>
         </div>
       </div>
@@ -100,11 +103,11 @@ function ResultBanner({
 
       <div>
         <p className="text-sm font-semibold text-slate-900">
-          Ticket not found
+          {t.results.notFound}
         </p>
 
         <p className="text-sm text-slate-500 mt-0.5">
-          "{result.input}" doesn't match any ticket.
+          {t.results.notFoundDetail.replace('{input}', result.input)}
         </p>
       </div>
     </div>
@@ -118,6 +121,7 @@ function WorkerConsole({
   worker: WorkerAccount
   onLogout: () => void
 }) {
+  const { worker: t } = useLanguage()
   const [tab, setTab] = useState<Tab>('dashboard')
   const [selectedEventId, setSelectedEventId] = useState(
     worker.assignedEventIds[0],
@@ -289,6 +293,12 @@ function WorkerConsole({
       } => s !== null,
     )
 
+  const tabLabel = (id: Tab) => {
+    if (id === 'dashboard') return t.tabs.dashboard
+    if (id === 'checkin') return t.tabs.checkin
+    return t.tabs.calendar
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
 
@@ -305,7 +315,7 @@ function WorkerConsole({
             </p>
 
             <p className="text-xs text-slate-500 leading-tight mt-0.5">
-              Worker Check-In
+              {t.common.checkInTitle}
             </p>
           </div>
         </div>
@@ -322,17 +332,17 @@ function WorkerConsole({
             hover:text-violet-600
           "
         >
-          Log Out
+          {t.common.logout}
         </button>
       </header>
 
       {/* TABS */}
       <div className="flex gap-1 px-margin-mobile md:px-margin-desktop border-b border-slate-200 bg-white overflow-x-auto shrink-0">
-        {TABS.map((t) => (
+        {TABS.map((tabItem) => (
           <button
-            key={t.id}
+            key={tabItem.id}
             type="button"
-            onClick={() => setTab(t.id)}
+            onClick={() => setTab(tabItem.id)}
             className={`
               flex
               items-center
@@ -346,17 +356,17 @@ function WorkerConsole({
               duration-300
               whitespace-nowrap
               ${
-                tab === t.id
+                tab === tabItem.id
                   ? 'border-violet-600 text-violet-600'
                   : 'border-transparent text-slate-500 hover:text-violet-600'
               }
             `}
           >
             <span className="material-symbols-outlined text-[18px]">
-              {t.icon}
+              {tabItem.icon}
             </span>
 
-            {t.label}
+            {tabLabel(tabItem.id)}
           </button>
         ))}
       </div>
@@ -387,7 +397,7 @@ function WorkerConsole({
               </span>
 
               <p className="text-sm leading-6 text-slate-500 mt-3">
-                You have no assigned events yet. Contact an admin to get assigned.
+                {t.dashboard.noEvents}
               </p>
             </div>
           ) : (
@@ -395,11 +405,11 @@ function WorkerConsole({
 
               <div>
                 <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-                  Your Events
+                  {t.dashboard.yourEvents}
                 </h1>
 
                 <p className="text-sm leading-6 text-slate-500 mt-1">
-                  Events you're assigned to check attendees in for.
+                  {t.dashboard.yourEventsDesc}
                 </p>
               </div>
 
@@ -462,14 +472,16 @@ function WorkerConsole({
                             shrink-0
                           "
                         >
-                          Check In
+                          {t.dashboard.checkIn}
                         </button>
                       </div>
 
                       <div>
                         <div className="flex items-center justify-between mb-1.5">
                           <span className="text-xs font-medium text-slate-500">
-                            {checkedIn} of {total} checked in
+                            {t.dashboard.checkedInProgress
+                              .replace('{checkedIn}', String(checkedIn))
+                              .replace('{total}', String(total))}
                           </span>
 
                           <span className="text-xs font-semibold text-slate-500">
@@ -502,7 +514,7 @@ function WorkerConsole({
               </span>
 
               <p className="text-sm leading-6 text-slate-500 mt-3">
-                You have no assigned events yet. Contact an admin to get assigned.
+                {t.dashboard.noEvents}
               </p>
             </div>
           ) : (
@@ -576,7 +588,7 @@ function WorkerConsole({
                     </p>
 
                     <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
-                      of {eventTickets.length} checked in
+                      {t.checkin.ofTotalCheckedIn.replace('{total}', String(eventTickets.length))}
                     </p>
                   </div>
                 </div>
@@ -611,7 +623,7 @@ function WorkerConsole({
                       hover:-translate-y-0.5
                     "
                   >
-                    Scan Next Ticket
+                    {t.checkin.scanNext}
                   </button>
                 </div>
               )}
@@ -632,7 +644,7 @@ function WorkerConsole({
                   >
                     <div className="flex items-center justify-between">
                       <h2 className="text-xl font-bold tracking-tight text-slate-900">
-                        Scan QR Code
+                        {t.checkin.scanQr}
                       </h2>
 
                       <button
@@ -660,8 +672,8 @@ function WorkerConsole({
                         "
                       >
                         {scanning
-                          ? 'Stop Camera'
-                          : 'Start Camera'}
+                          ? t.checkin.stopCamera
+                          : t.checkin.startCamera}
                       </button>
                     </div>
 
@@ -672,7 +684,7 @@ function WorkerConsole({
 
                     {!scanning && (
                       <p className="text-sm leading-6 text-slate-500 text-center">
-                        Start the camera to scan a ticket QR code.
+                        {t.checkin.scanHint}
                       </p>
                     )}
                   </div>
@@ -691,11 +703,11 @@ function WorkerConsole({
                   >
                     <div>
                       <h2 className="text-xl font-bold tracking-tight text-slate-900">
-                        Enter PNR
+                        {t.checkin.enterPnr}
                       </h2>
 
                       <p className="text-sm leading-6 text-slate-500 mt-1">
-                        If the QR code won't scan, check the attendee in with their PNR.
+                        {t.checkin.enterPnrDesc}
                       </p>
                     </div>
 
@@ -720,7 +732,7 @@ function WorkerConsole({
                           focus:ring-4
                           focus:ring-violet-600/20
                         "
-                        placeholder="e.g. GDS-4F2K"
+                        placeholder={t.checkin.pnrPlaceholder}
                         value={pnrInput}
                         onChange={(e) =>
                           setPnrInput(
@@ -755,7 +767,7 @@ function WorkerConsole({
                           hover:shadow-violet-500/20
                         "
                       >
-                        Check In
+                        {t.checkin.checkIn}
                       </button>
                     </div>
                   </div>
@@ -776,7 +788,7 @@ function WorkerConsole({
                 >
                   <div className="p-stack-lg border-b border-slate-200">
                     <h2 className="text-xl font-bold tracking-tight text-slate-900">
-                      Recent Check-Ins
+                      {t.checkin.recentCheckIns}
                     </h2>
                   </div>
 
@@ -801,7 +813,7 @@ function WorkerConsole({
                             </p>
 
                             <p className="text-sm text-slate-500 mt-0.5">
-                              PNR {ticket.pnr}
+                              {t.results.pnr} {ticket.pnr}
                             </p>
                           </div>
 
@@ -830,11 +842,11 @@ function WorkerConsole({
                 >
                   <div>
                     <p className="text-sm font-semibold text-slate-900">
-                      Sample tickets for testing
+                      {t.checkin.sampleTickets}
                     </p>
 
                     <p className="text-sm leading-6 text-slate-500 mt-1">
-                      Point the camera (from another device or screen) at one of these to test a real scan.
+                      {t.checkin.sampleTicketsDesc}
                     </p>
                   </div>
 

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useLanguage } from '../i18n'
 import {
   ADMIN_BUTTON_GHOST,
   ADMIN_INPUT,
@@ -25,13 +26,6 @@ type AdminUser = {
   events: number
   avatar?: string
 }
-
-const STATS: StatCard[] = [
-  { label: 'Total Users', value: '142,893', change: '12%', icon: 'group', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
-  { label: 'Organizers', value: '3,450', change: '8%', icon: 'storefront', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
-  { label: 'Pending Approval', value: '28', icon: 'hourglass_top', iconBg: 'bg-primary/10', iconColor: 'text-primary' },
-  { label: 'Suspended', value: '112', icon: 'block', iconBg: 'bg-error-container/40', iconColor: 'text-error' },
-]
 
 const USERS: AdminUser[] = [
   {
@@ -88,10 +82,23 @@ const ROLE_TONE: Record<UserRole, Tone> = {
 }
 
 function AdminUsers() {
+  const { admin: t } = useLanguage()
   const [search, setSearch] = useState('')
   const [role, setRole] = useState<UserRole | 'All'>('All')
   const [status, setStatus] = useState<UserStatus | 'All'>('All')
   const [overrides, setOverrides] = useState<Record<string, UserStatus>>({})
+
+  const roleLabel = (value: UserRole) => {
+    if (value === 'Attendee') return t.roles.attendee
+    if (value === 'Organizer') return t.roles.organizer
+    return t.roles.admin
+  }
+
+  const statusLabel = (value: UserStatus) => {
+    if (value === 'Active') return t.userStatus.active
+    if (value === 'Pending') return t.userStatus.pending
+    return t.userStatus.suspended
+  }
 
   function statusOf(user: AdminUser) {
     return overrides[user.id] ?? user.status
@@ -101,6 +108,13 @@ function AdminUsers() {
     const next = statusOf(user) === 'Suspended' ? 'Active' : 'Suspended'
     setOverrides((current) => ({ ...current, [user.id]: next }))
   }
+
+  const stats: StatCard[] = [
+    { label: t.panel.totalUsers, value: '142,893', change: '12%', icon: 'group', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
+    { label: t.users.organizers, value: '3,450', change: '8%', icon: 'storefront', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
+    { label: t.users.pendingApproval, value: '28', icon: 'hourglass_top', iconBg: 'bg-primary/10', iconColor: 'text-primary' },
+    { label: t.users.suspended, value: '112', icon: 'block', iconBg: 'bg-error-container/40', iconColor: 'text-error' },
+  ]
 
   const visibleUsers = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -112,45 +126,50 @@ function AdminUsers() {
     })
   }, [search, role, status, overrides])
 
+  const countLabel =
+    visibleUsers.length === 1
+      ? `${visibleUsers.length} ${t.common.userSingular}`
+      : `${visibleUsers.length} ${t.common.userPlural}`
+
   return (
     <>
-      <PageHeader title="Users" subtitle="Search, review, and moderate every account on the platform.">
+      <PageHeader title={t.users.title} subtitle={t.users.subtitle}>
         <button
           type="button"
           className="px-4 py-2 bg-white border border-outline-variant rounded-lg font-label-md text-label-md text-on-surface hover:bg-surface-variant transition-colors flex items-center gap-2 shadow-sm"
         >
           <span className="material-symbols-outlined text-[20px]">download</span>
-          Export CSV
+          {t.common.exportCsv}
         </button>
       </PageHeader>
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
-        {STATS.map((stat) => (
+        {stats.map((stat) => (
           <StatCardView key={stat.label} stat={stat} />
         ))}
       </section>
 
       <Panel
-        title={`${visibleUsers.length} ${visibleUsers.length === 1 ? 'user' : 'users'}`}
+        title={countLabel}
         action={
           <div className="flex flex-wrap items-center gap-2">
             <input
               className={`${ADMIN_INPUT} w-48`}
-              placeholder="Search name or email"
+              placeholder={t.users.searchPlaceholder}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
             <select className={ADMIN_INPUT} value={role} onChange={(event) => setRole(event.target.value as UserRole | 'All')}>
               {ROLE_FILTERS.map((option) => (
                 <option key={option} value={option}>
-                  {option === 'All' ? 'All roles' : option}
+                  {option === 'All' ? t.common.allRoles : roleLabel(option)}
                 </option>
               ))}
             </select>
             <select className={ADMIN_INPUT} value={status} onChange={(event) => setStatus(event.target.value as UserStatus | 'All')}>
               {STATUS_FILTERS.map((option) => (
                 <option key={option} value={option}>
-                  {option === 'All' ? 'All statuses' : option}
+                  {option === 'All' ? t.common.allStatuses : statusLabel(option)}
                 </option>
               ))}
             </select>
@@ -158,18 +177,18 @@ function AdminUsers() {
         }
       >
         {visibleUsers.length === 0 ? (
-          <EmptyState message="No users match those filters." />
+          <EmptyState message={t.users.empty} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left">
               <thead className="bg-surface-container-low border-b border-outline-variant">
                 <tr className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
-                  <th className="px-stack-md py-3">User</th>
-                  <th className="px-stack-md py-3">Role</th>
-                  <th className="px-stack-md py-3">Status</th>
-                  <th className="px-stack-md py-3">Joined</th>
-                  <th className="px-stack-md py-3">Events</th>
-                  <th className="px-stack-md py-3 text-right">Actions</th>
+                  <th className="px-stack-md py-3">{t.users.colUser}</th>
+                  <th className="px-stack-md py-3">{t.users.colRole}</th>
+                  <th className="px-stack-md py-3">{t.users.colStatus}</th>
+                  <th className="px-stack-md py-3">{t.users.colJoined}</th>
+                  <th className="px-stack-md py-3">{t.users.colEvents}</th>
+                  <th className="px-stack-md py-3 text-right">{t.users.colActions}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
@@ -187,20 +206,20 @@ function AdminUsers() {
                         </div>
                       </td>
                       <td className="px-stack-md py-3">
-                        <StatusBadge label={user.role} tone={ROLE_TONE[user.role]} />
+                        <StatusBadge label={roleLabel(user.role)} tone={ROLE_TONE[user.role]} />
                       </td>
                       <td className="px-stack-md py-3">
-                        <StatusBadge label={currentStatus} tone={STATUS_TONE[currentStatus]} />
+                        <StatusBadge label={statusLabel(currentStatus)} tone={STATUS_TONE[currentStatus]} />
                       </td>
                       <td className="px-stack-md py-3 font-body-sm text-body-sm text-on-surface-variant">{user.joined}</td>
                       <td className="px-stack-md py-3 font-body-sm text-body-sm text-on-surface-variant">{user.events}</td>
                       <td className="px-stack-md py-3">
                         <div className="flex justify-end gap-2">
                           <button type="button" className={ADMIN_BUTTON_GHOST}>
-                            View
+                            {t.common.view}
                           </button>
                           <button type="button" onClick={() => toggleSuspended(user)} className={ADMIN_BUTTON_GHOST}>
-                            {currentStatus === 'Suspended' ? 'Restore' : 'Suspend'}
+                            {currentStatus === 'Suspended' ? t.users.restore : t.users.suspend}
                           </button>
                         </div>
                       </td>

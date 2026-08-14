@@ -6,11 +6,17 @@ import Footer from './Footer'
 import ShareButton from './ShareButton'
 import TopNavBar from './TopNavBar'
 import {
-  formatAttendees,
-  formatPrice,
   getCapacityInfo,
   getEventById,
 } from '../data/events'
+import { useLanguage } from '../i18n'
+import {
+  categoryLabel,
+  formatJoined,
+  formatPriceI18n,
+  formatSpotLimit,
+  localizeEvent,
+} from '../i18n'
 
 function QuickInfo({
   icon,
@@ -99,6 +105,7 @@ function QuickInfo({
 }
 
 function EventNotFound() {
+  const { app: t } = useLanguage()
   return (
     <div className="min-h-screen flex flex-col bg-[#f8f9ff]">
       <TopNavBar />
@@ -156,7 +163,7 @@ function EventNotFound() {
               text-slate-900
             "
           >
-            This event doesn't exist
+            {t.event.notFound}
           </h1>
 
           <p
@@ -167,7 +174,7 @@ function EventNotFound() {
               text-slate-500
             "
           >
-            The link may be out of date, or the event was removed by its organizer.
+            {t.event.notFoundHint}
           </p>
 
           <Link
@@ -196,7 +203,7 @@ function EventNotFound() {
               arrow_back
             </span>
 
-            Browse all events
+            {t.event.browseAll}
           </Link>
         </motion.div>
       </main>
@@ -209,10 +216,13 @@ function EventNotFound() {
 function EventDetails() {
   const { eventId } = useParams()
   const navigate = useNavigate()
+  const { lang, app: t } = useLanguage()
 
-  const event = eventId
+  const rawEvent = eventId
     ? getEventById(eventId)
     : undefined
+
+  const event = rawEvent ? localizeEvent(rawEvent, lang) : undefined
 
   /*
    * -------------------------------------------------------
@@ -375,7 +385,7 @@ function EventDetails() {
               arrow_back
             </span>
 
-            Back to events
+            {t.event.backToEvents}
           </Link>
 
           <ShareButton
@@ -540,7 +550,7 @@ function EventDetails() {
                     shadow-lg
                   "
                 >
-                  {event.category}
+                  {categoryLabel(event.category, t)}
                 </span>
               </motion.div>
 
@@ -664,10 +674,8 @@ function EventDetails() {
 
               <QuickInfo
                 icon="group"
-                title={`${formatAttendees(
-                  joinedCount,
-                )} joined`}
-                subtitle={`${event.capacity} spot limit`}
+                title={formatJoined(joinedCount, t)}
+                subtitle={formatSpotLimit(event.capacity, t)}
               />
             </div>
 
@@ -700,7 +708,7 @@ function EventDetails() {
                   text-violet-600
                 "
               >
-                About
+                {t.event.about}
               </p>
 
               <h2
@@ -712,7 +720,7 @@ function EventDetails() {
                   md:text-3xl
                 "
               >
-                About this event
+                {t.event.aboutTitle}
               </h2>
 
               <p
@@ -805,7 +813,7 @@ function EventDetails() {
                         text-slate-400
                       "
                     >
-                      Organized by
+                      {t.event.organizedBy}
                     </p>
 
                     <h3
@@ -859,7 +867,7 @@ function EventDetails() {
                     mail
                   </span>
 
-                  Message
+                  {t.event.message}
                 </button>
               </div>
 
@@ -884,7 +892,7 @@ function EventDetails() {
                     text-violet-600
                   "
                 >
-                  Message from the organizer
+                  {t.event.messageOrganizer}
                 </p>
 
                 <p
@@ -928,7 +936,7 @@ function EventDetails() {
                   text-violet-600
                 "
               >
-                Location
+                {t.event.location}
               </p>
 
               <h2
@@ -940,7 +948,7 @@ function EventDetails() {
                   mb-5
                 "
               >
-                Where it's happening
+                {t.event.locationTitle}
               </h2>
 
               <div
@@ -1057,7 +1065,7 @@ function EventDetails() {
                       directions
                     </span>
 
-                    Get directions
+                    {t.event.getDirections}
                   </a>
                 </div>
               </div>
@@ -1125,7 +1133,7 @@ function EventDetails() {
                         text-slate-400
                       "
                     >
-                      Admission
+                      {t.event.admission}
                     </p>
 
                     <h3
@@ -1136,7 +1144,7 @@ function EventDetails() {
                         text-slate-900
                       "
                     >
-                      {formatPrice(event.price)}
+                      {formatPriceI18n(event.price, t)}
                     </h3>
                   </div>
 
@@ -1148,7 +1156,7 @@ function EventDetails() {
                         text-slate-400
                       "
                     >
-                      per person
+                      {t.event.perPerson}
                     </span>
                   )}
                 </div>
@@ -1214,8 +1222,8 @@ function EventDetails() {
                   `}
                 >
                   {isFull
-                    ? 'Event full'
-                    : 'Join this event'}
+                    ? t.event.eventFull
+                    : t.event.joinEvent}
 
                   {!isFull && (
                     <motion.span
@@ -1239,8 +1247,8 @@ function EventDetails() {
                   "
                 >
                   {isFull
-                    ? 'Follow the organizer to hear about the next one.'
-                    : 'Free cancellation any time before the event starts.'}
+                    ? t.event.followHint
+                    : t.event.cancelHint}
                 </p>
               </div>
             </div>

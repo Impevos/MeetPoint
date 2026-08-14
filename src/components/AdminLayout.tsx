@@ -1,28 +1,32 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
+import { useLanguage } from '../i18n'
 import Logo, { LogoMark } from './Logo'
-
-const NAV_ITEMS = [
-  { label: 'Dashboard', icon: 'dashboard', to: '/admin', end: true },
-  { label: 'Users', icon: 'group', to: '/admin/users', end: false },
-  { label: 'Workers', icon: 'badge', to: '/admin/workers', end: false },
-  { label: 'Events', icon: 'event', to: '/admin/events', end: false },
-  { label: 'Finance', icon: 'payments', to: '/admin/finance', end: false },
-  { label: 'Reports', icon: 'report', to: '/admin/reports', end: false },
-  { label: 'Settings', icon: 'settings', to: '/admin/settings', end: false },
-]
 
 const ACTIVE_ITEM =
   'flex items-center gap-3 px-3 py-2 bg-primary/10 text-primary rounded-lg font-bold font-label-md text-label-md transition-all'
 
 const INACTIVE_ITEM =
   'flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface rounded-lg font-label-md text-label-md transition-all'
+
 function NavItems({ onNavigate }: { onNavigate?: () => void }) {
+  const { admin: t } = useLanguage()
+
+  const navItems = [
+    { label: t.nav.dashboard, icon: 'dashboard', to: '/admin', end: true },
+    { label: t.nav.users, icon: 'group', to: '/admin/users', end: false },
+    { label: t.nav.workers, icon: 'badge', to: '/admin/workers', end: false },
+    { label: t.nav.events, icon: 'event', to: '/admin/events', end: false },
+    { label: t.nav.finance, icon: 'payments', to: '/admin/finance', end: false },
+    { label: t.nav.reports, icon: 'report', to: '/admin/reports', end: false },
+    { label: t.nav.settings, icon: 'settings', to: '/admin/settings', end: false },
+  ]
+
   return (
     <>
-      {NAV_ITEMS.map((item) => (
+      {navItems.map((item) => (
         <NavLink
-          key={item.label}
+          key={item.to}
           to={item.to}
           end={item.end}
           onClick={onNavigate}
@@ -53,11 +57,13 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function BottomLinks({ onLogout }: { onLogout: () => void }) {
+  const { admin: t } = useLanguage()
+
   return (
     <div className="mt-auto border-t border-outline-variant pt-4 flex flex-col gap-2">
       <a className={INACTIVE_ITEM} href="#">
         <span className="material-symbols-outlined">help</span>
-        Help Center
+        {t.common.helpCenter}
       </a>
 
       <button
@@ -66,13 +72,15 @@ function BottomLinks({ onLogout }: { onLogout: () => void }) {
         className={`${INACTIVE_ITEM} text-left`}
       >
         <span className="material-symbols-outlined">logout</span>
-        Log Out
+        {t.common.logout}
       </button>
     </div>
   )
 }
 
 function SideNav({ onLogout }: { onLogout: () => void }) {
+  const { admin: t } = useLanguage()
+
   return (
     <aside className="hidden lg:flex flex-col h-screen sticky top-0 p-stack-md bg-surface-lowest w-64 border-r border-outline-variant shrink-0">
       <div className="flex items-center gap-3 mb-stack-xl px-2">
@@ -86,7 +94,7 @@ function SideNav({ onLogout }: { onLogout: () => void }) {
         </h1>
 
        <p className="font-label-sm text-label-sm text-on-surface-variant">
-        Admin Workspace
+        {t.common.workspaceTitle}
       </p>
         </div>
       </div>
@@ -101,6 +109,7 @@ function SideNav({ onLogout }: { onLogout: () => void }) {
 }
 
 function MobileNav({ onLogout }: { onLogout: () => void }) {
+  const { admin: t } = useLanguage()
   const [open, setOpen] = useState(false)
 
   return (
@@ -110,7 +119,7 @@ function MobileNav({ onLogout }: { onLogout: () => void }) {
 
         <button
           type="button"
-          aria-label="Menu"
+          aria-label={t.common.openMenu}
           aria-expanded={open}
           onClick={() => setOpen((wasOpen) => !wasOpen)}
           className="text-on-surface-variant hover:text-primary transition-colors"

@@ -2,14 +2,24 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import Footer from './Footer'
 import TopNavBar from './TopNavBar'
-import { formatPrice, getEventById } from '../data/events'
+import { getEventById } from '../data/events'
 import { TICKET_TIERS, ticketPrice } from '../data/tickets'
+import { useLanguage } from '../i18n'
+import { formatPriceI18n, localizeEvent } from '../i18n'
+import type { AppMessages } from '../i18n'
+
+function tierCopy(tierId: string, t: AppMessages) {
+  const key = tierId as keyof AppMessages['tickets']['tiers']
+  return t.tickets.tiers[key]
+}
 
 function SelectTicket() {
+  const { lang, app: t } = useLanguage()
   const { eventId } = useParams()
   const navigate = useNavigate()
 
-  const event = eventId ? getEventById(eventId) : undefined
+  const rawEvent = eventId ? getEventById(eventId) : undefined
+  const event = rawEvent ? localizeEvent(rawEvent, lang) : undefined
 
   const [selected, setSelected] = useState(TICKET_TIERS[0]?.id)
 
@@ -25,7 +35,7 @@ function SelectTicket() {
             </span>
 
             <h1 className="mt-4 text-2xl font-bold text-on-surface">
-              Event not found
+              {t.tickets.notFound}
             </h1>
 
             <Link
@@ -35,7 +45,7 @@ function SelectTicket() {
               <span className="material-symbols-outlined text-[18px]">
                 arrow_back
               </span>
-              Browse events
+              {t.tickets.browseEvents}
             </Link>
           </div>
         </main>
@@ -81,7 +91,7 @@ function SelectTicket() {
               arrow_back
             </span>
 
-            Back to event
+            {t.tickets.backToEvent}
           </Link>
 
           {/* HEADER */}
@@ -102,20 +112,20 @@ function SelectTicket() {
                   text-on-primary-container
                 "
               >
-                Step 1 of 2
+                {t.tickets.step1}
               </span>
 
               <span className="text-sm text-on-surface-variant">
-                Choose your ticket
+                {t.tickets.chooseTicket}
               </span>
             </div>
 
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-on-surface">
-              Select your ticket
+              {t.tickets.selectTitle}
             </h1>
 
             <p className="mt-4 text-base leading-7 text-on-surface-variant">
-              Choose the ticket that works best for you.
+              {t.tickets.selectSubtitle}
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-3 text-sm text-on-surface-variant">
@@ -141,18 +151,19 @@ function SelectTicket() {
 
               <div className="mb-4">
                 <h2 className="text-xl font-bold text-on-surface">
-                  Available tickets
+                  {t.tickets.availableTickets}
                 </h2>
 
                 <p className="mt-1 text-sm text-on-surface-variant">
-                  Select one option to continue.
+                  {t.tickets.selectOne}
                 </p>
               </div>
 
               <div className="flex flex-col gap-4">
                 {TICKET_TIERS.map((tier) => {
-                  const price = ticketPrice(event.price, tier)
+                  const price = ticketPrice(rawEvent!.price, tier)
                   const isSelected = selected === tier.id
+                  const copy = tierCopy(tier.id, t)
 
                   return (
                     <button
@@ -220,7 +231,7 @@ function SelectTicket() {
                               }
                             `}
                           >
-                            {tier.name}
+                            {copy.name}
                           </h3>
 
                           {tier.badge && (
@@ -237,25 +248,23 @@ function SelectTicket() {
                                 text-on-primary-container
                               "
                             >
-                              {tier.badge}
+                              {t.tickets.popular}
                             </span>
                           )}
                         </div>
 
-                        {/* DESCRIPTION */}
                         <p className="mt-2 max-w-2xl text-sm leading-6 text-on-surface-variant">
-                          {tier.description}
+                          {copy.desc}
                         </p>
 
-                        {/* PRICE */}
                         <div className="mt-5 flex items-end gap-2">
                           <span className="text-2xl font-bold text-on-surface">
-                            {formatPrice(price)}
+                            {formatPriceI18n(price, t)}
                           </span>
 
                           {price === 0 && (
                             <span className="pb-1 text-xs font-medium text-on-surface-variant">
-                              Free entry
+                              {t.tickets.freeEntry}
                             </span>
                           )}
                         </div>
@@ -284,7 +293,7 @@ function SelectTicket() {
                 <div className="p-6 md:p-7">
                   <div className="flex items-center justify-between">
                     <h2 className="text-xl font-bold text-on-surface">
-                      Summary
+                      {t.tickets.summary}
                     </h2>
 
                     <span className="material-symbols-outlined text-primary">
@@ -293,7 +302,7 @@ function SelectTicket() {
                   </div>
 
                   <p className="mt-1 text-sm text-on-surface-variant">
-                    Your selected ticket
+                    {t.tickets.selectedTicket}
                   </p>
                 </div>
 
@@ -303,11 +312,11 @@ function SelectTicket() {
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-primary">
-                        Ticket
+                        {t.tickets.ticket}
                       </p>
 
                       <h3 className="mt-1 text-base font-bold text-on-surface">
-                        {selectedTier.name}
+                        {tierCopy(selectedTier.id, t).name}
                       </h3>
                     </div>
 
@@ -317,7 +326,7 @@ function SelectTicket() {
                   </div>
 
                   <p className="mt-3 text-sm leading-6 text-on-surface-variant">
-                    {selectedTier.description}
+                    {tierCopy(selectedTier.id, t).desc}
                   </p>
                 </div>
 
@@ -326,11 +335,11 @@ function SelectTicket() {
 
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-on-surface-variant">
-                      Total
+                      {t.tickets.total}
                     </span>
 
                     <span className="text-2xl font-bold text-on-surface">
-                      {formatPrice(selectedPrice)}
+                      {formatPriceI18n(selectedPrice, t)}
                     </span>
                   </div>
 
@@ -362,7 +371,7 @@ function SelectTicket() {
                       active:translate-y-0
                     "
                   >
-                    Continue to payment
+                    {t.tickets.continue}
 
                     <span className="material-symbols-outlined text-[18px]">
                       arrow_forward

@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { DayPicker } from 'react-day-picker'
 import 'react-day-picker/style.css'
+import { useLanguage } from '../i18n'
+import type { Lang } from '../i18n'
 
 type DatePickerProps = {
   selected?: Date
   onSelect: (date: Date | undefined) => void
 }
 
-function formatDate(date: Date) {
-  return date.toLocaleDateString('en-US', {
+function formatDate(date: Date, lang: Lang) {
+  return date.toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -19,6 +21,7 @@ function DatePicker({
   selected,
   onSelect,
 }: DatePickerProps) {
+  const { lang, app: t } = useLanguage()
   const [open, setOpen] = useState(false)
 
   const containerRef = useRef<HTMLDivElement>(null)
@@ -76,7 +79,7 @@ function DatePicker({
               : 'text-outline'
           }
         >
-          {selected ? formatDate(selected) : 'Any date'}
+          {selected ? formatDate(selected, lang) : t.event.anyDate}
         </span>
 
         <span

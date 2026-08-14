@@ -1,39 +1,5 @@
+import { useLanguage } from '../i18n'
 import { PageHeader, Panel, StatCardView, type StatCard } from './AdminUI'
-
-const STATS: StatCard[] = [
-  {
-    label: 'Total Users',
-    value: '142,893',
-    change: '12%',
-    icon: 'group',
-    iconBg: 'bg-primary-container/10',
-    iconColor: 'text-primary',
-  },
-  {
-    label: 'Total Organizers',
-    value: '3,450',
-    change: '8%',
-    icon: 'storefront',
-    iconBg: 'bg-tertiary-container/10',
-    iconColor: 'text-tertiary',
-  },
-  {
-    label: 'Active Events',
-    value: '12,045',
-    change: '24%',
-    icon: 'event_available',
-    iconBg: 'bg-primary/10',
-    iconColor: 'text-primary',
-  },
-  {
-    label: 'Total Revenue',
-    value: '$2.4M',
-    change: '18%',
-    icon: 'payments',
-    iconBg: 'bg-emerald-100',
-    iconColor: 'text-emerald-700',
-  },
-]
 
 type PendingApplication = {
   name: string
@@ -56,41 +22,75 @@ const PENDING_APPLICATIONS: PendingApplication[] = [
   },
 ]
 
-const SYSTEM_HEALTH = [
-  { label: 'API Latency', value: '45ms (Optimal)', valueColor: 'text-emerald-600', width: '20%', barColor: 'bg-emerald-500' },
-  { label: 'Database Load', value: '62%', valueColor: 'text-on-surface-variant', width: '62%', barColor: 'bg-primary' },
-  { label: 'Storage Capacity', value: '85% (Warning)', valueColor: 'text-tertiary', width: '85%', barColor: 'bg-tertiary' },
-]
-
 function AdminPanel() {
+  const { admin: t } = useLanguage()
+
+  const stats: StatCard[] = [
+    {
+      label: t.panel.totalUsers,
+      value: '142,893',
+      change: '12%',
+      icon: 'group',
+      iconBg: 'bg-primary-container/10',
+      iconColor: 'text-primary',
+    },
+    {
+      label: t.panel.totalOrganizers,
+      value: '3,450',
+      change: '8%',
+      icon: 'storefront',
+      iconBg: 'bg-tertiary-container/10',
+      iconColor: 'text-tertiary',
+    },
+    {
+      label: t.panel.activeEvents,
+      value: '12,045',
+      change: '24%',
+      icon: 'event_available',
+      iconBg: 'bg-primary/10',
+      iconColor: 'text-primary',
+    },
+    {
+      label: t.panel.totalRevenue,
+      value: '$2.4M',
+      change: '18%',
+      icon: 'payments',
+      iconBg: 'bg-emerald-100',
+      iconColor: 'text-emerald-700',
+    },
+  ]
+
+  const systemHealth = [
+    { label: t.panel.apiLatency, value: t.panel.apiLatencyValue, valueColor: 'text-emerald-600', width: '20%', barColor: 'bg-emerald-500' },
+    { label: t.panel.databaseLoad, value: '62%', valueColor: 'text-on-surface-variant', width: '62%', barColor: 'bg-primary' },
+    { label: t.panel.storageCapacity, value: t.panel.storageWarning, valueColor: 'text-tertiary', width: '85%', barColor: 'bg-tertiary' },
+  ]
+
   return (
     <>
-      <PageHeader title="Platform Overview" subtitle="Real-time metrics and administrative tasks.">
+      <PageHeader title={t.panel.title} subtitle={t.panel.subtitle}>
         <button
           type="button"
           className="px-4 py-2 bg-white border border-outline-variant rounded-lg font-label-md text-label-md text-on-surface hover:bg-surface-variant transition-colors flex items-center gap-2 shadow-sm"
         >
           <span className="material-symbols-outlined text-[20px]">download</span>
-          Export Data
+          {t.common.exportData}
         </button>
       </PageHeader>
 
-      {/* Stats Bento Grid */}
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
-        {STATS.map((stat) => (
+        {stats.map((stat) => (
           <StatCardView key={stat.label} stat={stat} />
         ))}
       </section>
 
-      {/* Complex Layout Section */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-gutter">
-        {/* Pending Applications & Reports */}
         <div className="xl:col-span-2 space-y-stack-xl">
           <Panel
-            title="Pending Applications"
+            title={t.panel.pendingApplications}
             action={
               <a className="font-label-md text-label-md text-primary hover:underline" href="#">
-                View All
+                {t.common.viewAll}
               </a>
             }
           >
@@ -115,10 +115,10 @@ function AdminPanel() {
                   </div>
                   <div className="flex gap-2">
                     <button type="button" className="px-3 py-1.5 border border-outline-variant rounded-lg font-label-sm text-label-sm text-on-surface hover:bg-surface-variant transition-colors">
-                      Deny
+                      {t.panel.deny}
                     </button>
                     <button type="button" className="px-3 py-1.5 bg-primary text-on-primary rounded-lg font-label-sm text-label-sm hover:bg-surface-tint transition-colors">
-                      Review
+                      {t.panel.review}
                     </button>
                   </div>
                 </div>
@@ -126,19 +126,19 @@ function AdminPanel() {
             </div>
           </Panel>
 
-          <Panel title="Recent Reports">
+          <Panel title={t.panel.recentReports}>
             <div className="p-stack-md">
               <div className="bg-error-container/20 border border-error-container rounded-xl p-4 flex gap-4">
                 <div className="mt-1">
                   <span className="material-symbols-outlined text-error">warning</span>
                 </div>
                 <div>
-                  <p className="font-label-md text-label-md text-on-surface font-bold">Suspicious Event Activity</p>
+                  <p className="font-label-md text-label-md text-on-surface font-bold">{t.panel.suspiciousActivity}</p>
                   <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
-                    "Global Crypto Summit 2024" has received 15 spam reports in the last hour. Requires immediate review.
+                    {t.panel.suspiciousDetail}
                   </p>
                   <button type="button" className="mt-3 font-label-sm text-label-sm text-error hover:underline">
-                    Take Action
+                    {t.panel.takeAction}
                   </button>
                 </div>
               </div>
@@ -146,12 +146,11 @@ function AdminPanel() {
           </Panel>
         </div>
 
-        {/* System Health */}
         <div className="xl:col-span-1 space-y-stack-xl">
           <section className="bg-white border border-outline-variant rounded-2xl shadow-sm p-stack-lg">
-            <h2 className="font-headline-md text-headline-md text-on-surface mb-6">System Health</h2>
+            <h2 className="font-headline-md text-headline-md text-on-surface mb-6">{t.panel.systemHealth}</h2>
             <div className="space-y-6">
-              {SYSTEM_HEALTH.map((metric) => (
+              {systemHealth.map((metric) => (
                 <div key={metric.label}>
                   <div className="flex justify-between items-center mb-2">
                     <span className="font-label-md text-label-md text-on-surface">{metric.label}</span>

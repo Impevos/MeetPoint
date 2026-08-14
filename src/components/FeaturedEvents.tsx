@@ -5,6 +5,7 @@ import { useMemo } from 'react'
 
 import EventCard from './EventCard'
 import { EVENTS } from '../data/events'
+import { useLanguage } from '../i18n'
 
 const cardVariants = [
   {
@@ -46,6 +47,7 @@ const cardVariants = [
 ]
 
 export default function FeaturedEvents() {
+  const { app: t } = useLanguage()
   const featuredEvents = useMemo(() => {
     const shuffled = [...EVENTS].sort(() => Math.random() - 0.5)
 
@@ -165,7 +167,7 @@ export default function FeaturedEvents() {
               ✦
             </motion.span>
 
-            Featured experiences
+            {t.landing.featuredBadge}
           </motion.div>
 
           <h2
@@ -180,7 +182,7 @@ export default function FeaturedEvents() {
               lg:text-6xl
             "
           >
-            Events worth
+            {t.landing.featuredTitleLine1}
             <br />
 
             <span
@@ -193,7 +195,7 @@ export default function FeaturedEvents() {
                 text-transparent
               "
             >
-              leaving home for.
+              {t.landing.featuredTitleHighlight}
             </span>
           </h2>
 
@@ -221,9 +223,7 @@ export default function FeaturedEvents() {
               sm:text-base
             "
           >
-            A few experiences worth adding to your calendar.
-            <br className="hidden sm:block" />
-            Maybe your next favorite event is already here.
+            {t.landing.featuredSubtitle}
           </motion.p>
         </motion.div>
 
@@ -476,7 +476,7 @@ export default function FeaturedEvents() {
               sm:text-xl
             "
           >
-            Your next experience might be closer than you think.
+            {t.landing.featuredBottomLine}
           </p>
 
           <Link
@@ -494,7 +494,7 @@ export default function FeaturedEvents() {
               hover:text-violet-700
             "
           >
-            Explore all events
+            {t.landing.exploreAll}
 
             <span className="material-symbols-outlined text-[17px]">
               arrow_forward

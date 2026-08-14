@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { BrowserQRCodeReader, type IScannerControls } from '@zxing/browser'
+import { useLanguage } from '../i18n'
 
 function QrScanner({ active, onDecode }: { active: boolean; onDecode: (text: string) => void }) {
+  const { worker: t } = useLanguage()
   const videoRef = useRef<HTMLVideoElement>(null)
   const controlsRef = useRef<IScannerControls | null>(null)
   const onDecodeRef = useRef(onDecode)
@@ -30,7 +32,7 @@ function QrScanner({ active, onDecode }: { active: boolean; onDecode: (text: str
         }
       })
       .catch(() => {
-        if (!cancelled) setError('Camera access denied or unavailable.')
+        if (!cancelled) setError(t.scanner.cameraError)
       })
 
     return () => {
@@ -38,7 +40,7 @@ function QrScanner({ active, onDecode }: { active: boolean; onDecode: (text: str
       controlsRef.current?.stop()
       controlsRef.current = null
     }
-  }, [active])
+  }, [active, t.scanner.cameraError])
 
   if (!active) return null
 

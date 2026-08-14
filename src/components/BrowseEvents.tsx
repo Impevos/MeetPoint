@@ -12,64 +12,11 @@ import {
   EVENT_CATEGORIES,
   type EventCategory,
 } from '../data/events'
+import { categoryLabel, localizeEvent, useLanguage } from '../i18n'
 
 type PriceFilter = 'all' | 'free' | 'paid'
 type DateFilter = 'any' | 'week' | 'month'
 type SortOption = 'popular' | 'date' | 'price'
-
-const PRICE_OPTIONS: {
-  value: PriceFilter
-  label: string
-}[] = [
-  {
-    value: 'all',
-    label: 'Any price',
-  },
-  {
-    value: 'free',
-    label: 'Free',
-  },
-  {
-    value: 'paid',
-    label: 'Paid',
-  },
-]
-
-const DATE_OPTIONS: {
-  value: DateFilter
-  label: string
-}[] = [
-  {
-    value: 'any',
-    label: 'Any date',
-  },
-  {
-    value: 'week',
-    label: 'Next 7 days',
-  },
-  {
-    value: 'month',
-    label: 'Next 30 days',
-  },
-]
-
-const SORT_OPTIONS: {
-  value: SortOption
-  label: string
-}[] = [
-  {
-    value: 'popular',
-    label: 'Most popular',
-  },
-  {
-    value: 'date',
-    label: 'Soonest',
-  },
-  {
-    value: 'price',
-    label: 'Lowest price',
-  },
-]
 
 const POPULAR_COUNT = 3
 
@@ -141,6 +88,38 @@ function FilterSection({
 }
 
 function BrowseEvents() {
+  const { lang, app: t } = useLanguage()
+
+  const priceOptions = useMemo(
+    () =>
+      [
+        { value: 'all' as const, label: t.browse.anyPrice },
+        { value: 'free' as const, label: t.browse.free },
+        { value: 'paid' as const, label: t.browse.paid },
+      ],
+    [t],
+  )
+
+  const dateOptions = useMemo(
+    () =>
+      [
+        { value: 'any' as const, label: t.browse.anyDate },
+        { value: 'week' as const, label: t.browse.next7 },
+        { value: 'month' as const, label: t.browse.next30 },
+      ],
+    [t],
+  )
+
+  const sortOptions = useMemo(
+    () =>
+      [
+        { value: 'popular' as const, label: t.browse.popular },
+        { value: 'date' as const, label: t.browse.soonest },
+        { value: 'price' as const, label: t.browse.lowestPrice },
+      ],
+    [t],
+  )
+
   // =========================================================
   // URL PARAMS
   // =========================================================
@@ -290,13 +269,14 @@ function BrowseEvents() {
       const filtered =
         EVENTS.filter(
           (event) => {
+            const localized = localizeEvent(event, lang)
             // -----------------------------------------------
             // SEARCH
             // -----------------------------------------------
 
             if (
               query &&
-              !`${event.title} ${event.description} ${event.category}`
+              !`${localized.title} ${localized.description} ${categoryLabel(event.category, t)}`
                 .toLowerCase()
                 .includes(query)
             ) {
@@ -309,7 +289,7 @@ function BrowseEvents() {
 
             if (
               locationQuery &&
-              !event.location
+              !localized.location
                 .toLowerCase()
                 .includes(
                   locationQuery,
@@ -448,6 +428,8 @@ function BrowseEvents() {
       dateRange,
       selectedDate,
       sort,
+      lang,
+      t,
     ])
 
   return (
@@ -524,7 +506,7 @@ function BrowseEvents() {
                   text-on-surface
                 "
               >
-                Browse Events
+                {t.browse.title}
               </motion.h1>
 
               <motion.p
@@ -546,10 +528,7 @@ function BrowseEvents() {
                   text-on-surface-variant
                 "
               >
-                Explore what's happening —
-                filter by category, date, and
-                location to find your next
-                experience.
+                {t.browse.exploreSubtitle}
               </motion.p>
             </div>
 
@@ -628,7 +607,7 @@ function BrowseEvents() {
                     font-body-md
                     h-full
                   "
-                  placeholder="Search events by name..."
+                  placeholder={t.browse.searchPlaceholder}
                   type="text"
                   value={search}
                   onChange={(event) =>
@@ -684,7 +663,7 @@ function BrowseEvents() {
                     font-body-md
                     h-full
                   "
-                  placeholder="Location"
+                  placeholder={t.browse.location}
                   type="text"
                   value={location}
                   onChange={(event) =>
@@ -835,7 +814,7 @@ function BrowseEvents() {
                       text-on-surface
                     "
                   >
-                    Filters
+                    {t.browse.filters}
                   </span>
                 </motion.div>
 
@@ -868,7 +847,7 @@ function BrowseEvents() {
                       hover:text-violet-800
                     "
                   >
-                    Clear all
+                    {t.browse.clearAll}
                   </motion.button>
                 )}
               </div>
@@ -877,7 +856,7 @@ function BrowseEvents() {
                   CATEGORY
               ================================================= */}
 
-              <FilterSection title="Category">
+              <FilterSection title={t.browse.category}>
                 {EVENT_CATEGORIES.map(
                   (
                     category,
@@ -968,7 +947,7 @@ function BrowseEvents() {
                         </span>
 
                         <span>
-                          {category}
+                          {categoryLabel(category, t)}
                         </span>
                       </motion.label>
                     )
@@ -980,8 +959,8 @@ function BrowseEvents() {
                   PRICE
               ================================================= */}
 
-              <FilterSection title="Price">
-                {PRICE_OPTIONS.map(
+              <FilterSection title={t.browse.price}>
+                {priceOptions.map(
                   (
                     option,
                     index,
@@ -1079,8 +1058,8 @@ function BrowseEvents() {
                   DATE
               ================================================= */}
 
-              <FilterSection title="Date">
-                {DATE_OPTIONS.map(
+              <FilterSection title={t.browse.date}>
+                {dateOptions.map(
                   (
                     option,
                     index,
@@ -1230,7 +1209,7 @@ function BrowseEvents() {
                         text-on-surface
                       "
                     >
-                      Popular right now
+                      {t.browse.popularRightNow}
                     </h2>
 
                     <p
@@ -1241,8 +1220,7 @@ function BrowseEvents() {
                         mt-1
                       "
                     >
-                      The events most people
-                      are booking this week.
+                      {t.browse.popularSubtitle}
                     </p>
                   </div>
 
@@ -1261,7 +1239,7 @@ function BrowseEvents() {
                       trending_up
                     </span>
 
-                    Trending
+                    {t.browse.trending}
                   </span>
                 </div>
 
@@ -1311,7 +1289,7 @@ function BrowseEvents() {
                       text-on-surface
                     "
                   >
-                    All events
+                    {t.browse.allEvents}
                   </h2>
 
                   <p
@@ -1323,11 +1301,10 @@ function BrowseEvents() {
                     "
                   >
                     {visibleEvents.length}{' '}
-                    {visibleEvents.length ===
-                    1
-                      ? 'event'
-                      : 'events'}{' '}
-                    found
+                    {visibleEvents.length === 1
+                      ? t.browse.eventOne
+                      : t.browse.eventMany}{' '}
+                    {t.browse.found}
                   </p>
                 </div>
 
@@ -1341,7 +1318,7 @@ function BrowseEvents() {
                     text-on-surface-variant
                   "
                 >
-                  Sort by
+                  {t.browse.sortBy}
 
                   <select
                     value={sort}
@@ -1366,7 +1343,7 @@ function BrowseEvents() {
                       focus:ring-primary
                     "
                   >
-                    {SORT_OPTIONS.map(
+                    {sortOptions.map(
                       (option) => (
                         <option
                           key={
@@ -1441,8 +1418,7 @@ function BrowseEvents() {
                       text-on-surface
                     "
                   >
-                    No events match your
-                    filters
+                    {t.browse.noMatch}
                   </h3>
 
                   <p
@@ -1453,10 +1429,7 @@ function BrowseEvents() {
                       max-w-sm
                     "
                   >
-                    Try widening your search
-                    — remove a category or
-                    switch the date range
-                    back to any date.
+                    {t.browse.noMatchHint}
                   </p>
 
                   <button
@@ -1477,7 +1450,7 @@ function BrowseEvents() {
                       transition-all
                     "
                   >
-                    Clear all filters
+                    {t.browse.clearAllFilters}
                   </button>
                 </div>
               )}

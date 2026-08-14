@@ -2,8 +2,11 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { LogoMark } from "./Logo";
+import { LanguageToggle, ThemeToggle } from "./TopNavBar";
+import { useLanguage } from "../i18n";
 
 export default function ResetPassword() {
+  const { app: t } = useLanguage();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
@@ -22,17 +25,17 @@ export default function ResetPassword() {
     setMessage("");
 
     if (!password || !confirmPassword) {
-      setError("Please fill in all fields.");
+      setError(t.auth.fillAll);
       return;
     }
 
     if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
+      setError(t.auth.passwordShort);
       return;
     }
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+      setError(t.auth.passwordsNoMatch);
       return;
     }
 
@@ -45,11 +48,11 @@ export default function ResetPassword() {
     setLoading(false);
 
     if (error) {
-      setError("Something went wrong. Please try again.");
+      setError(t.auth.updateError);
       return;
     }
 
-    setMessage("Password updated successfully!");
+    setMessage(t.auth.passwordUpdatedSuccess);
 
     setTimeout(() => {
       navigate("/login");
@@ -58,52 +61,43 @@ export default function ResetPassword() {
 
   return (
     <div className="min-h-screen bg-slate-50 lg:grid lg:grid-cols-2">
-      {/* =====================================================
-          LEFT SIDE — EVENT VISUAL
-      ====================================================== */}
-
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-end p-4 sm:p-6">
+        <div className="pointer-events-auto flex items-center gap-2">
+          <LanguageToggle />
+          <ThemeToggle />
+        </div>
+      </div>
       <div className="relative hidden min-h-screen overflow-hidden lg:block">
         <img
           src="https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1600&q=90"
-          alt="People enjoying an event"
+          alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
 
-        {/* Soft overlay */}
         <div className="absolute inset-0 bg-slate-950/20" />
-
-        {/* Bottom gradient */}
         <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent" />
 
-        {/* Bottom content */}
         <div className="absolute inset-x-0 bottom-0 p-10 xl:p-14">
           <div className="max-w-xl">
             <span className="mb-4 block text-xs font-bold uppercase tracking-[0.15em] text-white/80">
-              DISCOVER · CONNECT · EXPERIENCE
+              {t.auth.signUpHeroBadge}
             </span>
 
             <h1 className="text-4xl font-bold leading-tight tracking-tight text-white xl:text-5xl">
-              Find your next
+              {t.auth.signUpHeroLine1}
               <br />
-              <span className="text-violet-200">experience.</span>
+              <span className="text-violet-200">{t.auth.signUpHeroHighlight}.</span>
             </h1>
 
             <p className="mt-5 max-w-md text-[15px] leading-7 text-white/75">
-              Discover events that match your interests, connect with new
-              people, and make every experience memorable.
+              {t.auth.authHeroDesc}
             </p>
           </div>
         </div>
       </div>
 
-      {/* =====================================================
-          RIGHT SIDE — RESET PASSWORD
-      ====================================================== */}
-
       <div className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-10 sm:px-10 lg:px-12 xl:px-20">
         <div className="w-full max-w-md">
-          {/* BRAND */}
-
           <div className="mb-10 flex items-center gap-3">
             <div
               className="
@@ -127,23 +121,19 @@ export default function ResetPassword() {
             </span>
           </div>
 
-          {/* HEADER */}
-
           <div className="mb-8">
             <span className="mb-3 block text-xs font-bold uppercase tracking-[0.15em] text-violet-600">
-              ACCOUNT SECURITY
+              {t.auth.accountSecurity}
             </span>
 
             <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-              Create a new password
+              {t.auth.resetPageTitle}
             </h2>
 
             <p className="mt-2 text-sm leading-6 text-slate-500">
-              Enter your new password below to secure your MeetPoint account.
+              {t.auth.resetPageSubtitle}
             </p>
           </div>
-
-          {/* FORM */}
 
           <form
             onSubmit={(e) => {
@@ -152,14 +142,12 @@ export default function ResetPassword() {
             }}
             className="space-y-5"
           >
-            {/* NEW PASSWORD */}
-
             <div>
               <label
                 htmlFor="password"
                 className="mb-2 block text-sm font-semibold text-slate-900"
               >
-                New Password
+                {t.auth.newPassword}
               </label>
 
               <div className="relative">
@@ -197,7 +185,7 @@ export default function ResetPassword() {
                     setShowPassword((current) => !current)
                   }
                   aria-label={
-                    showPassword ? "Hide password" : "Show password"
+                    showPassword ? t.auth.hidePassword : t.auth.showPassword
                   }
                   className="
                     absolute
@@ -224,14 +212,12 @@ export default function ResetPassword() {
               </div>
             </div>
 
-            {/* CONFIRM PASSWORD */}
-
             <div>
               <label
                 htmlFor="confirmPassword"
                 className="mb-2 block text-sm font-semibold text-slate-900"
               >
-                Confirm Password
+                {t.auth.confirmPassword}
               </label>
 
               <div className="relative">
@@ -276,8 +262,8 @@ export default function ResetPassword() {
                   }
                   aria-label={
                     showConfirmPassword
-                      ? "Hide password"
-                      : "Show password"
+                      ? t.auth.hidePassword
+                      : t.auth.showPassword
                   }
                   className="
                     absolute
@@ -306,19 +292,15 @@ export default function ResetPassword() {
               </div>
             </div>
 
-            {/* PASSWORD INFO */}
-
             <div className="flex items-start gap-2 rounded-xl bg-slate-100 px-4 py-3">
               <span className="material-symbols-outlined mt-0.5 text-[18px] text-violet-600">
                 lock
               </span>
 
               <p className="text-xs leading-5 text-slate-500">
-                Your password must contain at least 6 characters.
+                {t.auth.passwordHint}
               </p>
             </div>
-
-            {/* ERROR */}
 
             {error && (
               <div
@@ -344,8 +326,6 @@ export default function ResetPassword() {
               </div>
             )}
 
-            {/* SUCCESS */}
-
             {message && (
               <div
                 className="
@@ -369,8 +349,6 @@ export default function ResetPassword() {
                 </p>
               </div>
             )}
-
-            {/* UPDATE BUTTON */}
 
             <button
               type="submit"
@@ -407,11 +385,11 @@ export default function ResetPassword() {
                     progress_activity
                   </span>
 
-                  Updating...
+                  {t.auth.updating}
                 </>
               ) : (
                 <>
-                  Update Password
+                  {t.auth.updatePassword}
 
                   <span className="material-symbols-outlined text-[18px] transition-transform duration-300 group-hover:translate-x-1">
                     arrow_forward
@@ -420,8 +398,6 @@ export default function ResetPassword() {
               )}
             </button>
           </form>
-
-          {/* BACK TO LOGIN */}
 
           <div className="mt-8 border-t border-slate-200 pt-6 text-center">
             <button
@@ -443,15 +419,13 @@ export default function ResetPassword() {
                 arrow_back
               </span>
 
-              Back to Login
+              {t.auth.backToLogin}
             </button>
           </div>
 
-          {/* MOBILE FOOTER */}
-
           <div className="mt-10 text-center lg:hidden">
             <p className="text-xs text-slate-400">
-              MeetPoint · Discover your next experience
+              {t.auth.mobileFooter}
             </p>
           </div>
         </div>

@@ -4,11 +4,14 @@ import { supabase } from "../lib/supabase";
 import { getWorkerByEmail } from "../data/workers";
 import { ADMIN_AUTH_KEY, WORKER_AUTH_KEY } from "../lib/session";
 import { LogoMark } from "./Logo";
+import { LanguageToggle, ThemeToggle } from "./TopNavBar";
+import { useLanguage } from "../i18n";
 
 const ADMIN_USERNAME = "admin";
 const ADMIN_PASSWORD = "admin";
 
 export default function Login() {
+  const { app: t } = useLanguage();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -31,7 +34,7 @@ export default function Login() {
     setError("");
 
     if (!email || !password) {
-      setError("Please fill in both email and password.");
+      setError(t.auth.fillBoth);
       return;
     }
 
@@ -55,9 +58,7 @@ export default function Login() {
 
     if (worker && worker.accessCode === password) {
       if (worker.status === "Passive") {
-        setError(
-          "This worker account is no longer active. Contact an admin.",
-        );
+        setError(t.auth.workerInactive);
 
         setLoading(false);
         return;
@@ -81,7 +82,7 @@ export default function Login() {
     setLoading(false);
 
     if (error) {
-      setError("Invalid email or password. Please try again.");
+      setError(t.auth.invalidCredentials);
       return;
     }
 
@@ -90,6 +91,12 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-slate-50 lg:grid lg:grid-cols-2">
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-end p-4 sm:p-6">
+        <div className="pointer-events-auto flex items-center gap-2">
+          <LanguageToggle />
+          <ThemeToggle />
+        </div>
+      </div>
       {/* =====================================================
           LEFT SIDE — EVENT VISUAL
       ====================================================== */}
@@ -159,10 +166,8 @@ export default function Login() {
                 text-white/80
               "
             >
-              DISCOVER · CONNECT · EXPERIENCE
+              {t.intro.footer}
             </span>
-
-            {/* Main heading */}
 
             <h1
               className="
@@ -174,15 +179,8 @@ export default function Login() {
                 xl:text-5xl
               "
             >
-              Find your next
-              <br />
-
-              <span className="text-violet-200">
-                experience.
-              </span>
+              {t.auth.loginTagline}
             </h1>
-
-            {/* Description */}
 
             <p
               className="
@@ -193,9 +191,7 @@ export default function Login() {
                 text-white/75
               "
             >
-              Discover events that match your interests,
-              connect with new people, and make every
-              experience memorable.
+              {t.auth.loginHeroDesc}
             </p>
           </div>
         </div>
@@ -254,7 +250,7 @@ export default function Login() {
                 arrow_back
               </span>
 
-              Back to Home
+              {t.auth.backHome}
             </button>
           </div>
 
@@ -308,7 +304,7 @@ export default function Login() {
                 text-violet-600
               "
             >
-              WELCOME BACK
+              {t.auth.welcomeBack}
             </span>
 
             <h2
@@ -319,7 +315,7 @@ export default function Login() {
                 text-slate-900
               "
             >
-              Sign in to your account
+              {t.auth.signInTitle}
             </h2>
 
             <p
@@ -330,8 +326,7 @@ export default function Login() {
                 text-slate-500
               "
             >
-              Continue discovering events and connecting
-              with your community.
+              {t.auth.signInSubtitle}
             </p>
           </div>
 
@@ -356,7 +351,7 @@ export default function Login() {
                   text-slate-900
                 "
               >
-                Email or Username
+                {t.auth.emailOrUser}
               </label>
 
               <input
@@ -400,7 +395,7 @@ export default function Login() {
                     text-slate-900
                   "
                 >
-                  Password
+                  {t.auth.password}
                 </label>
 
                 <button
@@ -414,7 +409,7 @@ export default function Login() {
                     hover:text-violet-700
                   "
                 >
-                  Forgot password?
+                  {t.auth.forgotPassword}
                 </button>
               </div>
 
@@ -454,8 +449,8 @@ export default function Login() {
                   }
                   aria-label={
                     showPassword
-                      ? "Hide password"
-                      : "Show password"
+                      ? t.auth.hidePassword
+                      : t.auth.showPassword
                   }
                   className="
                     absolute
@@ -566,11 +561,11 @@ export default function Login() {
                     progress_activity
                   </span>
 
-                  Please wait...
+                  {t.auth.pleaseWait}
                 </>
               ) : (
                 <>
-                  Login
+                  {t.auth.login}
 
                   <span
                     className="
@@ -604,7 +599,7 @@ export default function Login() {
                 text-slate-400
               "
             >
-              or
+              {t.auth.or}
             </span>
 
             <div className="h-px flex-1 bg-slate-200" />
@@ -616,7 +611,7 @@ export default function Login() {
 
           <div className="text-center">
             <p className="text-sm text-slate-500">
-              Don't have an account?
+              {t.auth.noAccount}
             </p>
 
             <button
@@ -634,7 +629,7 @@ export default function Login() {
                 hover:text-violet-700
               "
             >
-              Create an account
+              {t.auth.createAccount}
 
               <span
                 className="
@@ -651,7 +646,7 @@ export default function Login() {
 
           <div className="mt-10 text-center lg:hidden">
             <p className="text-xs text-slate-400">
-              MeetPoint · Discover your next experience
+              {t.auth.mobileFooter}
             </p>
           </div>
         </div>

@@ -1,10 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
-  BUDGET_CHOICES,
-  MOOD_CHOICES,
-  TIMING_CHOICES,
-  moodReply,
   suggestEvents,
   type Answers,
   type Budget,
@@ -12,7 +8,16 @@ import {
   type Mood,
   type Timing,
 } from '../data/assistant'
-import { formatPrice, type EventItem } from '../data/events'
+import { type EventItem } from '../data/events'
+import {
+  formatPriceI18n,
+  getBudgetChoices,
+  getMoodChoices,
+  getTimingChoices,
+  localizeEvent,
+  moodReplyLocalized,
+  useLanguage,
+} from '../i18n'
 
 /** Asistanın anlamlı olmadığı bölümler: yönetim, çalışan ve hesap ekranları */
 const HIDDEN_PREFIXES = [
@@ -34,9 +39,10 @@ type Message = {
   events?: EventItem[]
 }
 
-const GREETING = 'Hi! Tell me how your day is going and I will suggest an event. How are you feeling?'
-
 function EventCardMini({ event }: { event: EventItem }) {
+  const { lang, app: t } = useLanguage()
+  const localized = localizeEvent(event, lang)
+
   return (
     <Link
       to={`/events/${event.id}`}
@@ -44,14 +50,14 @@ function EventCardMini({ event }: { event: EventItem }) {
     >
       <div
         className="w-12 h-12 rounded-lg bg-surface-variant bg-cover bg-center shrink-0"
-        style={{ backgroundImage: `url('${event.image}')` }}
+        style={{ backgroundImage: `url('${localized.image}')` }}
       />
       <div className="min-w-0 flex-1">
         <p className="font-label-md text-label-md text-on-surface truncate group-hover:text-primary transition-colors">
-          {event.title}
+          {localized.title}
         </p>
         <p className="font-body-sm text-body-sm text-on-surface-variant truncate">
-          {event.date} · {event.location} · {formatPrice(event.price)}
+          {localized.date} · {localized.location} · {formatPriceI18n(localized.price, t)}
         </p>
       </div>
       <span className="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">
@@ -63,10 +69,21 @@ function EventCardMini({ event }: { event: EventItem }) {
 
 function EventAssistant() {
   const { pathname } = useLocation()
+  const { lang, assistant } = useLanguage()
   const [open, setOpen] = useState(false)
-  const [messages, setMessages] = useState<Message[]>([{ id: 0, from: 'bot', text: GREETING }])
+  const [messages, setMessages] = useState<Message[]>([])
   const [answers, setAnswers] = useState<Answers>({})
+
+  useEffect(() => {
+    setMessages([{ id: 0, from: 'bot', text: assistant.greeting }])
+    setAnswers({})
+  }, [lang, assistant.greeting])
+
   if (HIDDEN_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return null
+
+  const moodChoices = getMoodChoices(assistant)
+  const budgetChoices = getBudgetChoices(assistant)
+  const timingChoices = getTimingChoices(assistant)
 
   function push(...items: Omit<Message, 'id'>[]) {
     setMessages((current) => {
@@ -79,14 +96,14 @@ function EventAssistant() {
     setAnswers({ mood: choice.value })
     push(
       { from: 'user', text: choice.label },
-      { from: 'bot', text: moodReply(choice.value) },
-      { from: 'bot', text: 'Does the ticket price matter?' },
+      { from: 'bot', text: moodReplyLocalized(choice.value, assistant) },
+      { from: 'bot', text: assistant.budgetQuestion },
     )
   }
 
   function handleBudget(choice: Choice<Budget>) {
     setAnswers((current) => ({ ...current, budget: choice.value }))
-    push({ from: 'user', text: choice.label }, { from: 'bot', text: 'And when are you free?' })
+    push({ from: 'user', text: choice.label }, { from: 'bot', text: assistant.timingQuestion })
   }
 
   function handleTiming(choice: Choice<Timing>) {
@@ -99,9 +116,7 @@ function EventAssistant() {
       { from: 'user', text: choice.label },
       {
         from: 'bot',
-        text: relaxed
-          ? 'Nothing matched all three, so here are the closest ones by mood:'
-          : 'Here is what I would go to:',
+        text: relaxed ? assistant.suggestRelaxed : assistant.suggestExact,
         events,
       },
     )
@@ -109,7 +124,7 @@ function EventAssistant() {
 
   function reset() {
     setAnswers({})
-    setMessages([{ id: 0, from: 'bot', text: GREETING }])
+    setMessages([{ id: 0, from: 'bot', text: assistant.greeting }])
   }
 
   const step = answers.mood === undefined ? 'mood' : answers.budget === undefined ? 'budget' : answers.timing === undefined ? 'timing' : 'done'
@@ -119,7 +134,7 @@ function EventAssistant() {
       <button
         type="button"
         onClick={() => setOpen((wasOpen) => !wasOpen)}
-        aria-label={open ? 'Close event assistant' : 'Open event assistant'}
+        aria-label={open ? assistant.close : assistant.open}
         aria-expanded={open}
         className="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-primary text-on-primary shadow-modal flex items-center justify-center hover:shadow-lifted transition-shadow"
       >
@@ -135,7 +150,7 @@ function EventAssistant() {
               <span className="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">
                 auto_awesome
               </span>
-              <span className="font-label-md text-label-md text-on-surface">Event assistant</span>
+              <span className="font-label-md text-label-md text-on-surface">{assistant.title}</span>
             </div>
             {step === 'done' && (
               <button
@@ -143,7 +158,7 @@ function EventAssistant() {
                 onClick={reset}
                 className="font-label-md text-label-md text-primary hover:underline"
               >
-                Start over
+                {assistant.startOver}
               </button>
             )}
           </div>
@@ -177,15 +192,15 @@ function EventAssistant() {
           {step !== 'done' && (
             <div className="border-t border-outline-variant p-3 flex flex-wrap gap-2 bg-surface-container-low">
               {step === 'mood' &&
-                MOOD_CHOICES.map((choice) => (
+                moodChoices.map((choice) => (
                   <ChoiceButton key={choice.value} choice={choice} onSelect={() => handleMood(choice)} />
                 ))}
               {step === 'budget' &&
-                BUDGET_CHOICES.map((choice) => (
+                budgetChoices.map((choice) => (
                   <ChoiceButton key={choice.value} choice={choice} onSelect={() => handleBudget(choice)} />
                 ))}
               {step === 'timing' &&
-                TIMING_CHOICES.map((choice) => (
+                timingChoices.map((choice) => (
                   <ChoiceButton key={choice.value} choice={choice} onSelect={() => handleTiming(choice)} />
                 ))}
             </div>
@@ -198,7 +213,7 @@ function EventAssistant() {
                 onClick={() => setOpen(false)}
                 className="flex items-center justify-center gap-1 h-10 rounded-xl border border-primary text-primary font-label-md text-label-md hover:bg-primary/5 transition-colors"
               >
-                Browse all events
+                {assistant.browseAll}
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   arrow_forward
                 </span>

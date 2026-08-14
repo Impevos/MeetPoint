@@ -2,11 +2,17 @@ import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import CapacityMeter from './CapacityMeter'
 import {
-  formatAttendees,
-  formatPrice,
   type EventCategory,
   type EventItem,
 } from '../data/events'
+import { useLanguage } from '../i18n'
+import {
+  categoryLabel,
+  formatAttending,
+  formatPriceI18n,
+  highlightLabel,
+  localizeEvent,
+} from '../i18n'
 
 type EventCardProps = {
   event: EventItem
@@ -52,6 +58,8 @@ export default function EventCard({
   large = false,
   showAttendees = false,
 }: EventCardProps) {
+  const { lang, app: t } = useLanguage()
+  const localized = localizeEvent(event, lang)
   const categoryStyle = CATEGORY_STYLES[event.category]
 
   return (
@@ -240,7 +248,7 @@ export default function EventCard({
                 {categoryStyle.icon}
               </motion.span>
 
-              {event.category}
+              {categoryLabel(event.category, t)}
             </motion.span>
           </div>
 
@@ -302,7 +310,7 @@ export default function EventCard({
                   ✦
                 </motion.span>
 
-                {event.highlight}
+                {highlightLabel(localized.highlight, t)}
               </span>
             </motion.div>
           )}
@@ -351,7 +359,7 @@ export default function EventCard({
                   calendar_month
                 </motion.span>
 
-                {event.date}
+                {localized.date}
               </div>
             </motion.div>
 
@@ -379,7 +387,7 @@ export default function EventCard({
                 y: -2,
               }}
             >
-              {formatPrice(event.price)}
+              {formatPriceI18n(event.price, t)}
             </motion.span>
           </div>
         </div>
@@ -411,7 +419,7 @@ export default function EventCard({
                 duration: 0.5,
               }}
             >
-              {event.title}
+              {localized.title}
             </motion.h3>
 
             <motion.div
@@ -475,7 +483,7 @@ export default function EventCard({
               duration: 0.5,
             }}
           >
-            {event.description}
+            {localized.description}
           </motion.p>
 
           {/* Details */}
@@ -508,7 +516,7 @@ export default function EventCard({
               </motion.span>
 
               <span className="truncate">
-                {event.location}
+                {localized.location}
               </span>
             </motion.div>
 
@@ -540,7 +548,7 @@ export default function EventCard({
               </motion.span>
 
               <span className="truncate">
-                {event.time}
+                {localized.time}
               </span>
             </motion.div>
           </div>
@@ -578,7 +586,7 @@ export default function EventCard({
                 </motion.span>
 
                 <span>
-                  {formatAttendees(event.attendees)} attending
+                  {formatAttending(event.attendees, t)}
                 </span>
               </div>
             ) : (
@@ -592,7 +600,7 @@ export default function EventCard({
                   place
                 </motion.span>
 
-                <span>{event.venue}</span>
+                <span>{localized.venue}</span>
               </div>
             )}
           </motion.div>

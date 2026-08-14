@@ -2,8 +2,11 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { LogoMark } from "./Logo";
+import { LanguageToggle, ThemeToggle } from "./TopNavBar";
+import { useLanguage } from "../i18n";
 
 export default function ForgotPassword() {
+  const { app: t } = useLanguage();
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -16,14 +19,14 @@ export default function ForgotPassword() {
     setMessage("");
 
     if (!email) {
-      setError("Please enter your email address.");
+      setError(t.auth.enterEmail);
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(email)) {
-      setError("Please enter a valid email address.");
+      setError(t.auth.invalidEmail);
       return;
     }
 
@@ -39,9 +42,7 @@ export default function ForgotPassword() {
       console.log(error);
 
       if (error.message.toLowerCase().includes("rate limit")) {
-        setError(
-          "Too many reset requests. Please wait a few minutes and try again.",
-        );
+        setError(t.auth.rateLimit);
       } else {
         setError(error.message);
       }
@@ -49,59 +50,48 @@ export default function ForgotPassword() {
       return;
     }
 
-    setMessage(
-      "If an account exists for this email, a password reset link has been sent.",
-    );
+    setMessage(t.auth.resetSent);
   }
 
   return (
     <div className="min-h-screen bg-slate-50 lg:grid lg:grid-cols-2">
-      {/* =====================================================
-          LEFT SIDE — EVENT VISUAL
-      ====================================================== */}
-
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-end p-4 sm:p-6">
+        <div className="pointer-events-auto flex items-center gap-2">
+          <LanguageToggle />
+          <ThemeToggle />
+        </div>
+      </div>
       <div className="relative hidden min-h-screen overflow-hidden lg:block">
         <img
           src="https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1600&q=90"
-          alt="People enjoying an event"
+          alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
 
-        {/* Soft overlay */}
         <div className="absolute inset-0 bg-slate-950/20" />
-
-        {/* Bottom gradient */}
         <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent" />
 
-        {/* Bottom content */}
         <div className="absolute inset-x-0 bottom-0 p-10 xl:p-14">
           <div className="max-w-xl">
             <span className="mb-4 block text-xs font-bold uppercase tracking-[0.15em] text-white/80">
-              DISCOVER · CONNECT · EXPERIENCE
+              {t.auth.signUpHeroBadge}
             </span>
 
             <h1 className="text-4xl font-bold leading-tight tracking-tight text-white xl:text-5xl">
-              Find your next
+              {t.auth.signUpHeroLine1}
               <br />
-              <span className="text-violet-200">experience.</span>
+              <span className="text-violet-200">{t.auth.signUpHeroHighlight}.</span>
             </h1>
 
             <p className="mt-5 max-w-md text-[15px] leading-7 text-white/75">
-              Discover events that match your interests, connect with new
-              people, and make every experience memorable.
+              {t.auth.authHeroDesc}
             </p>
           </div>
         </div>
       </div>
 
-      {/* =====================================================
-          RIGHT SIDE — FORGOT PASSWORD
-      ====================================================== */}
-
       <div className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-10 sm:px-10 lg:px-12 xl:px-20">
         <div className="w-full max-w-md">
-          {/* BRAND */}
-
           <div className="mb-10 flex items-center gap-3">
             <div
               className="
@@ -125,24 +115,19 @@ export default function ForgotPassword() {
             </span>
           </div>
 
-          {/* HEADER */}
-
           <div className="mb-8">
             <span className="mb-3 block text-xs font-bold uppercase tracking-[0.15em] text-violet-600">
-              ACCOUNT RECOVERY
+              {t.auth.accountRecovery}
             </span>
 
             <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-              Forgot your password?
+              {t.auth.forgotPageTitle}
             </h2>
 
             <p className="mt-2 text-sm leading-6 text-slate-500">
-              Enter your email address and we&apos;ll send you a link to reset
-              your password.
+              {t.auth.forgotPageSubtitle}
             </p>
           </div>
-
-          {/* FORM */}
 
           <form
             onSubmit={(e) => {
@@ -151,14 +136,12 @@ export default function ForgotPassword() {
             }}
             className="space-y-5"
           >
-            {/* EMAIL */}
-
             <div>
               <label
                 htmlFor="email"
                 className="mb-2 block text-sm font-semibold text-slate-900"
               >
-                Email
+                {t.auth.email}
               </label>
 
               <input
@@ -189,8 +172,6 @@ export default function ForgotPassword() {
               />
             </div>
 
-            {/* ERROR */}
-
             {error && (
               <div
                 className="
@@ -212,8 +193,6 @@ export default function ForgotPassword() {
                 <p className="text-sm leading-5 text-red-600">{error}</p>
               </div>
             )}
-
-            {/* SUCCESS */}
 
             {message && (
               <div
@@ -238,8 +217,6 @@ export default function ForgotPassword() {
                 </p>
               </div>
             )}
-
-            {/* RESET BUTTON */}
 
             <button
               type="submit"
@@ -276,11 +253,11 @@ export default function ForgotPassword() {
                     progress_activity
                   </span>
 
-                  Sending...
+                  {t.auth.sending}
                 </>
               ) : (
                 <>
-                  Send Reset Link
+                  {t.auth.sendResetLink}
 
                   <span className="material-symbols-outlined text-[18px] transition-transform duration-300 group-hover:translate-x-1">
                     arrow_forward
@@ -289,8 +266,6 @@ export default function ForgotPassword() {
               )}
             </button>
           </form>
-
-          {/* BACK TO LOGIN */}
 
           <div className="mt-8 border-t border-slate-200 pt-6 text-center">
             <button
@@ -312,15 +287,13 @@ export default function ForgotPassword() {
                 arrow_back
               </span>
 
-              Back to Login
+              {t.auth.backToLogin}
             </button>
           </div>
 
-          {/* MOBILE FOOTER */}
-
           <div className="mt-10 text-center lg:hidden">
             <p className="text-xs text-slate-400">
-              MeetPoint · Discover your next experience
+              {t.auth.mobileFooter}
             </p>
           </div>
         </div>

@@ -1,12 +1,14 @@
 import { motion } from 'motion/react'
 import { getCapacityInfo, type EventItem } from '../data/events'
+import { useLanguage } from '../i18n'
+import {
+  formatJoinedOf,
+  formatPercentFull,
+  formatSpotsLeft,
+} from '../i18n'
 
 type CapacityMeterProps = {
   event: EventItem
-  /**
-   * 'compact' kartlar için tek satırlık ince bir çubuk,
-   * 'full' detay sayfasındaki kenar çubuğu için sayıları da gösterir.
-   */
   variant?: 'compact' | 'full'
 }
 
@@ -16,20 +18,19 @@ function toneFor(isFull: boolean, almostFull: boolean) {
   return { bar: 'bg-violet-600', text: 'text-slate-500' }
 }
 
-function spotsLabel(spotsLeft: number) {
-  return `${spotsLeft} ${spotsLeft === 1 ? 'spot' : 'spots'} left`
-}
-
 export default function CapacityMeter({
   event,
   variant = 'compact',
 }: CapacityMeterProps) {
+  const { app: t } = useLanguage()
   const { spotsLeft, filledPercent, isFull, almostFull } =
     getCapacityInfo(event)
 
   const tone = toneFor(isFull, almostFull)
 
-  const status = isFull ? 'Sold out' : spotsLabel(spotsLeft)
+  const status = isFull
+    ? t.event.soldOut
+    : formatSpotsLeft(spotsLeft, t)
 
   const bar = (
     <div
@@ -44,13 +45,8 @@ export default function CapacityMeter({
       aria-valuenow={filledPercent}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-label={`${event.title} capacity: ${filledPercent}% full, ${status}`}
+      aria-label={`${event.title} ${filledPercent}%`}
     >
-      {/*
-        Kartı saran `motion.article` zaten görünür olunca beliriyor; çubuğun
-        ayrıca kendi görünürlüğünü beklemesine gerek yok. Detay sayfasındaki
-        çubuk da bu bileşene taşınmadan önce `animate` kullanıyordu.
-      */}
       <motion.div
         initial={{ width: 0 }}
         animate={{ width: `${filledPercent}%` }}
@@ -79,12 +75,10 @@ export default function CapacityMeter({
           "
         >
           <span className="text-slate-400">
-            {filledPercent}% full
+            {formatPercentFull(filledPercent, t)}
           </span>
 
-          <span className={tone.text}>
-            {status}
-          </span>
+          <span className={tone.text}>{status}</span>
         </div>
 
         {bar}
@@ -104,22 +98,18 @@ export default function CapacityMeter({
           text-slate-500
         "
       >
-        <span>
-          {event.attendees} of {event.capacity} joined
-        </span>
+        <span>{formatJoinedOf(event.attendees, event.capacity, t)}</span>
 
         <span className="font-bold text-slate-700">
           {filledPercent}%
         </span>
       </div>
 
-      <div className="mt-3">
-        {bar}
-      </div>
+      <div className="mt-3">{bar}</div>
 
       <div className="mt-3">
         <span className={`text-xs font-semibold ${tone.text}`}>
-          {isFull ? 'This event has reached its limit' : status}
+          {isFull ? t.event.capacityLimit : status}
         </span>
       </div>
     </div>
