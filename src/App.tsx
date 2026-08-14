@@ -35,14 +35,30 @@ import RequireAuth from './components/RequireAuth'
 import WorkerRoute from './components/WorkerRoute'
 import UserProfile from './components/UserProfile'
 import EventAssistant from './components/EventAssistant'
+import { loadEventsFromSupabase } from './data/events'
 
 function App() {
   const [showIntro, setShowIntro] = useState(true)
 
   useEffect(() => {
+    let minTimeElapsed = false
+    let eventsLoaded = false
+
+    function maybeHideIntro() {
+      if (minTimeElapsed && eventsLoaded) {
+        setShowIntro(false)
+      }
+    }
+
     const timer = window.setTimeout(() => {
-      setShowIntro(false)
+      minTimeElapsed = true
+      maybeHideIntro()
     }, 2300)
+
+    loadEventsFromSupabase().finally(() => {
+      eventsLoaded = true
+      maybeHideIntro()
+    })
 
     return () => {
       window.clearTimeout(timer)
