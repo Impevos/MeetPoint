@@ -9,12 +9,33 @@ export type CurrentWorker = {
 }
 
 /**
+ * Açık olan `useCurrentWorker` örnekleri. "Become a worker" sonrası kaydı
+ * yeniden çekmek için gerekiyor: navbar ile worker rotası hook'u ayrı ayrı
+ * çağırıyor, biri değişince diğerinin haberi olmuyordu.
+ */
+const listeners = new Set<() => void>()
+
+/** Worker kaydı değiştikten sonra çağrılır; tüm hook örnekleri veriyi tazeler. */
+export function refreshCurrentWorker() {
+  listeners.forEach((notify) => notify())
+}
+
+/**
  * Giriş yapmış kullanıcının `public.workers` kaydı — admin için `useIsAdmin`
  * ile aynı desen. `undefined` iken sonuç henüz gelmedi, `null` iken bu
  * hesabın bağlı bir worker kaydı yok.
  */
 export function useCurrentWorker(userId: string | undefined) {
   const [worker, setWorker] = useState<CurrentWorker | null | undefined>(undefined)
+  const [refreshCount, setRefreshCount] = useState(0)
+
+  useEffect(() => {
+    const notify = () => setRefreshCount((count) => count + 1)
+    listeners.add(notify)
+    return () => {
+      listeners.delete(notify)
+    }
+  }, [])
 
   useEffect(() => {
     if (!userId) {
@@ -37,7 +58,7 @@ export function useCurrentWorker(userId: string | undefined) {
     return () => {
       cancelled = true
     }
-  }, [userId])
+  }, [userId, refreshCount])
 
   return worker
 }
