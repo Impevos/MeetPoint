@@ -107,6 +107,9 @@ const EMPTY_FORM: EventForm = {
 }
 
 /** Turns a title into a slug matching the events table's id format, with a random suffix to dodge collisions. */
+/** Supabase Storage bucket'ı — paneldeki adla birebir aynı olmalı. */
+const EVENT_IMAGE_BUCKET = 'events-images'
+
 function slugify(title: string) {
   const base = title
     .toLowerCase()
@@ -376,12 +379,25 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
 
   async function handleImageUpload(file: File) {
     setImageUploadError('')
+
+    // Klasör adı etkinlik id'si. Düzenlemede id zaten var; yeni etkinlikte
+    // kaydederken kullanılacak slug'ın aynısı başlıktan türetiliyor, böylece
+    // görsel doğru klasöre düşüyor.
+    const eventId = editingId ?? slugify(form.title)
+
+    if (!eventId) {
+      setImageUploadError(t('organizerPanel.titleBeforeImage'))
+      return
+    }
+
     setUploadingImage(true)
 
     const ext = file.name.split('.').pop() || 'jpg'
-    const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+    // Yol: <etkinlik id>/<kullanıcı id>/<dosya> — ikinci parçanın kullanıcı
+    // id'si olması Storage politikasının şartı (bkz. 0015 migration).
+    const path = `${eventId}/${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
 
-    const { error } = await supabase.storage.from('event-images').upload(path, file)
+    const { error } = await supabase.storage.from(EVENT_IMAGE_BUCKET).upload(path, file)
     setUploadingImage(false)
 
     if (error) {
@@ -389,7 +405,7 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
       return
     }
 
-    const { data } = supabase.storage.from('event-images').getPublicUrl(path)
+    const { data } = supabase.storage.from(EVENT_IMAGE_BUCKET).getPublicUrl(path)
     setForm((f) => ({ ...f, image: data.publicUrl }))
   }
 
