@@ -71,6 +71,18 @@ export const WORKERS: WorkerAccount[] = [
     providedByOrganizer: 'Riverside Clay Studio',
     createdAt: 'Jun 20, 2026',
   },
+  {
+    id: 'w-5',
+    name: 'Test Worker',
+    email: 'w@gmail.com',
+    accessCode: '123456',
+    status: 'Active',
+    type: 'Staff',
+    assignedEventIds: ['global-dev-summit'],
+    unavailableDates: [],
+    temporary: false,
+    createdAt: 'Aug 14, 2026',
+  },
 ]
 
 export function getWorkerByEmail(email: string) {

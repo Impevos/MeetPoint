@@ -1,4 +1,5 @@
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import CapacityMeter from './CapacityMeter'
 import EventCountdown from './EventCountdown'
@@ -10,6 +11,7 @@ import {
   formatPrice,
   getCapacityInfo,
   getEventById,
+  loadEventsFromSupabase,
 } from '../data/events'
 
 function QuickInfo({
@@ -209,6 +211,22 @@ function EventNotFound() {
 function EventDetails() {
   const { eventId } = useParams()
   const navigate = useNavigate()
+
+  // App boot already fetched events once, but that cache can go stale — e.g.
+  // an organizer just published this event after the app already loaded.
+  const [, setRefreshTick] = useState(0)
+
+  useEffect(() => {
+    let cancelled = false
+
+    loadEventsFromSupabase().then(() => {
+      if (!cancelled) setRefreshTick((tick) => tick + 1)
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [eventId])
 
   const event = eventId
     ? getEventById(eventId)

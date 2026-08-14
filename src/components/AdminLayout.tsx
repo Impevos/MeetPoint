@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import Logo, { LogoMark } from './Logo'
 
 const NAV_ITEMS = [
@@ -75,7 +75,7 @@ function BottomLinks({ onLogout }: { onLogout: () => void }) {
 function SideNav({ onLogout }: { onLogout: () => void }) {
   return (
     <aside className="hidden lg:flex flex-col h-screen sticky top-0 p-stack-md bg-surface-lowest w-64 border-r border-outline-variant shrink-0">
-      <div className="flex items-center gap-3 mb-stack-xl px-2">
+      <Link to="/" aria-label="MeetPoint home" className="flex items-center gap-3 mb-stack-xl px-2">
         <div className="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center">
           <LogoMark className="w-6 h-6" />
         </div>
@@ -89,7 +89,7 @@ function SideNav({ onLogout }: { onLogout: () => void }) {
         Admin Workspace
       </p>
         </div>
-      </div>
+      </Link>
 
       <nav className="flex-1 flex flex-col gap-2">
         <NavItems />
@@ -106,7 +106,9 @@ function MobileNav({ onLogout }: { onLogout: () => void }) {
   return (
     <>
       <nav className="lg:hidden fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile h-16 bg-surface-lowest border-b border-outline-variant shadow-sm">
-        <Logo className="text-primary" />
+        <Link to="/" aria-label="MeetPoint home">
+          <Logo className="text-primary" />
+        </Link>
 
         <button
           type="button"

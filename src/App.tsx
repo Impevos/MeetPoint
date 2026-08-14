@@ -34,6 +34,7 @@ import OrganizerOnboarding from './components/OrganizerOnboarding'
 import RequireAuth from './components/RequireAuth'
 import WorkerRoute from './components/WorkerRoute'
 import UserProfile from './components/UserProfile'
+import OrganizerPanel from './components/OrganizerPanel'
 import EventAssistant from './components/EventAssistant'
 import { loadEventsFromSupabase } from './data/events'
 
@@ -131,6 +132,8 @@ function App() {
             <Route path="/events/:eventId/tickets" element={<SelectTicket />} />
 
             <Route path="/events/:eventId/payment" element={<PaymentInformation />} />
+
+            <Route path="/organizer" element={<OrganizerPanel />} />
           </Route>
 
           {/* =========================

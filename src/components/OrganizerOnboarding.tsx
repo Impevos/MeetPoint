@@ -326,7 +326,7 @@ export default function OrganizerOnboarding() {
 
     setLoading(true);
 
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -346,14 +346,31 @@ export default function OrganizerOnboarding() {
       },
     });
 
-    setLoading(false);
-
     if (error) {
+      setLoading(false);
       setError(error.message);
       return;
     }
 
-    navigate("/dashboard");
+    // Only possible when the project skips email confirmation — otherwise
+    // there's no session yet to satisfy the organizers table's insert policy.
+    if (data.session) {
+      const { error: organizerError } = await supabase.from("organizers").insert({
+        owner_id: data.user!.id,
+        name: organizationName.trim(),
+      });
+
+      if (organizerError) {
+        setLoading(false);
+        setError(
+          `Account created, but we couldn't set up your organizer profile: ${organizerError.message}`,
+        );
+        return;
+      }
+    }
+
+    setLoading(false);
+    navigate("/organizer");
   }
 
   return (

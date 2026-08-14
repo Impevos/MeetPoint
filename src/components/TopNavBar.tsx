@@ -6,6 +6,7 @@ import {
 } from 'react-router-dom'
 
 import { useAuth } from '../hooks/useAuth'
+import { useIsAdmin } from '../hooks/useIsAdmin'
 import { supabase } from '../lib/supabase'
 import { getWorkerById } from '../data/workers'
 
@@ -47,7 +48,6 @@ const INACTIVE_LINK = `
   hover:text-violet-700
 `
 
-const ADMIN_AUTH_KEY = 'meetpoint_admin_auth'
 const WORKER_AUTH_KEY = 'meetpoint_worker_auth'
 
 type PanelLink = {
@@ -560,6 +560,7 @@ function MobileAccount({
 
 function TopNavBar() {
   const { session, loading } = useAuth()
+  const isAdmin = useIsAdmin(session?.user.id)
 
   const [discoverOpen, setDiscoverOpen] =
     useState(false)
@@ -568,11 +569,6 @@ function TopNavBar() {
     useState(false)
 
   const navigate = useNavigate()
-
-  const isAdmin =
-    sessionStorage.getItem(
-      ADMIN_AUTH_KEY,
-    ) === 'true'
 
   const workerId =
     sessionStorage.getItem(
@@ -587,7 +583,7 @@ function TopNavBar() {
 
   let mobileAccount: React.ReactNode = null
 
-  if (isAdmin) {
+  if (!loading && session && isAdmin) {
     const adminLinks = [
       {
         to: '/admin',
@@ -596,11 +592,8 @@ function TopNavBar() {
       },
     ]
 
-    const logout = () => {
-      sessionStorage.removeItem(
-        ADMIN_AUTH_KEY,
-      )
-
+    const logout = async () => {
+      await supabase.auth.signOut()
       navigate('/')
     }
 
@@ -677,17 +670,12 @@ function TopNavBar() {
       session.user.user_metadata?.role ===
       'organizer'
 
-    const accountLinks = [
-      {
-        to: '/dashboard',
-        label: isOrganizer
-          ? 'Organizer Dashboard'
-          : 'Profile',
-        icon: isOrganizer
-          ? 'storefront'
-          : 'person',
-      },
-    ]
+    const accountLinks = isOrganizer
+      ? [
+          { to: '/organizer', label: 'Organizer Panel', icon: 'storefront' },
+          { to: '/dashboard', label: 'Profile', icon: 'person' },
+        ]
+      : [{ to: '/dashboard', label: 'Profile', icon: 'person' }]
 
     const logout = async () => {
       await supabase.auth.signOut()
@@ -717,7 +705,6 @@ function TopNavBar() {
   }
 
   const authenticated =
-    isAdmin ||
     Boolean(worker) ||
     (!loading && Boolean(session))
 

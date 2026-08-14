@@ -2,11 +2,8 @@ import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { getWorkerByEmail } from "../data/workers";
-import { ADMIN_AUTH_KEY, WORKER_AUTH_KEY } from "../lib/session";
+import { WORKER_AUTH_KEY } from "../lib/session";
 import { LogoMark } from "./Logo";
-
-const ADMIN_USERNAME = "admin";
-const ADMIN_PASSWORD = "admin";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -38,17 +35,6 @@ export default function Login() {
     setLoading(true);
 
     // -----------------------------
-    // ADMIN LOGIN
-    // -----------------------------
-    if (email === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
-      sessionStorage.setItem(ADMIN_AUTH_KEY, "true");
-
-      setLoading(false);
-      navigate(redirectTo, { replace: true });
-      return;
-    }
-
-    // -----------------------------
     // WORKER LOGIN
     // -----------------------------
     const worker = getWorkerByEmail(email);
@@ -71,7 +57,7 @@ export default function Login() {
     }
 
     // -----------------------------
-    // USER / ORGANIZER LOGIN
+    // USER / ORGANIZER / ADMIN LOGIN
     // -----------------------------
     const { error } = await supabase.auth.signInWithPassword({
       email,
@@ -356,14 +342,14 @@ export default function Login() {
                   text-slate-900
                 "
               >
-                Email or Username
+                Email
               </label>
 
               <input
                 id="email"
                 type="text"
                 autoComplete="username"
-                placeholder="info@gmail.com or admin"
+                placeholder="info@gmail.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="

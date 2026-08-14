@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
 import { getEventById } from '../data/events'
 import {
@@ -295,9 +296,13 @@ function WorkerConsole({
       {/* HEADER */}
       <header className="flex items-center justify-between px-margin-mobile md:px-margin-desktop h-16 bg-white border-b border-slate-200 shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center">
+          <Link
+            to="/"
+            aria-label="MeetPoint home"
+            className="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center shrink-0"
+          >
             <LogoMark className="w-5 h-5" />
-          </div>
+          </Link>
 
           <div>
             <p className="text-sm font-semibold text-slate-900 leading-tight">
