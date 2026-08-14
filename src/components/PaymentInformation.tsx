@@ -1,10 +1,13 @@
 import { useTranslation } from 'react-i18next'
+import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import Footer from './Footer'
 import TopNavBar from './TopNavBar'
 import { formatPrice, getEventById } from '../data/events'
 import { fetchTierPricesForEvent, type ResolvedTicketTier } from '../data/eventPricing'
+import { useAuth } from '../hooks/useAuth'
+import { supabase } from '../lib/supabase'
 
 /* -----------------------------
    Card formatting helpers
@@ -319,6 +322,12 @@ function PaymentInformation() {
 
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [paid, setPaid] = useState(false)
+  /** Satın alma sonrası dönen bilet — QR ve PNR bundan çiziliyor. */
+  const [ticket, setTicket] = useState<{ id: string; pnr: string } | null>(null)
+  const [purchaseError, setPurchaseError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  const { session } = useAuth()
 
   if (!event) {
     return <Navigate replace to="/events" />
@@ -348,9 +357,56 @@ function PaymentInformation() {
   }
 
   const total = tier.price
+  /** Ücretsiz bilette kart bilgisi istemenin anlamı yok. */
+  const isFree = total === 0
+
+  /**
+   * Bileti veritabanına yazar. PNR'yi uygulama üretmiyor: `tickets_assign_pnr`
+   * tetikleyicisi insert sırasında atıyor, biz de `returning` ile geri alıp
+   * ekranda gösteriyoruz. Kontenjan denetimi de aynı anda tetikleyicide
+   * çalışıyor, dolayısıyla dolu etkinlikte insert hata döner.
+   */
+  async function createTicket() {
+    if (!session || !event || !tier) return
+
+    setSubmitting(true)
+    setPurchaseError('')
+
+    const attendeeName =
+      (session.user.user_metadata?.full_name as string | undefined)?.trim() ||
+      (session.user.email ?? '').split('@')[0]
+
+    const { data, error } = await supabase
+      .from('tickets')
+      .insert({
+        event_id: event.id,
+        tier_id: tier.id,
+        user_id: session.user.id,
+        attendee_name: attendeeName,
+        price_paid: tier.price,
+      })
+      .select('id, pnr')
+      .single()
+
+    setSubmitting(false)
+
+    if (error) {
+      setPurchaseError(error.message)
+      return
+    }
+
+    setTicket(data as { id: string; pnr: string })
+    setPaid(true)
+  }
 
   function handleSubmit(submitEvent: React.FormEvent) {
     submitEvent.preventDefault()
+
+    // Ücretsiz bilette kart alanları hiç çizilmiyor; doğrulamayı atlıyoruz.
+    if (isFree) {
+      createTicket()
+      return
+    }
 
     const nextErrors: Record<string, string> = {}
 
@@ -384,7 +440,7 @@ function PaymentInformation() {
     setErrors(nextErrors)
 
     if (Object.keys(nextErrors).length === 0) {
-      setPaid(true)
+      createTicket()
     }
   }
 
@@ -425,10 +481,26 @@ function PaymentInformation() {
             </h1>
 
             <p className="mt-4 max-w-md text-sm leading-6 text-slate-500">
-              Your {tier.name} ticket for{' '}
-              {event.title} is confirmed.
-              Your event details are ready.
+              {t('events.payment.confirmedBody', { tier: tier.name, event: event.title })}
             </p>
+
+            {ticket && (
+              <div className="mt-8 flex w-full flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-6">
+                <QRCodeSVG value={`MEETPOINT:${ticket.id}`} size={176} level="M" />
+
+                <p className="mt-1 text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
+                  {t('events.payment.pnrLabel')}
+                </p>
+
+                <p className="font-mono text-xl font-bold tracking-[0.2em] text-slate-900">
+                  {ticket.pnr}
+                </p>
+
+                <p className="max-w-xs text-center text-xs leading-5 text-slate-500">
+                  {t('events.payment.qrHint')}
+                </p>
+              </div>
+            )}
 
             <Link
               to={`/events/${event.id}`}
@@ -499,7 +571,7 @@ function PaymentInformation() {
                 <div className="h-px w-12 bg-violet-200" />
 
                 <span className="text-xs font-semibold text-slate-400">
-                  {t('events.payment.payment')}
+                  {isFree ? t('events.payment.confirmStep') : t('events.payment.payment')}
                 </span>
               </div>
 
@@ -508,7 +580,7 @@ function PaymentInformation() {
               </p>
 
               <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
-                {t('events.payment.paymentInformation')}
+                {isFree ? t('events.payment.confirmTicket') : t('events.payment.paymentInformation')}
               </h1>
 
               <p className="mt-2 text-sm text-slate-500">
@@ -524,7 +596,24 @@ function PaymentInformation() {
                 onSubmit={handleSubmit}
                 className="lg:col-span-7 flex flex-col gap-7"
               >
-                {/* CARD */}
+                {/* CARD — ücretsiz bilette hiç gösterilmiyor */}
+                {isFree ? (
+                  <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_12px_35px_rgba(15,23,42,0.06)] md:p-7">
+                    <div className="flex items-start gap-3">
+                      <span className="material-symbols-outlined text-[24px] text-violet-600">
+                        confirmation_number
+                      </span>
+                      <div>
+                        <h2 className="text-lg font-bold text-slate-900">
+                          {t('events.payment.freeTitle')}
+                        </h2>
+                        <p className="mt-1 text-sm leading-6 text-slate-500">
+                          {t('events.payment.freeBody')}
+                        </p>
+                      </div>
+                    </div>
+                  </section>
+                ) : (
                 <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_12px_35px_rgba(15,23,42,0.06)] md:p-7">
                   <div className="mb-6">
                     <p className="text-xs font-bold uppercase tracking-[0.15em] text-slate-400">
@@ -543,8 +632,10 @@ function PaymentInformation() {
                     cvc={cvc}
                   />
                 </section>
+                )}
 
-                {/* FORM */}
+                {/* FORM — kart alanları yalnızca ücretli bilette */}
+                {!isFree && (
                 <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_12px_35px_rgba(15,23,42,0.06)] md:p-7">
                   <div className="mb-6">
                     <p className="text-xs font-bold uppercase tracking-[0.15em] text-slate-400">
@@ -640,6 +731,7 @@ function PaymentInformation() {
                     </div>
                   </div>
                 </section>
+                )}
               </form>
 
               {/* RIGHT */}
@@ -718,6 +810,7 @@ function PaymentInformation() {
                     {/* CTA */}
                     <button
                       type="submit"
+                      disabled={submitting}
                       form="payment-form"
                       className="
                         mt-7
@@ -745,10 +838,16 @@ function PaymentInformation() {
                         lock
                       </span>
 
-                      {total === 0
-                        ? t('events.payment.confirmSpot')
-                        : `Pay ${formatPrice(total)}`}
+                      {submitting
+                        ? t('events.payment.processing')
+                        : isFree
+                          ? t('events.payment.claimFree')
+                          : `${t('events.payment.pay')} ${formatPrice(total)}`}
                     </button>
+
+                    {purchaseError && (
+                      <p className="mt-3 text-xs leading-5 text-red-600">{purchaseError}</p>
+                    )}
 
                     <div className="mt-5 flex items-start gap-2">
                       <span className="material-symbols-outlined mt-0.5 text-[16px] text-slate-400">
@@ -756,7 +855,7 @@ function PaymentInformation() {
                       </span>
 
                       <p className="text-[11px] leading-5 text-slate-400">
-                        {t('events.payment.demoNote')}
+                        {isFree ? t('events.payment.freeBody') : t('events.payment.demoNote')}
                       </p>
                     </div>
                   </div>

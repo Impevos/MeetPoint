@@ -23,8 +23,10 @@ type AssignedEvent = {
 type OpenEvent = AssignedEvent & { assignedCount: number; joined: boolean }
 
 type CheckInResult =
-  | { type: 'success'; attendeeName: string; pnr: string; sameEvent: boolean }
-  | { type: 'already'; attendeeName: string; pnr: string; sameEvent: boolean }
+  | { type: 'success'; attendeeName: string; pnr: string }
+  | { type: 'already'; attendeeName: string; pnr: string }
+  /** Bilet başka bir etkinliğe ait — giriş yapılmadı, geçiş reddedildi. */
+  | { type: 'wrongEvent'; attendeeName: string; pnr: string; ticketEventTitle: string }
   | { type: 'error'; message: string }
 
 const TABS: { id: Tab; labelKey: string; icon: string }[] = [
@@ -43,9 +45,22 @@ function ResultBanner({ result, selectedEventTitle }: { result: CheckInResult; s
         <div>
           <p className="text-sm font-semibold text-green-800">{t('worker.checkedIn', { name: result.attendeeName })}</p>
           <p className="text-sm text-green-700 mt-0.5">{t('worker.pnrLabel', { pnr: result.pnr })}</p>
-          {!result.sameEvent && (
-            <p className="text-sm text-green-700 mt-0.5">{t('worker.differentEventNote', { title: selectedEventTitle })}</p>
-          )}
+        </div>
+      </div>
+    )
+  }
+
+  if (result.type === 'wrongEvent') {
+    return (
+      <div className="flex items-center gap-3 p-4 rounded-2xl bg-red-50 border border-red-200">
+        <span className="material-symbols-outlined text-red-600 text-[28px]">block</span>
+        <div>
+          <p className="text-sm font-semibold text-red-800">{t('worker.deniedTitle')}</p>
+          <p className="text-sm text-red-700 mt-0.5">
+            {t('worker.deniedBody', { name: result.attendeeName, title: result.ticketEventTitle })}
+          </p>
+          <p className="text-sm text-red-700 mt-0.5">{t('worker.pnrLabel', { pnr: result.pnr })}</p>
+          <p className="text-sm text-red-700 mt-0.5">{t('worker.deniedGate', { title: selectedEventTitle })}</p>
         </div>
       </div>
     )
@@ -120,24 +135,31 @@ function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: 
   }
 
   async function loadOpenEvents() {
-    const { data } = await supabase
-      .from('events')
-      .select('id, title, date_label, start_date, venue, worker_limit, worker_event_assignments(worker_id)')
-      .eq('published', true)
-      .eq('approved', true)
-      .gt('worker_limit', 0)
-      .order('start_date', { ascending: true })
+    // Doğrudan sorgu yerine RPC: `worker_event_assignments` politikası
+    // görevlinin yalnızca kendi atandığı etkinliklerin satırlarını görmesine
+    // izin verdiği için katılmadığı etkinliklerde sayı hep 0 çıkıyordu.
+    const { data } = await supabase.rpc('open_events_for_worker')
 
-    type Row = AssignedEvent & { worker_event_assignments: { worker_id: string }[] }
-    const events: OpenEvent[] = ((data ?? []) as unknown as Row[]).map((e) => ({
+    type Row = {
+      id: string
+      title: string
+      date_label: string
+      start_date: string
+      venue: string
+      worker_limit: number
+      assigned_count: number
+      joined: boolean
+    }
+
+    const events: OpenEvent[] = ((data ?? []) as Row[]).map((e) => ({
       id: e.id,
       title: e.title,
       date_label: e.date_label,
       start_date: e.start_date,
       venue: e.venue,
       worker_limit: e.worker_limit,
-      assignedCount: e.worker_event_assignments.length,
-      joined: e.worker_event_assignments.some((a) => a.worker_id === worker.id),
+      assignedCount: e.assigned_count,
+      joined: e.joined,
     }))
     setOpenEvents(events)
   }
@@ -192,7 +214,13 @@ function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: 
   }
 
   async function processCode(raw: string) {
-    const { data, error } = await supabase.rpc('check_in_ticket', { code: raw })
+    // Beklenen etkinlik sunucuya geçiyor: eşleşmezse bilet hiç okutulmadan
+    // reddediliyor. Eskiden kontrol istemcide yapılıyordu ve o noktada bilet
+    // çoktan "giriş yapıldı" olarak işaretlenmiş oluyordu.
+    const { data, error } = await supabase.rpc('check_in_ticket', {
+      code: raw,
+      expected_event_id: selectedEventId,
+    })
     if (error) {
       setResult({ type: 'error', message: error.message })
       return
@@ -202,11 +230,20 @@ function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: 
       setResult({ type: 'error', message: t('worker.noMatch', { code: raw }) })
       return
     }
-    const sameEvent = row.event_id === selectedEventId
+    if (row.wrong_event) {
+      const ticketEvent = assignedEvents.find((e) => e.id === row.event_id)
+      setResult({
+        type: 'wrongEvent',
+        attendeeName: row.attendee_name,
+        pnr: row.pnr,
+        ticketEventTitle: ticketEvent?.title ?? row.event_id,
+      })
+      return
+    }
     if (row.already_checked_in) {
-      setResult({ type: 'already', attendeeName: row.attendee_name, pnr: row.pnr, sameEvent })
+      setResult({ type: 'already', attendeeName: row.attendee_name, pnr: row.pnr })
     } else {
-      setResult({ type: 'success', attendeeName: row.attendee_name, pnr: row.pnr, sameEvent })
+      setResult({ type: 'success', attendeeName: row.attendee_name, pnr: row.pnr })
       refreshTicketCounts(assignedEvents.map((e) => e.id))
     }
   }
