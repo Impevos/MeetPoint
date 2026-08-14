@@ -58,9 +58,23 @@ create policy "admins manage event ticket prices"
   using (public.is_admin())
   with check (public.is_admin());
 
+-- Bilet tipi kataloğu (free/student/vip/vip-plus) daha önce yalnızca
+-- seed.sql'de ekleniyordu — o dosya isteğe bağlı demo içerik olduğu için,
+-- seed hiç çalıştırılmadan bir etkinlik oluşturulursa event_ticket_prices
+-- foreign key hatası veriyordu. Katalog demo veri değil, çekirdek referans
+-- veri; migration'ın kendisi eklesin ki her kurulumda garanti var olsun.
+insert into public.ticket_tiers (id, name, description, multiplier, badge, sort_order) values
+  ('free', 'Free entry', 'Access to the main sessions. Seating is first come, first served.', 0, null, 1),
+  ('student', 'Default', 'Standard admission — no discount or upgrade attached.', 0.5, null, 2),
+  ('vip', 'VIP', 'Reserved seating, priority entry, and the networking hour afterwards.', 2, 'Popular', 3),
+  ('vip-plus', 'VIP+', 'Everything in VIP plus backstage access, the speaker dinner, and merch.', 3, null, 4)
+on conflict (id) do nothing;
+
 -- "Student" tipi artık genel amaçlı "Default" (standart fiyat) tipi olarak
 -- gösteriliyor. Id aynı kalıyor — mevcut biletlerdeki tier_id referansları
--- bozulmasın diye — yalnızca ad/açıklama değişti.
+-- bozulmasın diye — yalnızca ad/açıklama değişti. (Zaten yukarıdaki insert
+-- doğru adla ekliyor; bu update yalnızca daha önce seed.sql ile "Student"
+-- adıyla eklenmiş satırları düzeltmek için kalıyor.)
 update public.ticket_tiers
 set name = 'Default', description = 'Standard admission — no discount or upgrade attached.'
 where id = 'student';

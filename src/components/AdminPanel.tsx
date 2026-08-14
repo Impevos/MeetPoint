@@ -1,167 +1,196 @@
-import { PageHeader, Panel, StatCardView, type StatCard } from './AdminUI'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { PageHeader, Panel, StatCardView, StatusBadge, type StatCard } from './AdminUI'
+import { supabase } from '../lib/supabase'
+import { formatPrice } from '../data/events'
 
-const STATS: StatCard[] = [
-  {
-    label: 'Total Users',
-    value: '142,893',
-    change: '12%',
-    icon: 'group',
-    iconBg: 'bg-primary-container/10',
-    iconColor: 'text-primary',
-  },
-  {
-    label: 'Total Organizers',
-    value: '3,450',
-    change: '8%',
-    icon: 'storefront',
-    iconBg: 'bg-tertiary-container/10',
-    iconColor: 'text-tertiary',
-  },
-  {
-    label: 'Active Events',
-    value: '12,045',
-    change: '24%',
-    icon: 'event_available',
-    iconBg: 'bg-primary/10',
-    iconColor: 'text-primary',
-  },
-  {
-    label: 'Total Revenue',
-    value: '$2.4M',
-    change: '18%',
-    icon: 'payments',
-    iconBg: 'bg-emerald-100',
-    iconColor: 'text-emerald-700',
-  },
-]
-
-type PendingApplication = {
+type PendingOrganizer = {
+  id: string
   name: string
-  meta: string
-  avatar?: string
-  initials?: string
+  tagline: string | null
+  avatar_url: string | null
 }
 
-const PENDING_APPLICATIONS: PendingApplication[] = [
-  {
-    name: 'Tech Innovators LLC',
-    meta: 'Applied: 2 hours ago • Tech Conferences',
-    avatar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCM4BnnVmtjNHT6_PG9UMJSiQUnuD6S0kcfJP3v5zr9w2S4xLANVO2pgi9JctwSgdMgLiPdfDZyY2BTfdMdxEorlfURp5xzz6FZ4agU6Noz-gT8-Z6dY9Kc3E5NHWVfyNu9XBRunEWoJMTNEN-sIwBsekMVNiKB5VYc8pa9sb0wILZNmvgA2R0YZBKPM02wlT2b-6jurwUd1r3TuJaeq0EoqukDWPNhneo8b0e7MJ7csBwttAJ9vxbY',
-  },
-  {
-    name: 'Summit Events Co.',
-    meta: 'Applied: 5 hours ago • Corporate Retreats',
-    initials: 'SE',
-  },
-]
-
-const SYSTEM_HEALTH = [
-  { label: 'API Latency', value: '45ms (Optimal)', valueColor: 'text-emerald-600', width: '20%', barColor: 'bg-emerald-500' },
-  { label: 'Database Load', value: '62%', valueColor: 'text-on-surface-variant', width: '62%', barColor: 'bg-primary' },
-  { label: 'Storage Capacity', value: '85% (Warning)', valueColor: 'text-tertiary', width: '85%', barColor: 'bg-tertiary' },
-]
+type RecentEvent = {
+  id: string
+  title: string
+  published: boolean
+  approved: boolean
+  attendees: number
+  organizers: { name: string } | null
+}
 
 function AdminPanel() {
+  const [loading, setLoading] = useState(true)
+  const [userCount, setUserCount] = useState(0)
+  const [organizerCount, setOrganizerCount] = useState(0)
+  const [eventCount, setEventCount] = useState(0)
+  const [liveEventCount, setLiveEventCount] = useState(0)
+  const [revenue, setRevenue] = useState(0)
+  const [pendingOrganizers, setPendingOrganizers] = useState<PendingOrganizer[]>([])
+  const [recentEvents, setRecentEvents] = useState<RecentEvent[]>([])
+  const [actionError, setActionError] = useState('')
+
+  async function loadDashboard() {
+    setLoading(true)
+
+    const [
+      { count: users },
+      { count: organizers },
+      { count: events },
+      { count: liveEvents },
+      { data: pending },
+      { data: recent },
+      { data: tickets },
+    ] = await Promise.all([
+      supabase.from('profiles').select('id', { count: 'exact', head: true }),
+      supabase.from('organizers').select('id', { count: 'exact', head: true }),
+      supabase.from('events').select('id', { count: 'exact', head: true }),
+      supabase.from('events').select('id', { count: 'exact', head: true }).eq('published', true).eq('approved', true),
+      supabase.from('organizers').select('id, name, tagline, avatar_url').eq('approved', false).order('created_at', { ascending: false }),
+      supabase
+        .from('events')
+        .select('id, title, published, approved, attendees, organizers(name)')
+        .order('created_at', { ascending: false })
+        .limit(5),
+      supabase.from('tickets').select('price_paid'),
+    ])
+
+    setUserCount(users ?? 0)
+    setOrganizerCount(organizers ?? 0)
+    setEventCount(events ?? 0)
+    setLiveEventCount(liveEvents ?? 0)
+    setPendingOrganizers((pending as unknown as PendingOrganizer[]) ?? [])
+    setRecentEvents((recent as unknown as RecentEvent[]) ?? [])
+    setRevenue((tickets ?? []).reduce((sum, t) => sum + (t.price_paid ?? 0), 0))
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    loadDashboard()
+  }, [])
+
+  async function approveOrganizer(id: string) {
+    setActionError('')
+    const { error } = await supabase.from('organizers').update({ approved: true }).eq('id', id)
+    if (error) {
+      setActionError(error.message)
+      return
+    }
+    loadDashboard()
+  }
+
+  const stats: StatCard[] = [
+    { label: 'Total Users', value: `${userCount}`, icon: 'group', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
+    { label: 'Organizers', value: `${organizerCount}`, icon: 'storefront', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
+    { label: 'Live Events', value: `${liveEventCount} / ${eventCount}`, icon: 'event_available', iconBg: 'bg-primary/10', iconColor: 'text-primary' },
+    { label: 'Ticket Revenue', value: formatPrice(revenue), icon: 'payments', iconBg: 'bg-emerald-100', iconColor: 'text-emerald-700' },
+  ]
+
   return (
     <>
-      <PageHeader title="Platform Overview" subtitle="Real-time metrics and administrative tasks.">
-        <button
-          type="button"
-          className="px-4 py-2 bg-white border border-outline-variant rounded-lg font-label-md text-label-md text-on-surface hover:bg-surface-variant transition-colors flex items-center gap-2 shadow-sm"
-        >
-          <span className="material-symbols-outlined text-[20px]">download</span>
-          Export Data
-        </button>
-      </PageHeader>
+      <PageHeader title="Platform Overview" subtitle="Real-time metrics and administrative tasks." />
 
-      {/* Stats Bento Grid */}
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
-        {STATS.map((stat) => (
+        {stats.map((stat) => (
           <StatCardView key={stat.label} stat={stat} />
         ))}
       </section>
 
-      {/* Complex Layout Section */}
+      {actionError && <p className="font-body-sm text-body-sm text-error">{actionError}</p>}
+
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-gutter">
-        {/* Pending Applications & Reports */}
         <div className="xl:col-span-2 space-y-stack-xl">
           <Panel
-            title="Pending Applications"
+            title="Pending Organizer Applications"
             action={
-              <a className="font-label-md text-label-md text-primary hover:underline" href="#">
+              <Link to="/admin/users" className="font-label-md text-label-md text-primary hover:underline">
                 View All
-              </a>
+              </Link>
             }
           >
-            <div className="divide-y divide-outline-variant">
-              {PENDING_APPLICATIONS.map((app) => (
-                <div
-                  key={app.name}
-                  className="p-stack-md hover:bg-surface-container-low transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                >
-                  <div className="flex items-center gap-4">
-                    {app.avatar ? (
-                      <img className="w-12 h-12 rounded-full object-cover border border-outline-variant" src={app.avatar} alt={app.name} />
-                    ) : (
-                      <div className="w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center text-primary font-bold">
-                        {app.initials}
+            {loading ? (
+              <p className="p-stack-lg font-body-sm text-body-sm text-on-surface-variant">Loading…</p>
+            ) : pendingOrganizers.length === 0 ? (
+              <p className="p-stack-lg font-body-sm text-body-sm text-on-surface-variant">Nothing waiting on review.</p>
+            ) : (
+              <div className="divide-y divide-outline-variant">
+                {pendingOrganizers.map((org) => (
+                  <div
+                    key={org.id}
+                    className="p-stack-md hover:bg-surface-container-low transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div className="flex items-center gap-4">
+                      {org.avatar_url ? (
+                        <img className="w-12 h-12 rounded-full object-cover border border-outline-variant" src={org.avatar_url} alt={org.name} />
+                      ) : (
+                        <div className="w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center text-primary font-bold">
+                          {org.name.slice(0, 2).toUpperCase()}
+                        </div>
+                      )}
+                      <div>
+                        <p className="font-label-md text-label-md text-on-surface font-bold">{org.name}</p>
+                        {org.tagline && <p className="font-body-sm text-body-sm text-on-surface-variant">{org.tagline}</p>}
                       </div>
-                    )}
-                    <div>
-                      <p className="font-label-md text-label-md text-on-surface font-bold">{app.name}</p>
-                      <p className="font-body-sm text-body-sm text-on-surface-variant">{app.meta}</p>
                     </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <button type="button" className="px-3 py-1.5 border border-outline-variant rounded-lg font-label-sm text-label-sm text-on-surface hover:bg-surface-variant transition-colors">
-                      Deny
+                    <button
+                      type="button"
+                      onClick={() => approveOrganizer(org.id)}
+                      className="px-3 py-1.5 bg-primary text-on-primary rounded-lg font-label-sm text-label-sm hover:bg-surface-tint transition-colors"
+                    >
+                      Approve
                     </button>
-                    <button type="button" className="px-3 py-1.5 bg-primary text-on-primary rounded-lg font-label-sm text-label-sm hover:bg-surface-tint transition-colors">
-                      Review
-                    </button>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </Panel>
 
-          <Panel title="Recent Reports">
-            <div className="p-stack-md">
-              <div className="bg-error-container/20 border border-error-container rounded-xl p-4 flex gap-4">
-                <div className="mt-1">
-                  <span className="material-symbols-outlined text-error">warning</span>
-                </div>
-                <div>
-                  <p className="font-label-md text-label-md text-on-surface font-bold">Suspicious Event Activity</p>
-                  <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
-                    "Global Crypto Summit 2024" has received 15 spam reports in the last hour. Requires immediate review.
-                  </p>
-                  <button type="button" className="mt-3 font-label-sm text-label-sm text-error hover:underline">
-                    Take Action
-                  </button>
-                </div>
+          <Panel
+            title="Recent Events"
+            action={
+              <Link to="/admin/events" className="font-label-md text-label-md text-primary hover:underline">
+                View All
+              </Link>
+            }
+          >
+            {loading ? (
+              <p className="p-stack-lg font-body-sm text-body-sm text-on-surface-variant">Loading…</p>
+            ) : recentEvents.length === 0 ? (
+              <p className="p-stack-lg font-body-sm text-body-sm text-on-surface-variant">No events yet.</p>
+            ) : (
+              <div className="divide-y divide-outline-variant">
+                {recentEvents.map((event) => {
+                  const status = !event.published ? 'Draft' : !event.approved ? 'Pending Approval' : 'Live'
+                  const tone = status === 'Live' ? 'success' : status === 'Pending Approval' ? 'warning' : 'neutral'
+                  return (
+                    <div key={event.id} className="p-stack-md flex items-center justify-between gap-4">
+                      <div>
+                        <p className="font-label-md text-label-md text-on-surface font-bold">{event.title}</p>
+                        <p className="font-body-sm text-body-sm text-on-surface-variant">{event.organizers?.name ?? '—'}</p>
+                      </div>
+                      <StatusBadge label={status} tone={tone} />
+                    </div>
+                  )
+                })}
               </div>
-            </div>
+            )}
           </Panel>
         </div>
 
-        {/* System Health */}
         <div className="xl:col-span-1 space-y-stack-xl">
           <section className="bg-white border border-outline-variant rounded-2xl shadow-sm p-stack-lg">
-            <h2 className="font-headline-md text-headline-md text-on-surface mb-6">System Health</h2>
-            <div className="space-y-6">
-              {SYSTEM_HEALTH.map((metric) => (
-                <div key={metric.label}>
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="font-label-md text-label-md text-on-surface">{metric.label}</span>
-                    <span className={`font-label-sm text-label-sm ${metric.valueColor}`}>{metric.value}</span>
-                  </div>
-                  <div className="w-full bg-surface-variant rounded-full h-2">
-                    <div className={`${metric.barColor} h-2 rounded-full`} style={{ width: metric.width }} />
-                  </div>
-                </div>
-              ))}
+            <h2 className="font-headline-md text-headline-md text-on-surface mb-4">Quick Links</h2>
+            <div className="flex flex-col gap-2">
+              <Link to="/admin/events" className="font-label-md text-label-md text-primary hover:underline">
+                Review pending events →
+              </Link>
+              <Link to="/admin/users" className="font-label-md text-label-md text-primary hover:underline">
+                Manage users & organizers →
+              </Link>
+              <Link to="/admin/workers" className="font-label-md text-label-md text-primary hover:underline">
+                Manage door staff →
+              </Link>
             </div>
           </section>
         </div>

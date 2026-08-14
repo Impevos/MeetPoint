@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
-  ADMIN_BUTTON_GHOST,
+  ADMIN_BUTTON_PRIMARY,
   ADMIN_INPUT,
   Avatar,
   EmptyState,
@@ -11,127 +11,138 @@ import {
   type StatCard,
   type Tone,
 } from './AdminUI'
+import { supabase } from '../lib/supabase'
 
-type UserRole = 'Attendee' | 'Organizer' | 'Admin'
-type UserStatus = 'Active' | 'Pending' | 'Suspended'
+type UserRole = 'Attendee' | 'Organizer' | 'Worker' | 'Admin'
 
 type AdminUser = {
   id: string
   name: string
   email: string
+  avatarUrl: string | null
   role: UserRole
-  status: UserStatus
+  organizerId: string | null
+  organizerApproved: boolean
   joined: string
-  events: number
-  avatar?: string
 }
 
-const STATS: StatCard[] = [
-  { label: 'Total Users', value: '142,893', change: '12%', icon: 'group', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
-  { label: 'Organizers', value: '3,450', change: '8%', icon: 'storefront', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
-  { label: 'Pending Approval', value: '28', icon: 'hourglass_top', iconBg: 'bg-primary/10', iconColor: 'text-primary' },
-  { label: 'Suspended', value: '112', icon: 'block', iconBg: 'bg-error-container/40', iconColor: 'text-error' },
-]
-
-const USERS: AdminUser[] = [
-  {
-    id: 'u-1',
-    name: 'Ada Lovelace',
-    email: 'ada@meetpoint.io',
-    role: 'Organizer',
-    status: 'Active',
-    joined: 'Jan 14, 2026',
-    events: 12,
-    avatar: 'https://picsum.photos/seed/ada-lovelace/200/200',
-  },
-  { id: 'u-2', name: 'Grace Hopper', email: 'grace@navy.mil', role: 'Admin', status: 'Active', joined: 'Feb 2, 2026', events: 0 },
-  {
-    id: 'u-3',
-    name: 'Tech Innovators LLC',
-    email: 'hello@techinnovators.co',
-    role: 'Organizer',
-    status: 'Pending',
-    joined: 'Aug 5, 2026',
-    events: 0,
-    avatar: 'https://picsum.photos/seed/tech-innovators/200/200',
-  },
-  { id: 'u-4', name: 'Summit Events Co.', email: 'team@summitevents.co', role: 'Organizer', status: 'Pending', joined: 'Aug 5, 2026', events: 0 },
-  { id: 'u-5', name: 'Alan Turing', email: 'alan@bletchley.uk', role: 'Attendee', status: 'Active', joined: 'Mar 18, 2026', events: 7 },
-  {
-    id: 'u-6',
-    name: 'Katherine Johnson',
-    email: 'katherine@nasa.gov',
-    role: 'Attendee',
-    status: 'Active',
-    joined: 'Apr 1, 2026',
-    events: 21,
-    avatar: 'https://picsum.photos/seed/katherine-johnson/200/200',
-  },
-  { id: 'u-7', name: 'Crypto Summit Group', email: 'admin@cryptosummit.biz', role: 'Organizer', status: 'Suspended', joined: 'Jun 9, 2026', events: 3 },
-  { id: 'u-8', name: 'Margaret Hamilton', email: 'margaret@apollo.dev', role: 'Attendee', status: 'Active', joined: 'May 22, 2026', events: 4 },
-  { id: 'u-9', name: 'Spam Bot 4471', email: 'noreply@spam-4471.xyz', role: 'Attendee', status: 'Suspended', joined: 'Jul 30, 2026', events: 0 },
-]
-
-const ROLE_FILTERS: (UserRole | 'All')[] = ['All', 'Attendee', 'Organizer', 'Admin']
-const STATUS_FILTERS: (UserStatus | 'All')[] = ['All', 'Active', 'Pending', 'Suspended']
-
-const STATUS_TONE: Record<UserStatus, Tone> = {
-  Active: 'success',
-  Pending: 'warning',
-  Suspended: 'error',
-}
+const ROLE_FILTERS: (UserRole | 'All')[] = ['All', 'Attendee', 'Organizer', 'Worker', 'Admin']
 
 const ROLE_TONE: Record<UserRole, Tone> = {
   Attendee: 'neutral',
   Organizer: 'primary',
-  Admin: 'warning',
+  Worker: 'warning',
+  Admin: 'error',
 }
 
 function AdminUsers() {
+  const [users, setUsers] = useState<AdminUser[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [actionError, setActionError] = useState('')
   const [search, setSearch] = useState('')
   const [role, setRole] = useState<UserRole | 'All'>('All')
-  const [status, setStatus] = useState<UserStatus | 'All'>('All')
-  const [overrides, setOverrides] = useState<Record<string, UserStatus>>({})
 
-  function statusOf(user: AdminUser) {
-    return overrides[user.id] ?? user.status
+  async function loadUsers() {
+    setLoading(true)
+    setLoadError('')
+
+    const [{ data: profiles, error: profilesError }, { data: roles }, { data: organizers }] = await Promise.all([
+      supabase.from('profiles').select('id, full_name, email, avatar_url, created_at').order('created_at', { ascending: false }),
+      supabase.from('user_roles').select('user_id, role'),
+      supabase.from('organizers').select('id, owner_id, approved'),
+    ])
+
+    if (profilesError) {
+      setLoadError(profilesError.message)
+      setLoading(false)
+      return
+    }
+
+    const rolesByUser = new Map<string, string>()
+    for (const row of roles ?? []) rolesByUser.set(row.user_id, row.role)
+
+    const organizerByOwner = new Map<string, { id: string; approved: boolean }>()
+    for (const org of organizers ?? []) {
+      if (org.owner_id) organizerByOwner.set(org.owner_id, { id: org.id, approved: org.approved })
+    }
+
+    const merged: AdminUser[] = (profiles ?? []).map((profile) => {
+      const roleRow = rolesByUser.get(profile.id)
+      const organizer = organizerByOwner.get(profile.id)
+      const role: UserRole =
+        roleRow === 'admin' ? 'Admin' : roleRow === 'worker' ? 'Worker' : organizer ? 'Organizer' : 'Attendee'
+
+      return {
+        id: profile.id,
+        name: profile.full_name?.trim() || 'Unnamed user',
+        email: profile.email ?? '—',
+        avatarUrl: profile.avatar_url,
+        role,
+        organizerId: organizer?.id ?? null,
+        organizerApproved: organizer?.approved ?? false,
+        joined: new Date(profile.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      }
+    })
+
+    setUsers(merged)
+    setLoading(false)
   }
 
-  function toggleSuspended(user: AdminUser) {
-    const next = statusOf(user) === 'Suspended' ? 'Active' : 'Suspended'
-    setOverrides((current) => ({ ...current, [user.id]: next }))
+  useEffect(() => {
+    loadUsers()
+  }, [])
+
+  async function approveOrganizer(organizerId: string) {
+    setActionError('')
+    const { error } = await supabase.from('organizers').update({ approved: true }).eq('id', organizerId)
+    if (error) {
+      setActionError(error.message)
+      return
+    }
+    loadUsers()
   }
+
+  const stats: StatCard[] = useMemo(() => {
+    const organizers = users.filter((u) => u.role === 'Organizer')
+    const pending = organizers.filter((u) => !u.organizerApproved).length
+    const staff = users.filter((u) => u.role === 'Worker' || u.role === 'Admin').length
+    return [
+      { label: 'Total Users', value: `${users.length}`, icon: 'group', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
+      { label: 'Organizers', value: `${organizers.length}`, icon: 'storefront', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
+      { label: 'Pending Approval', value: `${pending}`, icon: 'hourglass_top', iconBg: 'bg-primary/10', iconColor: 'text-primary' },
+      { label: 'Staff Accounts', value: `${staff}`, icon: 'badge', iconBg: 'bg-surface-variant', iconColor: 'text-on-surface-variant' },
+    ]
+  }, [users])
 
   const visibleUsers = useMemo(() => {
     const query = search.trim().toLowerCase()
-    return USERS.filter((user) => {
+    return users.filter((user) => {
       if (query && !`${user.name} ${user.email}`.toLowerCase().includes(query)) return false
       if (role !== 'All' && user.role !== role) return false
-      if (status !== 'All' && (overrides[user.id] ?? user.status) !== status) return false
       return true
     })
-  }, [search, role, status, overrides])
+  }, [users, search, role])
 
   return (
     <>
-      <PageHeader title="Users" subtitle="Search, review, and moderate every account on the platform.">
-        <button
-          type="button"
-          className="px-4 py-2 bg-white border border-outline-variant rounded-lg font-label-md text-label-md text-on-surface hover:bg-surface-variant transition-colors flex items-center gap-2 shadow-sm"
-        >
-          <span className="material-symbols-outlined text-[20px]">download</span>
-          Export CSV
-        </button>
-      </PageHeader>
+      <PageHeader title="Users" subtitle="Every account on the platform, plus organizer applications waiting on you." />
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
-        {STATS.map((stat) => (
+        {stats.map((stat) => (
           <StatCardView key={stat.label} stat={stat} />
         ))}
       </section>
 
+      {loadError && (
+        <p className="font-body-sm text-body-sm text-error">
+          Couldn't load users: {loadError}
+        </p>
+      )}
+      {actionError && <p className="font-body-sm text-body-sm text-error">{actionError}</p>}
+
       <Panel
-        title={`${visibleUsers.length} ${visibleUsers.length === 1 ? 'user' : 'users'}`}
+        title={loading ? 'Loading…' : `${visibleUsers.length} ${visibleUsers.length === 1 ? 'user' : 'users'}`}
         action={
           <div className="flex flex-wrap items-center gap-2">
             <input
@@ -147,17 +158,10 @@ function AdminUsers() {
                 </option>
               ))}
             </select>
-            <select className={ADMIN_INPUT} value={status} onChange={(event) => setStatus(event.target.value as UserStatus | 'All')}>
-              {STATUS_FILTERS.map((option) => (
-                <option key={option} value={option}>
-                  {option === 'All' ? 'All statuses' : option}
-                </option>
-              ))}
-            </select>
           </div>
         }
       >
-        {visibleUsers.length === 0 ? (
+        {!loading && visibleUsers.length === 0 ? (
           <EmptyState message="No users match those filters." />
         ) : (
           <div className="overflow-x-auto">
@@ -166,47 +170,42 @@ function AdminUsers() {
                 <tr className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
                   <th className="px-stack-md py-3">User</th>
                   <th className="px-stack-md py-3">Role</th>
-                  <th className="px-stack-md py-3">Status</th>
                   <th className="px-stack-md py-3">Joined</th>
-                  <th className="px-stack-md py-3">Events</th>
                   <th className="px-stack-md py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
-                {visibleUsers.map((user) => {
-                  const currentStatus = statusOf(user)
-                  return (
-                    <tr key={user.id} className="hover:bg-surface-container-low transition-colors">
-                      <td className="px-stack-md py-3">
-                        <div className="flex items-center gap-3">
-                          <Avatar name={user.name} src={user.avatar} />
-                          <div>
-                            <p className="font-label-md text-label-md text-on-surface font-bold">{user.name}</p>
-                            <p className="font-body-sm text-body-sm text-on-surface-variant">{user.email}</p>
-                          </div>
+                {visibleUsers.map((user) => (
+                  <tr key={user.id} className="hover:bg-surface-container-low transition-colors">
+                    <td className="px-stack-md py-3">
+                      <div className="flex items-center gap-3">
+                        <Avatar name={user.name} src={user.avatarUrl ?? undefined} />
+                        <div>
+                          <p className="font-label-md text-label-md text-on-surface font-bold">{user.name}</p>
+                          <p className="font-body-sm text-body-sm text-on-surface-variant">{user.email}</p>
                         </div>
-                      </td>
-                      <td className="px-stack-md py-3">
+                      </div>
+                    </td>
+                    <td className="px-stack-md py-3">
+                      <div className="flex items-center gap-2">
                         <StatusBadge label={user.role} tone={ROLE_TONE[user.role]} />
-                      </td>
-                      <td className="px-stack-md py-3">
-                        <StatusBadge label={currentStatus} tone={STATUS_TONE[currentStatus]} />
-                      </td>
-                      <td className="px-stack-md py-3 font-body-sm text-body-sm text-on-surface-variant">{user.joined}</td>
-                      <td className="px-stack-md py-3 font-body-sm text-body-sm text-on-surface-variant">{user.events}</td>
-                      <td className="px-stack-md py-3">
-                        <div className="flex justify-end gap-2">
-                          <button type="button" className={ADMIN_BUTTON_GHOST}>
-                            View
+                        {user.role === 'Organizer' && !user.organizerApproved && (
+                          <StatusBadge label="Pending Approval" tone="warning" />
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-stack-md py-3 font-body-sm text-body-sm text-on-surface-variant">{user.joined}</td>
+                    <td className="px-stack-md py-3">
+                      <div className="flex justify-end gap-2">
+                        {user.role === 'Organizer' && !user.organizerApproved && user.organizerId && (
+                          <button type="button" onClick={() => approveOrganizer(user.organizerId!)} className={ADMIN_BUTTON_PRIMARY}>
+                            Approve
                           </button>
-                          <button type="button" onClick={() => toggleSuspended(user)} className={ADMIN_BUTTON_GHOST}>
-                            {currentStatus === 'Suspended' ? 'Restore' : 'Suspend'}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })}
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

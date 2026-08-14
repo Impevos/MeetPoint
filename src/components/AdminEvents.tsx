@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ADMIN_BUTTON_GHOST,
+  ADMIN_BUTTON_PRIMARY,
   ADMIN_INPUT,
   EmptyState,
   PageHeader,
@@ -11,61 +12,111 @@ import {
   type StatCard,
   type Tone,
 } from './AdminUI'
-import { EVENTS, EVENT_CATEGORIES, formatAttendees, formatPrice, type EventCategory } from '../data/events'
+import { supabase } from '../lib/supabase'
+import { EVENT_CATEGORIES, formatAttendees, formatPrice, type EventCategory } from '../data/events'
 
-type EventStatus = 'Live' | 'Full' | 'Unlisted'
+type AdminEventRow = {
+  id: string
+  title: string
+  category: EventCategory
+  date_label: string
+  location: string
+  image: string
+  price: number
+  attendees: number
+  capacity: number
+  published: boolean
+  approved: boolean
+  organizers: { name: string } | null
+}
 
-/** Etkinliğin doluluk durumu — admin listesinde durum rozeti olarak gösterilir. */
-function baseStatus(attendees: number, capacity: number): EventStatus {
-  return attendees >= capacity ? 'Full' : 'Live'
+type EventStatus = 'Draft' | 'Pending Approval' | 'Live' | 'Full'
+
+function statusOf(event: AdminEventRow): EventStatus {
+  if (!event.published) return 'Draft'
+  if (!event.approved) return 'Pending Approval'
+  return event.attendees >= event.capacity ? 'Full' : 'Live'
 }
 
 const STATUS_TONE: Record<EventStatus, Tone> = {
+  Draft: 'neutral',
+  'Pending Approval': 'warning',
   Live: 'success',
   Full: 'warning',
-  Unlisted: 'neutral',
 }
 
 const CATEGORY_FILTERS: (EventCategory | 'All')[] = ['All', ...EVENT_CATEGORIES]
 
 function AdminEvents() {
+  const [events, setEvents] = useState<AdminEventRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [actionError, setActionError] = useState('')
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<EventCategory | 'All'>('All')
-  const [unlisted, setUnlisted] = useState<string[]>([])
 
-  function statusOf(eventId: string, attendees: number, capacity: number): EventStatus {
-    return unlisted.includes(eventId) ? 'Unlisted' : baseStatus(attendees, capacity)
+  async function loadEvents() {
+    setLoading(true)
+    const { data, error } = await supabase
+      .from('events')
+      .select('id, title, category, date_label, location, image, price, attendees, capacity, published, approved, organizers(name)')
+      .order('created_at', { ascending: false })
+    if (!error && data) setEvents(data as unknown as AdminEventRow[])
+    setLoading(false)
   }
 
-  function toggleUnlisted(eventId: string) {
-    setUnlisted((current) =>
-      current.includes(eventId) ? current.filter((id) => id !== eventId) : [...current, eventId],
-    )
+  useEffect(() => {
+    loadEvents()
+  }, [])
+
+  async function approveEvent(eventId: string) {
+    setActionError('')
+    const { error } = await supabase.from('events').update({ approved: true }).eq('id', eventId)
+    if (error) {
+      setActionError(error.message)
+      return
+    }
+    loadEvents()
+  }
+
+  async function unpublishEvent(eventId: string) {
+    setActionError('')
+    const { error } = await supabase.from('events').update({ published: false }).eq('id', eventId)
+    if (error) {
+      setActionError(error.message)
+      return
+    }
+    loadEvents()
   }
 
   const stats: StatCard[] = useMemo(() => {
-    const totalAttendees = EVENTS.reduce((sum, event) => sum + event.attendees, 0)
-    const fullCount = EVENTS.filter((event) => event.attendees >= event.capacity).length
+    const totalAttendees = events.reduce((sum, event) => sum + event.attendees, 0)
+    const pendingCount = events.filter((event) => event.published && !event.approved).length
     return [
-      { label: 'Total Events', value: `${EVENTS.length}`, icon: 'event', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
+      { label: 'Total Events', value: `${events.length}`, icon: 'event', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
       { label: 'Total Attendees', value: formatAttendees(totalAttendees), icon: 'group', iconBg: 'bg-primary/10', iconColor: 'text-primary' },
-      { label: 'At Capacity', value: `${fullCount}`, icon: 'event_busy', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
-      { label: 'Unlisted', value: `${unlisted.length}`, icon: 'visibility_off', iconBg: 'bg-error-container/40', iconColor: 'text-error' },
+      { label: 'Pending Approval', value: `${pendingCount}`, icon: 'hourglass_top', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
+      {
+        label: 'Live',
+        value: `${events.filter((event) => event.published && event.approved).length}`,
+        icon: 'visibility',
+        iconBg: 'bg-emerald-100',
+        iconColor: 'text-emerald-700',
+      },
     ]
-  }, [unlisted])
+  }, [events])
 
   const visibleEvents = useMemo(() => {
     const query = search.trim().toLowerCase()
-    return EVENTS.filter((event) => {
-      if (query && !`${event.title} ${event.organizer.name}`.toLowerCase().includes(query)) return false
+    return events.filter((event) => {
+      if (query && !`${event.title} ${event.organizers?.name ?? ''}`.toLowerCase().includes(query)) return false
       if (category !== 'All' && event.category !== category) return false
       return true
     })
-  }, [search, category])
+  }, [events, search, category])
 
   return (
     <>
-      <PageHeader title="Events" subtitle="Moderate published events, capacity, and visibility.">
+      <PageHeader title="Events" subtitle="Approve organizer submissions and moderate published events.">
         <Link
           to="/events"
           className="px-4 py-2 bg-white border border-outline-variant rounded-lg font-label-md text-label-md text-on-surface hover:bg-surface-variant transition-colors flex items-center gap-2 shadow-sm"
@@ -81,8 +132,10 @@ function AdminEvents() {
         ))}
       </section>
 
+      {actionError && <p className="font-body-sm text-body-sm text-error">{actionError}</p>}
+
       <Panel
-        title={`${visibleEvents.length} ${visibleEvents.length === 1 ? 'event' : 'events'}`}
+        title={loading ? 'Loading…' : `${visibleEvents.length} ${visibleEvents.length === 1 ? 'event' : 'events'}`}
         action={
           <div className="flex flex-wrap items-center gap-2">
             <input
@@ -105,7 +158,7 @@ function AdminEvents() {
           </div>
         }
       >
-        {visibleEvents.length === 0 ? (
+        {!loading && visibleEvents.length === 0 ? (
           <EmptyState message="No events match those filters." />
         ) : (
           <div className="overflow-x-auto">
@@ -123,7 +176,7 @@ function AdminEvents() {
               </thead>
               <tbody className="divide-y divide-outline-variant">
                 {visibleEvents.map((event) => {
-                  const status = statusOf(event.id, event.attendees, event.capacity)
+                  const status = statusOf(event)
                   const filled = Math.min(Math.round((event.attendees / event.capacity) * 100), 100)
                   return (
                     <tr key={event.id} className="hover:bg-surface-container-low transition-colors">
@@ -142,9 +195,9 @@ function AdminEvents() {
                         </div>
                       </td>
                       <td className="px-stack-md py-3 font-body-sm text-body-sm text-on-surface-variant">
-                        {event.organizer.name}
+                        {event.organizers?.name ?? '—'}
                       </td>
-                      <td className="px-stack-md py-3 font-body-sm text-body-sm text-on-surface-variant">{event.date}</td>
+                      <td className="px-stack-md py-3 font-body-sm text-body-sm text-on-surface-variant">{event.date_label}</td>
                       <td className="px-stack-md py-3">
                         <p className="font-body-sm text-body-sm text-on-surface">
                           {event.attendees} / {event.capacity}
@@ -167,9 +220,16 @@ function AdminEvents() {
                           <Link to={`/events/${event.id}`} className={ADMIN_BUTTON_GHOST}>
                             View
                           </Link>
-                          <button type="button" onClick={() => toggleUnlisted(event.id)} className={ADMIN_BUTTON_GHOST}>
-                            {status === 'Unlisted' ? 'Relist' : 'Unlist'}
-                          </button>
+                          {status === 'Pending Approval' && (
+                            <button type="button" onClick={() => approveEvent(event.id)} className={ADMIN_BUTTON_PRIMARY}>
+                              Approve
+                            </button>
+                          )}
+                          {(status === 'Live' || status === 'Full') && (
+                            <button type="button" onClick={() => unpublishEvent(event.id)} className={ADMIN_BUTTON_GHOST}>
+                              Unpublish
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>

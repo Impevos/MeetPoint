@@ -41,6 +41,7 @@ type OrganizerEvent = {
   organizer_message: string | null
   highlight: string | null
   published: boolean
+  approved: boolean
 }
 
 type EventForm = {
@@ -60,14 +61,21 @@ type EventForm = {
   priceDefault: string
   priceVip: string
   priceVipPlus: string
+  enabledFree: boolean
+  enabledDefault: boolean
+  enabledVip: boolean
+  enabledVipPlus: boolean
 }
 
+type PriceKey = 'priceFree' | 'priceDefault' | 'priceVip' | 'priceVipPlus'
+type EnabledKey = 'enabledFree' | 'enabledDefault' | 'enabledVip' | 'enabledVipPlus'
+
 /** Ties each price form field to the ticket_tiers row it maps to (id stays 'student' in the DB — see 0007 migration). */
-const PRICE_TIER_FIELDS: { tierId: string; key: keyof EventForm; label: string }[] = [
-  { tierId: 'free', key: 'priceFree', label: 'Free' },
-  { tierId: 'student', key: 'priceDefault', label: 'Default' },
-  { tierId: 'vip', key: 'priceVip', label: 'VIP' },
-  { tierId: 'vip-plus', key: 'priceVipPlus', label: 'VIP+' },
+const PRICE_TIER_FIELDS: { tierId: string; priceKey: PriceKey; enabledKey: EnabledKey; label: string }[] = [
+  { tierId: 'free', priceKey: 'priceFree', enabledKey: 'enabledFree', label: 'Free' },
+  { tierId: 'student', priceKey: 'priceDefault', enabledKey: 'enabledDefault', label: 'Default' },
+  { tierId: 'vip', priceKey: 'priceVip', enabledKey: 'enabledVip', label: 'VIP' },
+  { tierId: 'vip-plus', priceKey: 'priceVipPlus', enabledKey: 'enabledVipPlus', label: 'VIP+' },
 ]
 
 const EMPTY_FORM: EventForm = {
@@ -87,6 +95,10 @@ const EMPTY_FORM: EventForm = {
   priceDefault: '0',
   priceVip: '0',
   priceVipPlus: '0',
+  enabledFree: true,
+  enabledDefault: true,
+  enabledVip: true,
+  enabledVipPlus: true,
 }
 
 /** Turns a title into a slug matching the events table's id format, with a random suffix to dodge collisions. */
@@ -204,6 +216,7 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
 
     const tierPrices = await fetchTierPricesForEvent({ id: event.id, price: event.price })
     const priceFor = (tierId: string) => String(tierPrices.find((t) => t.id === tierId)?.price ?? 0)
+    const enabledFor = (tierId: string) => tierPrices.some((t) => t.id === tierId)
 
     setForm({
       title: event.title,
@@ -222,6 +235,10 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
       priceDefault: priceFor('student'),
       priceVip: priceFor('vip'),
       priceVipPlus: priceFor('vip-plus'),
+      enabledFree: enabledFor('free'),
+      enabledDefault: enabledFor('student'),
+      enabledVip: enabledFor('vip'),
+      enabledVipPlus: enabledFor('vip-plus'),
     })
     setFormOpen(true)
   }
@@ -250,9 +267,17 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
       return
     }
 
+    const enabledFields = PRICE_TIER_FIELDS.filter((field) => form[field.enabledKey])
+    const disabledFields = PRICE_TIER_FIELDS.filter((field) => !form[field.enabledKey])
+
+    if (enabledFields.length === 0) {
+      setFormError('Offer at least one ticket type.')
+      return
+    }
+
     const tierPrices: Record<string, number> = {}
-    for (const field of PRICE_TIER_FIELDS) {
-      const value = Number(form[field.key])
+    for (const field of enabledFields) {
+      const value = Number(form[field.priceKey])
       if (!Number.isFinite(value) || value < 0) {
         setFormError(`${field.label} price must be a non-negative number.`)
         return
@@ -262,6 +287,10 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
 
     setSaving(true)
     setFormError('')
+
+    // "Default" is the headline price shown on cards/filters/sort — fall back
+    // to the cheapest offered tier if Default itself isn't offered.
+    const headlinePrice = tierPrices.student ?? Math.min(...Object.values(tierPrices))
 
     const payload = {
       title: form.title.trim(),
@@ -273,8 +302,7 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
       time_label: form.timeLabel.trim(),
       location: form.location.trim(),
       venue: form.venue.trim(),
-      // "Default" is the headline price shown on cards/filters/sort.
-      price: tierPrices.student,
+      price: headlinePrice,
       capacity,
       organizer_message: form.organizerMessage.trim() || null,
       highlight: form.highlight.trim() || null,
@@ -298,17 +326,34 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
     }
 
     const { error: priceError } = await supabase.from('event_ticket_prices').upsert(
-      PRICE_TIER_FIELDS.map((field) => ({ event_id: eventId, tier_id: field.tierId, price: tierPrices[field.tierId] })),
+      enabledFields.map((field) => ({ event_id: eventId, tier_id: field.tierId, price: tierPrices[field.tierId] })),
       { onConflict: 'event_id,tier_id' },
     )
 
-    setSaving(false)
-
     if (priceError) {
+      setSaving(false)
       setFormError(priceError.message)
       return
     }
 
+    if (disabledFields.length > 0) {
+      const { error: removeError } = await supabase
+        .from('event_ticket_prices')
+        .delete()
+        .eq('event_id', eventId)
+        .in(
+          'tier_id',
+          disabledFields.map((field) => field.tierId),
+        )
+
+      if (removeError) {
+        setSaving(false)
+        setFormError(removeError.message)
+        return
+      }
+    }
+
+    setSaving(false)
     setFormOpen(false)
     loadEvents(organizer.id)
   }
@@ -369,16 +414,16 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
   const stats: StatCard[] = [
     { label: 'Total Events', value: String(events.length), icon: 'event', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
     {
-      label: 'Published',
-      value: String(events.filter((e) => e.published).length),
+      label: 'Live',
+      value: String(events.filter((e) => e.published && e.approved).length),
       icon: 'visibility',
       iconBg: 'bg-emerald-100',
       iconColor: 'text-emerald-700',
     },
     {
-      label: 'Drafts',
-      value: String(events.filter((e) => !e.published).length),
-      icon: 'edit_note',
+      label: 'Pending Approval',
+      value: String(events.filter((e) => e.published && !e.approved).length),
+      icon: 'hourglass_top',
       iconBg: 'bg-tertiary-container/10',
       iconColor: 'text-tertiary',
     },
@@ -451,9 +496,15 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <StatusBadge label={event.published ? 'Published' : 'Draft'} tone={event.published ? 'success' : 'neutral'} />
+                      {!event.published ? (
+                        <StatusBadge label="Draft" tone="neutral" />
+                      ) : event.approved ? (
+                        <StatusBadge label="Live" tone="success" />
+                      ) : (
+                        <StatusBadge label="Pending Approval" tone="warning" />
+                      )}
                       <button type="button" onClick={() => togglePublished(event)} className={ADMIN_BUTTON_GHOST}>
-                        {event.published ? 'Unpublish' : 'Publish'}
+                        {event.published ? 'Withdraw' : 'Submit for approval'}
                       </button>
                       <button type="button" onClick={() => openEditForm(event)} className={ADMIN_BUTTON_GHOST}>
                         Edit
@@ -607,20 +658,32 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
 
               <div>
                 <span className="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">
-                  Ticket prices ($, 0 = free) *
+                  Ticket types — uncheck any you don't want to offer
                 </span>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {PRICE_TIER_FIELDS.map((field) => (
-                    <Field key={field.tierId} label={field.label}>
-                      <input
-                        type="number"
-                        min="0"
-                        className={`${ADMIN_INPUT} w-full`}
-                        value={form[field.key]}
-                        onChange={(e) => setForm((f) => ({ ...f, [field.key]: e.target.value }))}
-                      />
-                    </Field>
-                  ))}
+                  {PRICE_TIER_FIELDS.map((field) => {
+                    const enabled = Boolean(form[field.enabledKey])
+                    return (
+                      <div key={field.tierId}>
+                        <label className="flex items-center gap-2 mb-1.5">
+                          <input
+                            type="checkbox"
+                            checked={enabled}
+                            onChange={(e) => setForm((f) => ({ ...f, [field.enabledKey]: e.target.checked }))}
+                          />
+                          <span className="font-label-sm text-label-sm text-on-surface-variant">{field.label}</span>
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          disabled={!enabled}
+                          className={`${ADMIN_INPUT} w-full disabled:opacity-40 disabled:cursor-not-allowed`}
+                          value={form[field.priceKey]}
+                          onChange={(e) => setForm((f) => ({ ...f, [field.priceKey]: e.target.value }))}
+                        />
+                      </div>
+                    )
+                  })}
                 </div>
               </div>
 
