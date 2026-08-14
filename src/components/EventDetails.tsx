@@ -7,11 +7,13 @@ import Footer from './Footer'
 import ShareButton from './ShareButton'
 import TopNavBar from './TopNavBar'
 import {
+  fetchEventById,
   formatAttendees,
   formatPrice,
   getCapacityInfo,
   getEventById,
   loadEventsFromSupabase,
+  type EventItem,
 } from '../data/events'
 
 function QuickInfo({
@@ -228,9 +230,29 @@ function EventDetails() {
     }
   }, [eventId])
 
-  const event = eventId
-    ? getEventById(eventId)
-    : undefined
+  const cachedEvent = eventId ? getEventById(eventId) : undefined
+
+  // Drafts and pending-approval events aren't in the public cache above —
+  // an admin reviewing a submission, or an organizer previewing their own
+  // draft, needs a direct fetch instead. RLS decides whether they can see it.
+  const [fallbackEvent, setFallbackEvent] = useState<EventItem | null>(null)
+  const [fallbackLoading, setFallbackLoading] = useState(false)
+
+  useEffect(() => {
+    if (!eventId || cachedEvent) return
+    let cancelled = false
+    setFallbackLoading(true)
+    fetchEventById(eventId).then((found) => {
+      if (cancelled) return
+      setFallbackEvent(found)
+      setFallbackLoading(false)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [eventId, cachedEvent])
+
+  const event = cachedEvent ?? fallbackEvent ?? undefined
 
   /*
    * -------------------------------------------------------
@@ -295,6 +317,13 @@ function EventDetails() {
   const glowY = useTransform(mouseY, [-0.5, 0.5], [-15, 15])
 
   if (!event) {
+    if (fallbackLoading) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-surface">
+          <p className="font-body-md text-body-md text-on-surface-variant">Loading…</p>
+        </div>
+      )
+    }
     return <EventNotFound />
   }
 

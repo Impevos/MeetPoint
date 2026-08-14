@@ -38,8 +38,11 @@ function WorkerRoute() {
     <WorkerConsole
       worker={worker}
       onLogout={async () => {
+        // Same ordering fix as AdminRoute — navigate away from /worker
+        // before the session actually drops, so this route's own guard
+        // never gets a chance to redirect-with-state to /login.
+        navigate('/', { replace: true })
         await supabase.auth.signOut()
-        navigate('/')
       }}
     />
   )

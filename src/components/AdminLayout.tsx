@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
+import NotificationBell from './NotificationBell'
 import Logo, { LogoMark } from './Logo'
 
 const NAV_ITEMS = [
@@ -110,17 +111,20 @@ function MobileNav({ onLogout }: { onLogout: () => void }) {
           <Logo className="text-primary" />
         </Link>
 
-        <button
-          type="button"
-          aria-label="Menu"
-          aria-expanded={open}
-          onClick={() => setOpen((wasOpen) => !wasOpen)}
-          className="text-on-surface-variant hover:text-primary transition-colors"
-        >
-          <span className="material-symbols-outlined">
-            {open ? 'close' : 'menu'}
-          </span>
-        </button>
+        <div className="flex items-center gap-2">
+          <NotificationBell />
+          <button
+            type="button"
+            aria-label="Menu"
+            aria-expanded={open}
+            onClick={() => setOpen((wasOpen) => !wasOpen)}
+            className="text-on-surface-variant hover:text-primary transition-colors"
+          >
+            <span className="material-symbols-outlined">
+              {open ? 'close' : 'menu'}
+            </span>
+          </button>
+        </div>
       </nav>
 
       {open && (
@@ -142,6 +146,9 @@ function AdminLayout({ onLogout }: { onLogout: () => void }) {
 
       <main className="flex-1 overflow-y-auto mt-16 lg:mt-0 p-margin-mobile md:p-margin-desktop bg-surface">
         <div className="max-w-container-max mx-auto space-y-stack-xl">
+          <div className="hidden lg:flex justify-end">
+            <NotificationBell />
+          </div>
           <Outlet />
         </div>
       </main>

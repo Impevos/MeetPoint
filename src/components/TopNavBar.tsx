@@ -12,6 +12,7 @@ import { supabase } from '../lib/supabase'
 
 import DiscoverModal from './DiscoverModal'
 import Logo from './Logo'
+import NotificationBell from './NotificationBell'
 
 const ACTIVE_LINK = `
   group
@@ -583,8 +584,12 @@ function TopNavBar() {
     ]
 
     const logout = async () => {
+      // Navigate first: if a guarded route (AdminRoute/WorkerRoute/RequireAuth)
+      // is still mounted when the session drops, its own redirect fires with
+      // `state.from` pointing at that page, which then hijacks whoever logs
+      // in next on this browser.
+      navigate('/', { replace: true })
       await supabase.auth.signOut()
-      navigate('/')
     }
 
     profileMenu = (
@@ -621,8 +626,12 @@ function TopNavBar() {
     ]
 
     const logout = async () => {
+      // Navigate first: if a guarded route (AdminRoute/WorkerRoute/RequireAuth)
+      // is still mounted when the session drops, its own redirect fires with
+      // `state.from` pointing at that page, which then hijacks whoever logs
+      // in next on this browser.
+      navigate('/', { replace: true })
       await supabase.auth.signOut()
-      navigate('/')
     }
 
     profileMenu = (
@@ -665,8 +674,12 @@ function TopNavBar() {
       : [{ to: '/dashboard', label: 'Profile', icon: 'person' }]
 
     const logout = async () => {
+      // Navigate first: if a guarded route (AdminRoute/WorkerRoute/RequireAuth)
+      // is still mounted when the session drops, its own redirect fires with
+      // `state.from` pointing at that page, which then hijacks whoever logs
+      // in next on this browser.
+      navigate('/', { replace: true })
       await supabase.auth.signOut()
-      navigate('/')
     }
 
     profileMenu = (
@@ -890,61 +903,7 @@ function TopNavBar() {
 
             {/* NOTIFICATIONS */}
 
-            {authenticated && (
-              <button
-                type="button"
-                aria-label="Notifications"
-                className="
-                  group
-                  relative
-                  flex
-                  h-10
-                  w-10
-                  items-center
-                  justify-center
-                  rounded-full
-                  border
-                  border-slate-200/80
-                  bg-white/70
-                  text-slate-500
-                  shadow-sm
-                  backdrop-blur-md
-                  transition-all
-                  duration-300
-                  hover:-translate-y-0.5
-                  hover:border-violet-200
-                  hover:bg-violet-50
-                  hover:text-violet-600
-                  hover:shadow-md
-                "
-              >
-                <span
-                  className="
-                    material-symbols-outlined
-                    text-[20px]
-                    transition-transform
-                    duration-300
-                    group-hover:rotate-[-8deg]
-                  "
-                >
-                  notifications
-                </span>
-
-                <span
-                  className="
-                    absolute
-                    right-2
-                    top-2
-                    h-1.5
-                    w-1.5
-                    rounded-full
-                    bg-violet-500
-                    ring-2
-                    ring-white
-                  "
-                />
-              </button>
-            )}
+            {authenticated && !worker && <NotificationBell />}
 
             {/* DESKTOP AUTH */}
 

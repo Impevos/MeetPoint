@@ -145,6 +145,24 @@ export function getEventById(id: string) {
   return EVENTS.find((event) => event.id === id)
 }
 
+/**
+ * `loadEventsFromSupabase` only caches published events, so drafts and
+ * pending-approval events (visible to their organizer or an admin via RLS,
+ * but not to the public) never show up in `EVENTS`. Detail pages fall back
+ * to this direct-by-id fetch — RLS alone decides whether the caller is
+ * allowed to see it.
+ */
+export async function fetchEventById(id: string): Promise<EventItem | null> {
+  const { data, error } = await supabase
+    .from('events')
+    .select('*, organizers(name, tagline, avatar_url)')
+    .eq('id', id)
+    .maybeSingle()
+
+  if (error || !data) return null
+  return mapEventRow(data as EventRow)
+}
+
 export function formatPrice(price: number) {
   return price === 0 ? 'Free' : `$${price}`
 }
