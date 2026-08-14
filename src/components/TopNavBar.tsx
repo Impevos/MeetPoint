@@ -10,6 +10,7 @@ import { useIsAdmin } from '../hooks/useIsAdmin'
 import { useCurrentWorker } from '../hooks/useCurrentWorker'
 import { supabase } from '../lib/supabase'
 
+import BecomeWorkerButton from './BecomeWorkerButton'
 import DiscoverModal from './DiscoverModal'
 import Logo from './Logo'
 import NotificationBell from './NotificationBell'
@@ -574,6 +575,10 @@ function TopNavBar() {
 
   let mobileAccount: React.ReactNode = null
 
+  // "Become a Worker" yalnızca düz kullanıcıya gösteriliyor — admin, worker ve
+  // organizatör hesaplarının zaten kendi paneli var.
+  let showBecomeWorker = false
+
   if (!loading && session && isAdmin) {
     const adminLinks = [
       {
@@ -617,11 +622,17 @@ function TopNavBar() {
       .charAt(0)
       .toUpperCase()
 
+    // Worker da normal kullanıcı — kendi profiline erişimini kaybetmemeli.
     const workerLinks = [
       {
         to: '/worker',
         label: 'Worker Console',
         icon: 'badge',
+      },
+      {
+        to: '/dashboard',
+        label: 'Profile',
+        icon: 'person',
       },
     ]
 
@@ -672,6 +683,8 @@ function TopNavBar() {
           { to: '/dashboard', label: 'Profile', icon: 'person' },
         ]
       : [{ to: '/dashboard', label: 'Profile', icon: 'person' }]
+
+    showBecomeWorker = !isOrganizer
 
     const logout = async () => {
       // Navigate first: if a guarded route (AdminRoute/WorkerRoute/RequireAuth)
@@ -904,6 +917,14 @@ function TopNavBar() {
             {/* NOTIFICATIONS */}
 
             {authenticated && !worker && <NotificationBell />}
+
+            {/* BECOME A WORKER */}
+
+            {showBecomeWorker && (
+              <div className="hidden md:block">
+                <BecomeWorkerButton variant="desktop" />
+              </div>
+            )}
 
             {/* DESKTOP AUTH */}
 
@@ -1150,6 +1171,13 @@ function TopNavBar() {
               </Link>
 
               {/* ACCOUNT */}
+
+              {showBecomeWorker && (
+                <BecomeWorkerButton
+                  variant="mobile"
+                  onDone={closeMobileMenu}
+                />
+              )}
 
               {!loading && authenticated && (
                 <div className="mt-3 border-t border-slate-100 pt-3">

@@ -243,9 +243,20 @@ function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: 
             <p className="text-xs text-slate-500 leading-tight mt-0.5">Worker Console</p>
           </div>
         </div>
-        <button type="button" onClick={onLogout} className="text-sm font-medium text-slate-500 transition-colors duration-300 hover:text-violet-600">
-          Log Out
-        </button>
+        {/* Worker aynı zamanda normal kullanıcı; konsoldan kendi profiline
+            doğrudan geçebilsin diye (buradaki tek çıkış eskiden Log Out'tu). */}
+        <div className="flex items-center gap-4">
+          <Link
+            to="/dashboard"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition-colors duration-300 hover:text-violet-600"
+          >
+            <span className="material-symbols-outlined text-[18px]">person</span>
+            Profile
+          </Link>
+          <button type="button" onClick={onLogout} className="text-sm font-medium text-slate-500 transition-colors duration-300 hover:text-violet-600">
+            Log Out
+          </button>
+        </div>
       </header>
 
       <div className="flex gap-1 px-margin-mobile md:px-margin-desktop border-b border-slate-200 bg-white overflow-x-auto shrink-0">
