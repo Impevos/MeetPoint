@@ -30,12 +30,19 @@ function NotificationBell() {
   const isAdmin = useIsAdmin(session?.user.id)
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [open, setOpen] = useState(false)
+  /** Panel açıldığı anda okunmamış olanlar — vurgu panel kapanana kadar kalsın diye. */
+  const [highlighted, setHighlighted] = useState<Set<string>>(new Set())
   const containerRef = useRef<HTMLDivElement>(null)
 
   async function load() {
+    if (!session) return
+    // `recipient_id` filtresi şart: adminlerin RLS politikası bütün satırları
+    // görmelerine izin veriyor, filtre olmadan admin herkesin bildirimini
+    // kendi zilinde sayıyordu.
     const { data } = await supabase
       .from('notifications')
       .select('id, event_id, message, read, created_at')
+      .eq('recipient_id', session.user.id)
       .order('created_at', { ascending: false })
       .limit(30)
     setNotifications((data as Notification[] | null) ?? [])
@@ -62,16 +69,27 @@ function NotificationBell() {
 
   if (!session) return null
 
-  async function markRead(id: string) {
-    setNotifications((current) => current.map((n) => (n.id === id ? { ...n, read: true } : n)))
-    await supabase.from('notifications').update({ read: true }).eq('id', id)
-  }
-
-  async function markAllRead() {
-    const unreadIds = notifications.filter((n) => !n.read).map((n) => n.id)
+  async function markAllRead(unreadIds: string[]) {
     if (unreadIds.length === 0) return
     setNotifications((current) => current.map((n) => ({ ...n, read: true })))
     await supabase.from('notifications').update({ read: true }).in('id', unreadIds)
+  }
+
+  /**
+   * Zile basmak rozeti temizler — panelin açılması "gördüm" demek.
+   * Okunmamış olanların arka plan vurgusu `highlighted` ile panel kapanana
+   * kadar korunuyor; yoksa kullanıcı tam bakarken hepsi aynı anda soluyordu.
+   */
+  function handleBellClick() {
+    if (open) {
+      setOpen(false)
+      return
+    }
+
+    const unreadIds = notifications.filter((n) => !n.read).map((n) => n.id)
+    setHighlighted(new Set(unreadIds))
+    setOpen(true)
+    markAllRead(unreadIds)
   }
 
   function linkFor(n: Notification) {
@@ -86,7 +104,7 @@ function NotificationBell() {
     <div className="relative" ref={containerRef}>
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={handleBellClick}
         aria-label="Notifications"
         className="relative w-10 h-10 rounded-xl border border-outline-variant bg-white flex items-center justify-center text-on-surface-variant hover:text-primary hover:border-primary/40 transition-colors"
       >
@@ -100,13 +118,10 @@ function NotificationBell() {
 
       {open && (
         <div className="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto bg-white border border-outline-variant rounded-2xl shadow-modal z-50">
-          <div className="p-stack-md border-b border-outline-variant flex items-center justify-between">
+          {/* "Mark all read" düğmesi kaldırıldı: panel açılınca hepsi zaten
+              okundu sayılıyor, düğme hiçbir zaman görünmezdi. */}
+          <div className="p-stack-md border-b border-outline-variant">
             <p className="font-label-md text-label-md text-on-surface font-bold">Notifications</p>
-            {unreadCount > 0 && (
-              <button type="button" onClick={markAllRead} className="font-label-sm text-label-sm text-primary hover:underline">
-                Mark all read
-              </button>
-            )}
           </div>
 
           {notifications.length === 0 ? (
@@ -117,11 +132,8 @@ function NotificationBell() {
                 <Link
                   key={n.id}
                   to={linkFor(n)}
-                  onClick={() => {
-                    markRead(n.id)
-                    setOpen(false)
-                  }}
-                  className={`block p-stack-md hover:bg-surface-container-low transition-colors ${n.read ? '' : 'bg-primary/5'}`}
+                  onClick={() => setOpen(false)}
+                  className={`block p-stack-md hover:bg-surface-container-low transition-colors ${highlighted.has(n.id) ? 'bg-primary/5' : ''}`}
                 >
                   <p className="font-label-sm text-label-sm text-on-surface">{n.message}</p>
                   <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">{timeAgo(n.created_at)}</p>
