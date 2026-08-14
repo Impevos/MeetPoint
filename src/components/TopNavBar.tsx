@@ -7,8 +7,8 @@ import {
 
 import { useAuth } from '../hooks/useAuth'
 import { useIsAdmin } from '../hooks/useIsAdmin'
+import { useCurrentWorker } from '../hooks/useCurrentWorker'
 import { supabase } from '../lib/supabase'
-import { getWorkerById } from '../data/workers'
 
 import DiscoverModal from './DiscoverModal'
 import Logo from './Logo'
@@ -47,8 +47,6 @@ const INACTIVE_LINK = `
   hover:bg-violet-50
   hover:text-violet-700
 `
-
-const WORKER_AUTH_KEY = 'meetpoint_worker_auth'
 
 type PanelLink = {
   to: string
@@ -561,6 +559,7 @@ function MobileAccount({
 function TopNavBar() {
   const { session, loading } = useAuth()
   const isAdmin = useIsAdmin(session?.user.id)
+  const worker = useCurrentWorker(session?.user.id)
 
   const [discoverOpen, setDiscoverOpen] =
     useState(false)
@@ -569,15 +568,6 @@ function TopNavBar() {
     useState(false)
 
   const navigate = useNavigate()
-
-  const workerId =
-    sessionStorage.getItem(
-      WORKER_AUTH_KEY,
-    )
-
-  const worker = workerId
-    ? getWorkerById(workerId)
-    : undefined
 
   let profileMenu: React.ReactNode = null
 
@@ -617,7 +607,7 @@ function TopNavBar() {
         }
       />
     )
-  } else if (worker) {
+  } else if (!loading && session && worker) {
     const workerInitial = worker.name
       .charAt(0)
       .toUpperCase()
@@ -630,11 +620,8 @@ function TopNavBar() {
       },
     ]
 
-    const logout = () => {
-      sessionStorage.removeItem(
-        WORKER_AUTH_KEY,
-      )
-
+    const logout = async () => {
+      await supabase.auth.signOut()
       navigate('/')
     }
 

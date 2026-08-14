@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import { getWorkerByEmail } from "../data/workers";
-import { WORKER_AUTH_KEY } from "../lib/session";
 import { LogoMark } from "./Logo";
 
 export default function Login() {
@@ -34,31 +32,9 @@ export default function Login() {
 
     setLoading(true);
 
-    // -----------------------------
-    // WORKER LOGIN
-    // -----------------------------
-    const worker = getWorkerByEmail(email);
-
-    if (worker && worker.accessCode === password) {
-      if (worker.status === "Passive") {
-        setError(
-          "This worker account is no longer active. Contact an admin.",
-        );
-
-        setLoading(false);
-        return;
-      }
-
-      sessionStorage.setItem(WORKER_AUTH_KEY, worker.id);
-
-      setLoading(false);
-      navigate(redirectTo, { replace: true });
-      return;
-    }
-
-    // -----------------------------
-    // USER / ORGANIZER / ADMIN LOGIN
-    // -----------------------------
+    // Kullanıcı, organizatör, worker ve admin — hepsi aynı Supabase oturumunu
+    // kullanıyor. Hangi panele düşeceği (RequireAuth/AdminRoute/WorkerRoute)
+    // giriş sonrası role sorgusuna göre belirleniyor, burada değil.
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password,

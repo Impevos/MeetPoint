@@ -42,6 +42,8 @@ type OrganizerEvent = {
   highlight: string | null
   published: boolean
   approved: boolean
+  worker_limit: number
+  worker_event_assignments: { worker_id: string }[]
 }
 
 type EventForm = {
@@ -55,6 +57,7 @@ type EventForm = {
   location: string
   venue: string
   capacity: string
+  workerLimit: string
   organizerMessage: string
   highlight: string
   priceFree: string
@@ -89,6 +92,7 @@ const EMPTY_FORM: EventForm = {
   location: '',
   venue: '',
   capacity: '100',
+  workerLimit: '0',
   organizerMessage: '',
   highlight: '',
   priceFree: '0',
@@ -192,7 +196,7 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
     setEventsLoading(true)
     const { data, error } = await supabase
       .from('events')
-      .select('*')
+      .select('*, worker_event_assignments(worker_id)')
       .eq('organizer_id', organizerId)
       .order('created_at', { ascending: false })
     if (!error && data) setEvents(data as OrganizerEvent[])
@@ -229,6 +233,7 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
       location: event.location,
       venue: event.venue,
       capacity: String(event.capacity),
+      workerLimit: String(event.worker_limit),
       organizerMessage: event.organizer_message ?? '',
       highlight: event.highlight ?? '',
       priceFree: priceFor('free'),
@@ -264,6 +269,12 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
     const capacity = Number(form.capacity)
     if (!Number.isFinite(capacity) || capacity < 1) {
       setFormError('Capacity must be at least 1.')
+      return
+    }
+
+    const workerLimit = Number(form.workerLimit)
+    if (!Number.isFinite(workerLimit) || workerLimit < 0 || !Number.isInteger(workerLimit)) {
+      setFormError('Door staff needed must be a non-negative whole number.')
       return
     }
 
@@ -304,6 +315,7 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
       venue: form.venue.trim(),
       price: headlinePrice,
       capacity,
+      worker_limit: workerLimit,
       organizer_message: form.organizerMessage.trim() || null,
       highlight: form.highlight.trim() || null,
     }
@@ -492,6 +504,9 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
                         <p className="font-label-md text-label-md text-on-surface font-bold truncate">{event.title}</p>
                         <p className="font-body-sm text-body-sm text-on-surface-variant">
                           {event.date_label} • {event.venue} • {formatPrice(event.price)} • {event.attendees}/{event.capacity}
+                          {event.worker_limit > 0 && (
+                            <> • Staff {event.worker_event_assignments.length}/{event.worker_limit}</>
+                          )}
                         </p>
                       </div>
                     </div>
@@ -646,15 +661,31 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
                 </Field>
               </div>
 
-              <Field label="Capacity *">
-                <input
-                  type="number"
-                  min="1"
-                  className={`${ADMIN_INPUT} w-full max-w-[200px]`}
-                  value={form.capacity}
-                  onChange={(e) => setForm((f) => ({ ...f, capacity: e.target.value }))}
-                />
-              </Field>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-md">
+                <Field label="Capacity *">
+                  <input
+                    type="number"
+                    min="1"
+                    className={`${ADMIN_INPUT} w-full`}
+                    value={form.capacity}
+                    onChange={(e) => setForm((f) => ({ ...f, capacity: e.target.value }))}
+                  />
+                </Field>
+                <Field label="Door staff needed">
+                  <input
+                    type="number"
+                    min="0"
+                    className={`${ADMIN_INPUT} w-full`}
+                    value={form.workerLimit}
+                    onChange={(e) => setForm((f) => ({ ...f, workerLimit: e.target.value }))}
+                    placeholder="0"
+                  />
+                </Field>
+              </div>
+              <p className="-mt-2 font-body-sm text-body-sm text-on-surface-variant">
+                How many check-in staff this event needs. Set 0 if you don't need dedicated door staff — the admin
+                will assign staff before approving.
+              </p>
 
               <div>
                 <span className="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">

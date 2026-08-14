@@ -1,6 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { hasStaffSession } from '../lib/session'
 
 /**
  * Giriş yapmamış ziyaretçileri login ekranına yollayan route sarmalayıcısı.
@@ -29,7 +28,7 @@ function RequireAuth() {
     )
   }
 
-  if (!session && !hasStaffSession()) {
+  if (!session) {
     // Nereden geldiği taşınıyor ki giriş sonrası kullanıcı kaldığı yere dönsün.
     return <Navigate to="/login" replace state={{ from: location }} />
   }

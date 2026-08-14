@@ -20,6 +20,7 @@ type AdminEventRow = {
   title: string
   category: EventCategory
   date_label: string
+  start_date: string
   location: string
   image: string
   price: number
@@ -27,7 +28,18 @@ type AdminEventRow = {
   capacity: number
   published: boolean
   approved: boolean
+  worker_limit: number
   organizers: { name: string } | null
+  worker_event_assignments: { worker_id: string }[]
+}
+
+type WorkerOption = {
+  id: string
+  name: string
+  email: string
+  status: 'Active' | 'Passive'
+  busyDates: Set<string>
+  unavailableDates: Set<string>
 }
 
 type EventStatus = 'Draft' | 'Pending Approval' | 'Live' | 'Full'
@@ -47,30 +59,172 @@ const STATUS_TONE: Record<EventStatus, Tone> = {
 
 const CATEGORY_FILTERS: (EventCategory | 'All')[] = ['All', ...EVENT_CATEGORIES]
 
+function StaffModal({
+  event,
+  workers,
+  onClose,
+  onAssign,
+  onUnassign,
+  error,
+}: {
+  event: AdminEventRow
+  workers: WorkerOption[]
+  onClose: () => void
+  onAssign: (workerId: string) => void
+  onUnassign: (workerId: string) => void
+  error: string
+}) {
+  const assignedIds = useMemo(() => new Set(event.worker_event_assignments.map((a) => a.worker_id)), [event])
+
+  const rows = workers
+    .map((w) => {
+      const assigned = assignedIds.has(w.id)
+      const busyElsewhere = !assigned && w.busyDates.has(event.start_date)
+      const markedUnavailable = !assigned && w.unavailableDates.has(event.start_date)
+      const available = w.status === 'Active' && !busyElsewhere && !markedUnavailable
+      return { ...w, assigned, busyElsewhere, markedUnavailable, available }
+    })
+    .sort((a, b) => Number(b.assigned) - Number(a.assigned) || Number(b.available) - Number(a.available))
+
+  const atCapacity = event.worker_limit > 0 && assignedIds.size >= event.worker_limit
+
+  return (
+    <div className="fixed inset-0 z-[200] bg-black/40 flex items-center justify-center p-4" onClick={onClose}>
+      <div
+        className="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-white rounded-2xl shadow-modal p-stack-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4 mb-1">
+          <div>
+            <h2 className="font-headline-md text-headline-md text-on-surface">{event.title}</h2>
+            <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              {event.date_label} — needs {event.worker_limit > 0 ? event.worker_limit : 'no set number of'} staff,{' '}
+              {assignedIds.size} assigned
+            </p>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Close" className="text-on-surface-variant hover:text-primary transition-colors">
+            <span className="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        {error && <p className="font-body-sm text-body-sm text-error mt-2">{error}</p>}
+
+        <div className="mt-4 divide-y divide-outline-variant">
+          {rows.length === 0 && <p className="py-stack-lg text-center font-body-sm text-body-sm text-on-surface-variant">No workers on file yet.</p>}
+          {rows.map((w) => (
+            <div key={w.id} className="py-stack-sm flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-label-md text-label-md text-on-surface font-bold truncate">{w.name}</p>
+                <p className="font-body-sm text-body-sm text-on-surface-variant truncate">
+                  {w.status === 'Passive'
+                    ? 'Passive'
+                    : w.assigned
+                      ? 'Assigned to this event'
+                      : w.busyElsewhere
+                        ? 'Busy — assigned elsewhere that day'
+                        : w.markedUnavailable
+                          ? 'Marked unavailable that day'
+                          : 'Available'}
+                </p>
+              </div>
+              {w.assigned ? (
+                <button type="button" onClick={() => onUnassign(w.id)} className={`${ADMIN_BUTTON_GHOST} shrink-0`}>
+                  Unassign
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={!w.available || atCapacity}
+                  onClick={() => onAssign(w.id)}
+                  className={`${ADMIN_BUTTON_PRIMARY} shrink-0`}
+                  title={atCapacity ? 'Worker limit already reached' : !w.available ? 'Not available that day' : undefined}
+                >
+                  Assign
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function AdminEvents() {
   const [events, setEvents] = useState<AdminEventRow[]>([])
+  const [workers, setWorkers] = useState<WorkerOption[]>([])
   const [loading, setLoading] = useState(true)
   const [actionError, setActionError] = useState('')
+  const [staffError, setStaffError] = useState('')
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<EventCategory | 'All'>('All')
+  const [managingEventId, setManagingEventId] = useState<string | null>(null)
 
   async function loadEvents() {
-    setLoading(true)
     const { data, error } = await supabase
       .from('events')
-      .select('id, title, category, date_label, location, image, price, attendees, capacity, published, approved, organizers(name)')
+      .select(
+        'id, title, category, date_label, start_date, location, image, price, attendees, capacity, published, approved, worker_limit, organizers(name), worker_event_assignments(worker_id)',
+      )
       .order('created_at', { ascending: false })
-    if (!error && data) setEvents(data as unknown as AdminEventRow[])
+    const rows = (!error && data ? (data as unknown as AdminEventRow[]) : []) ?? []
+    setEvents(rows)
+    return rows
+  }
+
+  async function loadWorkers() {
+    const [{ data: workerRows }, { data: assignments }, { data: unavailable }] = await Promise.all([
+      supabase.from('workers').select('id, name, email, status'),
+      supabase.from('worker_event_assignments').select('worker_id, events(start_date)'),
+      supabase.from('worker_unavailable_dates').select('worker_id, unavailable_on'),
+    ])
+
+    const busyMap = new Map<string, Set<string>>()
+    for (const a of (assignments ?? []) as unknown as { worker_id: string; events: { start_date: string } | null }[]) {
+      if (!a.events) continue
+      const set = busyMap.get(a.worker_id) ?? new Set<string>()
+      set.add(a.events.start_date)
+      busyMap.set(a.worker_id, set)
+    }
+
+    const unavailMap = new Map<string, Set<string>>()
+    for (const u of (unavailable ?? []) as { worker_id: string; unavailable_on: string }[]) {
+      const set = unavailMap.get(u.worker_id) ?? new Set<string>()
+      set.add(u.unavailable_on)
+      unavailMap.set(u.worker_id, set)
+    }
+
+    setWorkers(
+      ((workerRows ?? []) as { id: string; name: string; email: string; status: 'Active' | 'Passive' }[]).map((w) => ({
+        id: w.id,
+        name: w.name,
+        email: w.email,
+        status: w.status,
+        busyDates: busyMap.get(w.id) ?? new Set(),
+        unavailableDates: unavailMap.get(w.id) ?? new Set(),
+      })),
+    )
+  }
+
+  async function loadAll() {
+    setLoading(true)
+    await Promise.all([loadEvents(), loadWorkers()])
     setLoading(false)
   }
 
   useEffect(() => {
-    loadEvents()
+    loadAll()
   }, [])
 
-  async function approveEvent(eventId: string) {
+  async function approveEvent(event: AdminEventRow) {
+    if (event.worker_limit > 0 && event.worker_event_assignments.length < event.worker_limit) {
+      const proceed = window.confirm(
+        `Only ${event.worker_event_assignments.length}/${event.worker_limit} staff are assigned to this event. Approve anyway?`,
+      )
+      if (!proceed) return
+    }
     setActionError('')
-    const { error } = await supabase.from('events').update({ approved: true }).eq('id', eventId)
+    const { error } = await supabase.from('events').update({ approved: true }).eq('id', event.id)
     if (error) {
       setActionError(error.message)
       return
@@ -86,6 +240,34 @@ function AdminEvents() {
       return
     }
     loadEvents()
+  }
+
+  async function assignWorker(workerId: string) {
+    if (!managingEventId) return
+    setStaffError('')
+    const { error } = await supabase.from('worker_event_assignments').insert({ worker_id: workerId, event_id: managingEventId })
+    if (error) {
+      setStaffError(error.message)
+      return
+    }
+    await loadEvents()
+    await loadWorkers()
+  }
+
+  async function unassignWorker(workerId: string) {
+    if (!managingEventId) return
+    setStaffError('')
+    const { error } = await supabase
+      .from('worker_event_assignments')
+      .delete()
+      .eq('worker_id', workerId)
+      .eq('event_id', managingEventId)
+    if (error) {
+      setStaffError(error.message)
+      return
+    }
+    await loadEvents()
+    await loadWorkers()
   }
 
   const stats: StatCard[] = useMemo(() => {
@@ -113,6 +295,8 @@ function AdminEvents() {
       return true
     })
   }, [events, search, category])
+
+  const managingEvent = managingEventId ? events.find((e) => e.id === managingEventId) ?? null : null
 
   return (
     <>
@@ -162,13 +346,14 @@ function AdminEvents() {
           <EmptyState message="No events match those filters." />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px] text-left">
+            <table className="w-full min-w-[960px] text-left">
               <thead className="bg-surface-container-low border-b border-outline-variant">
                 <tr className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
                   <th className="px-stack-md py-3">Event</th>
                   <th className="px-stack-md py-3">Organizer</th>
                   <th className="px-stack-md py-3">Date</th>
                   <th className="px-stack-md py-3">Capacity</th>
+                  <th className="px-stack-md py-3">Staff</th>
                   <th className="px-stack-md py-3">Price</th>
                   <th className="px-stack-md py-3">Status</th>
                   <th className="px-stack-md py-3 text-right">Actions</th>
@@ -178,6 +363,8 @@ function AdminEvents() {
                 {visibleEvents.map((event) => {
                   const status = statusOf(event)
                   const filled = Math.min(Math.round((event.attendees / event.capacity) * 100), 100)
+                  const staffCount = event.worker_event_assignments.length
+                  const understaffed = event.worker_limit > 0 && staffCount < event.worker_limit
                   return (
                     <tr key={event.id} className="hover:bg-surface-container-low transition-colors">
                       <td className="px-stack-md py-3">
@@ -209,6 +396,15 @@ function AdminEvents() {
                           />
                         </div>
                       </td>
+                      <td className="px-stack-md py-3">
+                        {event.worker_limit > 0 ? (
+                          <span className={`font-body-sm text-body-sm ${understaffed ? 'text-tertiary' : 'text-on-surface'}`}>
+                            {staffCount} / {event.worker_limit}
+                          </span>
+                        ) : (
+                          <span className="font-body-sm text-body-sm text-on-surface-variant">—</span>
+                        )}
+                      </td>
                       <td className="px-stack-md py-3 font-body-sm text-body-sm text-on-surface-variant">
                         {formatPrice(event.price)}
                       </td>
@@ -216,12 +412,22 @@ function AdminEvents() {
                         <StatusBadge label={status} tone={STATUS_TONE[status]} />
                       </td>
                       <td className="px-stack-md py-3">
-                        <div className="flex justify-end gap-2">
+                        <div className="flex justify-end gap-2 flex-wrap">
                           <Link to={`/events/${event.id}`} className={ADMIN_BUTTON_GHOST}>
                             View
                           </Link>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setStaffError('')
+                              setManagingEventId(event.id)
+                            }}
+                            className={ADMIN_BUTTON_GHOST}
+                          >
+                            Staff
+                          </button>
                           {status === 'Pending Approval' && (
-                            <button type="button" onClick={() => approveEvent(event.id)} className={ADMIN_BUTTON_PRIMARY}>
+                            <button type="button" onClick={() => approveEvent(event)} className={ADMIN_BUTTON_PRIMARY}>
                               Approve
                             </button>
                           )}
@@ -240,6 +446,17 @@ function AdminEvents() {
           </div>
         )}
       </Panel>
+
+      {managingEvent && (
+        <StaffModal
+          event={managingEvent}
+          workers={workers}
+          onClose={() => setManagingEventId(null)}
+          onAssign={assignWorker}
+          onUnassign={unassignWorker}
+          error={staffError}
+        />
+      )}
     </>
   )
 }
