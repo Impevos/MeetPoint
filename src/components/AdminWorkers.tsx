@@ -12,6 +12,7 @@ import {
   type StatCard,
   type Tone,
 } from './AdminUI'
+import AdminWorkerApplications from './AdminWorkerApplications'
 import { supabase } from '../lib/supabase'
 
 type WorkerStatus = 'Active' | 'Passive'
@@ -273,6 +274,8 @@ function AdminWorkers() {
 
       {loadError && <p className="font-body-sm text-body-sm text-error">Couldn't load workers: {loadError}</p>}
       {actionError && <p className="font-body-sm text-body-sm text-error">{actionError}</p>}
+
+      <AdminWorkerApplications onApproved={loadWorkers} />
 
       <Panel title="Add a worker" padded>
         <AddWorkerForm onAdd={addWorker} />

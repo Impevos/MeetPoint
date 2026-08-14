@@ -920,9 +920,9 @@ function TopNavBar() {
 
             {/* BECOME A WORKER */}
 
-            {showBecomeWorker && (
+            {showBecomeWorker && session && (
               <div className="hidden md:block">
-                <BecomeWorkerButton variant="desktop" />
+                <BecomeWorkerButton session={session} variant="desktop" />
               </div>
             )}
 
@@ -1172,8 +1172,9 @@ function TopNavBar() {
 
               {/* ACCOUNT */}
 
-              {showBecomeWorker && (
+              {showBecomeWorker && session && (
                 <BecomeWorkerButton
+                  session={session}
                   variant="mobile"
                   onDone={closeMobileMenu}
                 />

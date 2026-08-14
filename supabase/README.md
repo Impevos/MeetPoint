@@ -17,7 +17,8 @@ Uygulama bağlantısı (`src/lib/supabase.ts`, `VITE_SUPABASE_URL` /
 | `migrations/0009_admin_visibility.sql` | Admin panelinin kullanıcı e-postalarını ve rollerini görebilmesi |
 | `migrations/0010_worker_assignment_workflow.sql` | Etkinlik başına worker kontenjanı, admin ataması ve worker'ın kendi kendine katılması |
 | `migrations/0011_notifications.sql` | Genel bildirimler — etkinlik onaya gönderilince adminlere, onaylanınca organizatöre |
-| `migrations/0012_become_worker.sql` | Kullanıcının kendi kendine worker olması (`become_worker()` RPC) |
+| `migrations/0012_become_worker.sql` | Kullanıcının kendi kendine worker olması — **0013 tarafından kapatıldı** |
+| `migrations/0013_worker_applications.sql` | Worker başvuru formu, admin onayı ve başvuruları açıp kapatan ayar |
 | `seed.sql` | `src/data/*.ts` içindeki demo içeriğin tablo karşılığı |
 | `functions/send-support-email/` | Destek mesajını e-postaya ileten Edge Function |
 
@@ -81,13 +82,31 @@ select id, 'worker' from auth.users where email = 'marcus.webb@meetpoint.io';
 Giriş artık `supabase.auth.signInWithPassword` ile yapılır; `sessionStorage`
 tabanlı statik oturumlara (`src/lib/session.ts`) gerek kalmaz.
 
-**Kolay yol — kullanıcı kendisi bağlar.** Yukarıdaki `update` çoğu durumda
-gerekmiyor: kayıtlı bir kullanıcı navbar'daki **Become a Worker** düğmesine
-basınca `become_worker()` RPC'si (bkz. `0012_become_worker.sql`) bağlamayı
-kendisi yapıyor. Admin panelden `AdminWorkers` ile bir kayıt açtıysa ve
-e-posta tutuyorsa yeni satır açılmaz, o kayıt sahiplenilir — dolayısıyla
-admin'in belirlediği `status` ve atamalar korunur. Admin bir worker'ı
-`Passive` yaptıysa kullanıcı bu düğmeyle kendini tekrar aktifleştiremez.
+**Kolay yol — başvuru + onay.** Yukarıdaki `update` çoğu durumda gerekmiyor:
+kayıtlı bir kullanıcı navbar'daki **Become a Worker** düğmesiyle başvuru formunu
+dolduruyor, admin `Admin > Workers` sayfasından onaylayınca worker kaydı
+otomatik açılıyor ve hesaba bağlanıyor.
+
+Akışın ayrıntıları (`0013_worker_applications.sql`):
+
+- Başvuru `worker_applications` tablosuna `Pending` olarak düşer ve bütün
+  adminlere bildirim gider. Kullanıcının aynı anda yalnızca bir bekleyen
+  başvurusu olabilir (kısmi unique index).
+- Kullanıcıya `update` politikası hiç verilmedi — kendi başvurusunu
+  onaylaması mümkün değil. Onay/ret yalnızca `review_worker_application()`
+  RPC'sinden geçer ve o da çağıranın admin olmasını şart koşar.
+- Onaylanınca `provision_worker()` çalışır. Admin daha önce `AdminWorkers` ile
+  aynı e-postaya bir kayıt açtıysa yeni satır açılmaz, o kayıt sahiplenilir —
+  yani admin'in belirlediği `status` ve etkinlik atamaları korunur.
+- Sonuç ne olursa olsun başvurana bildirim gider. Reddedilen başvuru tabloda
+  kalır; kullanıcı tekrar başvurabilir.
+- Başvurular `app_settings.worker_applications_open` ayarıyla tamamen
+  kapatılabilir — `Admin > Workers` sayfasındaki anahtar bunu değiştiriyor.
+  Kapalıyken düğme navbar'da hiç görünmez ve insert politikası da reddeder,
+  yani kapatma yalnızca arayüzde değil veritabanında da geçerli.
+
+> `0012_become_worker.sql` tek tıkla worker olmayı sağlıyordu; 0013 o
+> fonksiyonu `drop` ediyor. İki dosyayı da sırayla çalıştırmak sorun değil.
 
 > Admin panelinden worker hesabı açmak service_role anahtarı gerektirir, yani
 > tarayıcıdan yapılamaz. Bunun için `admin-create-worker` adında bir Edge

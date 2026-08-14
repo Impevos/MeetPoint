@@ -1,154 +1,140 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import type { Session } from '@supabase/supabase-js'
 
-import { refreshCurrentWorker } from '../hooks/useCurrentWorker'
-import { supabase } from '../lib/supabase'
+import { useWorkerApplication, useWorkerApplicationsOpen } from '../hooks/useWorkerApplication'
+import WorkerApplicationModal from './WorkerApplicationModal'
 
 /**
- * Normal kullanıcıyı worker'a çeviren düğme. Bütün iş `become_worker()`
- * RPC'sinde (bkz. 0012_become_worker.sql); burada yalnızca çağrı, hata
- * gösterimi ve panele yönlendirme var.
+ * Navbar'daki worker başvuru girişi.
  *
- * Başarıdan sonra `refreshCurrentWorker()` şart: navbar'ın worker kaydı
- * yoksa sayılır ve tazelenmezse kullanıcı worker olduktan sonra da eski
- * menüyü görmeye devam ederdi.
+ * Tek tıkla worker olma yolu kaldırıldı (bkz. 0013_worker_applications.sql):
+ * kullanıcı form dolduruyor, admin onaylayınca worker kaydı açılıyor. Bu
+ * yüzden düğmenin üç hâli var — başvurabilir, incelemede, tekrar başvurabilir.
+ *
+ * Admin başvuruları kapattıysa düğme hiç çizilmiyor; ama bekleyen başvurusu
+ * olan kullanıcı durumunu yine de görüyor, yoksa kapanma anında başvurusu
+ * ortadan kaybolmuş gibi görünürdü.
  */
 function BecomeWorkerButton({
+  session,
   variant,
   onDone,
 }: {
+  session: Session
   variant: 'desktop' | 'mobile'
   onDone?: () => void
 }) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const navigate = useNavigate()
+  const [formOpen, setFormOpen] = useState(false)
+  const applicationsOpen = useWorkerApplicationsOpen()
+  const { application, refresh } = useWorkerApplication(session.user.id)
 
-  async function becomeWorker() {
-    setBusy(true)
-    setError('')
+  // Ayar ve başvuru durumu gelene kadar hiçbir şey çizilmiyor: kapalıyken
+  // düğmenin bir an görünüp kaybolmasını önlüyor.
+  if (applicationsOpen === undefined || application === undefined) return null
 
-    const { error: rpcError } = await supabase.rpc('become_worker')
+  // Onaylanmışsa kullanıcı zaten worker; navbar worker menüsünü gösteriyor.
+  if (application?.status === 'Approved') return null
 
-    setBusy(false)
+  const pending = application?.status === 'Pending'
 
-    if (rpcError) {
-      setError(rpcError.message)
-      return
-    }
+  if (!pending && !applicationsOpen) return null
 
-    refreshCurrentWorker()
-    onDone?.()
-    navigate('/worker')
+  const rejected = application?.status === 'Rejected'
+  const label = pending ? 'Application under review' : rejected ? 'Apply again' : 'Become a Worker'
+  const icon = pending ? 'hourglass_top' : 'badge'
+
+  function openForm() {
+    setFormOpen(true)
   }
 
-  const icon = busy ? 'progress_activity' : 'badge'
-  const text = busy ? 'Setting up…' : 'Become a Worker'
+  function handleSubmitted() {
+    setFormOpen(false)
+    refresh()
+    onDone?.()
+  }
+
+  const modal = formOpen ? (
+    <WorkerApplicationModal
+      session={session}
+      onClose={() => setFormOpen(false)}
+      onSubmitted={handleSubmitted}
+    />
+  ) : null
 
   if (variant === 'mobile') {
     return (
-      <div className="mt-1">
-        <button
-          type="button"
-          onClick={becomeWorker}
-          disabled={busy}
-          className="
-            flex
-            w-full
-            items-center
-            gap-3
-            rounded-xl
-            px-4
-            py-3
-            text-left
-            text-sm
-            font-semibold
-            text-slate-600
-            transition-all
-            hover:bg-violet-50
-            hover:text-violet-700
-            disabled:cursor-not-allowed
-            disabled:opacity-60
-          "
-        >
-          <span
-            className={`material-symbols-outlined text-[20px] ${busy ? 'animate-spin' : ''}`}
+      <>
+        <div className="mt-1">
+          <button
+            type="button"
+            onClick={openForm}
+            disabled={pending}
+            className="
+              flex
+              w-full
+              items-center
+              gap-3
+              rounded-xl
+              px-4
+              py-3
+              text-left
+              text-sm
+              font-semibold
+              text-slate-600
+              transition-all
+              hover:bg-violet-50
+              hover:text-violet-700
+              disabled:cursor-default
+              disabled:text-slate-400
+              disabled:hover:bg-transparent
+            "
           >
-            {icon}
-          </span>
+            <span className="material-symbols-outlined text-[20px]">{icon}</span>
+            {label}
+          </button>
 
-          {text}
-        </button>
+          {rejected && application?.review_note && (
+            <p className="px-4 pb-1 text-xs text-slate-400">Last time: {application.review_note}</p>
+          )}
+        </div>
 
-        {error && <p className="px-4 pb-1 text-xs text-red-600">{error}</p>}
-      </div>
+        {modal}
+      </>
     )
   }
 
   return (
-    <div className="relative">
+    <>
       <button
         type="button"
-        onClick={becomeWorker}
-        disabled={busy}
-        className="
-          group
+        onClick={openForm}
+        disabled={pending}
+        title={rejected && application?.review_note ? `Last time: ${application.review_note}` : undefined}
+        className={`
           inline-flex
           h-10
           items-center
           gap-1.5
           rounded-full
           border
-          border-violet-200
-          bg-violet-50
           px-4
           text-sm
           font-bold
-          text-violet-700
           transition-all
           duration-300
-          hover:-translate-y-0.5
-          hover:bg-violet-100
-          hover:shadow-md
-          hover:shadow-violet-500/15
-          disabled:cursor-not-allowed
-          disabled:opacity-60
-          disabled:hover:translate-y-0
-        "
+          ${
+            pending
+              ? 'cursor-default border-slate-200 bg-slate-50 text-slate-500'
+              : 'border-violet-200 bg-violet-50 text-violet-700 hover:-translate-y-0.5 hover:bg-violet-100 hover:shadow-md hover:shadow-violet-500/15'
+          }
+        `}
       >
-        <span
-          className={`material-symbols-outlined text-[18px] ${busy ? 'animate-spin' : ''}`}
-        >
-          {icon}
-        </span>
-
-        <span>{text}</span>
+        <span className="material-symbols-outlined text-[18px]">{icon}</span>
+        <span>{label}</span>
       </button>
 
-      {error && (
-        <p
-          className="
-            absolute
-            right-0
-            top-full
-            z-[100]
-            mt-2
-            w-64
-            rounded-xl
-            border
-            border-red-200
-            bg-white
-            px-3
-            py-2
-            text-xs
-            text-red-600
-            shadow-lg
-          "
-        >
-          {error}
-        </p>
-      )}
-    </div>
+      {modal}
+    </>
   )
 }
 
