@@ -1,12 +1,13 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { PageHeader, PageShell } from './PageShell'
 
 type Channel = {
   icon: string
   iconClass: string
-  title: string
-  description: string
-  action: { label: string; to: string }
+  titleKey: string
+  descriptionKey: string
+  action: { labelKey: string; to: string }
 }
 
 /**
@@ -18,48 +19,46 @@ const CHANNELS: Channel[] = [
   {
     icon: 'support_agent',
     iconClass: 'bg-violet-50 text-violet-600',
-    title: 'Support',
-    description:
-      'Problems with a ticket, a payment, or your account. We reply by email within one business day.',
-    action: { label: 'Open the support form', to: '/help' },
+    titleKey: 'pages.contact.supportTitle',
+    descriptionKey: 'pages.contact.supportBody',
+    action: { labelKey: 'pages.contact.supportCta', to: '/help' },
   },
   {
     icon: 'campaign',
     iconClass: 'bg-blue-50 text-blue-600',
-    title: 'Organizing an event',
-    description:
-      'Questions about listing an event, ticket tiers, or staff check-in accounts.',
-    action: { label: 'Read the organizer FAQ', to: '/organizer-faq' },
+    titleKey: 'pages.contact.organizingTitle',
+    descriptionKey: 'pages.contact.organizingBody',
+    action: { labelKey: 'pages.contact.organizingCta', to: '/organizer-faq' },
   },
   {
     icon: 'handshake',
     iconClass: 'bg-indigo-50 text-indigo-600',
-    title: 'Venues and partnerships',
-    description:
-      'Recurring events across multiple cities, or a venue that needs several organizer accounts.',
-    action: { label: 'See Partner plan', to: '/pricing' },
+    titleKey: 'pages.contact.venuesTitle',
+    descriptionKey: 'pages.contact.venuesBody',
+    action: { labelKey: 'pages.contact.venuesCta', to: '/pricing' },
   },
 ]
 
 function Contact() {
+  const { t } = useTranslation()
   return (
     <PageShell>
       <PageHeader
-        eyebrow="Contact"
+        eyebrow={t('pages.contact.eyebrow')}
         title={
           <>
-            Talk to us.
+            {t('pages.contact.titleLead')}
             <br />
-            <span className="text-violet-500">We read everything.</span>
+            <span className="text-violet-500">{t('pages.contact.titleHighlight')}</span>
           </>
         }
-        intro="Pick the route that matches your question — it gets to the right place faster than a general inbox."
+        intro={t('pages.contact.intro')}
       />
 
       <div className="mt-12 grid gap-6 md:grid-cols-3">
         {CHANNELS.map((channel) => (
           <section
-            key={channel.title}
+            key={channel.titleKey}
             className="
               group
               flex
@@ -99,11 +98,11 @@ function Contact() {
             </div>
 
             <h2 className="text-lg font-bold text-slate-900">
-              {channel.title}
+              {t(channel.titleKey)}
             </h2>
 
             <p className="mt-3 flex-1 text-sm leading-6 text-slate-500">
-              {channel.description}
+              {t(channel.descriptionKey)}
             </p>
 
             <Link
@@ -121,7 +120,7 @@ function Contact() {
                 hover:text-violet-700
               "
             >
-              {channel.action.label}
+              {t(channel.action.labelKey)}
 
               <span
                 className="
@@ -151,14 +150,12 @@ function Contact() {
 
           <div>
             <h2 className="text-2xl font-bold text-slate-900">
-              When to expect a reply
+              {t('pages.contact.replyTitle')}
             </h2>
 
             <div className="mt-4 space-y-2 text-sm leading-6 text-slate-500">
               <p>
-                Support messages are answered within one business day. If your
-                event starts within the next 24 hours, say so in the message —
-                those move to the front of the queue.
+                {t('pages.contact.replyBody')}
               </p>
 
               <p>
@@ -167,7 +164,7 @@ function Contact() {
                   to="/status"
                   className="font-semibold text-violet-600 hover:underline"
                 >
-                  the status page
+                  {t('pages.contact.statusPage')}
                 </Link>{' '}
                 — if something platform-wide is going on, it shows up there
                 first.

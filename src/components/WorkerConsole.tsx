@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { DayPicker } from 'react-day-picker'
@@ -26,23 +27,24 @@ type CheckInResult =
   | { type: 'already'; attendeeName: string; pnr: string; sameEvent: boolean }
   | { type: 'error'; message: string }
 
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
-  { id: 'checkin', label: 'Check-In', icon: 'qr_code_scanner' },
-  { id: 'find', label: 'Find Events', icon: 'search' },
-  { id: 'calendar', label: 'Calendar', icon: 'calendar_month' },
+const TABS: { id: Tab; labelKey: string; icon: string }[] = [
+  { id: 'dashboard', labelKey: 'worker.tabs.dashboard', icon: 'dashboard' },
+  { id: 'checkin', labelKey: 'worker.tabs.checkin', icon: 'qr_code_scanner' },
+  { id: 'find', labelKey: 'worker.tabs.find', icon: 'search' },
+  { id: 'calendar', labelKey: 'worker.tabs.calendar', icon: 'calendar_month' },
 ]
 
 function ResultBanner({ result, selectedEventTitle }: { result: CheckInResult; selectedEventTitle?: string }) {
+  const { t } = useTranslation()
   if (result.type === 'success') {
     return (
       <div className="flex items-center gap-3 p-4 rounded-2xl bg-green-50 border border-green-200">
         <span className="material-symbols-outlined text-green-600 text-[28px]">check_circle</span>
         <div>
-          <p className="text-sm font-semibold text-green-800">Checked in — {result.attendeeName}</p>
-          <p className="text-sm text-green-700 mt-0.5">PNR {result.pnr}</p>
+          <p className="text-sm font-semibold text-green-800">{t('worker.checkedIn', { name: result.attendeeName })}</p>
+          <p className="text-sm text-green-700 mt-0.5">{t('worker.pnrLabel', { pnr: result.pnr })}</p>
           {!result.sameEvent && (
-            <p className="text-sm text-green-700 mt-0.5">Note: this ticket was for a different event than {selectedEventTitle}.</p>
+            <p className="text-sm text-green-700 mt-0.5">{t('worker.differentEventNote', { title: selectedEventTitle })}</p>
           )}
         </div>
       </div>
@@ -54,8 +56,8 @@ function ResultBanner({ result, selectedEventTitle }: { result: CheckInResult; s
       <div className="flex items-center gap-3 p-4 rounded-2xl bg-orange-50 border border-orange-200">
         <span className="material-symbols-outlined text-orange-500 text-[28px]">warning</span>
         <div>
-          <p className="text-sm font-semibold text-slate-900">Already checked in — {result.attendeeName}</p>
-          <p className="text-sm text-slate-500 mt-0.5">PNR {result.pnr}</p>
+          <p className="text-sm font-semibold text-slate-900">{t('worker.alreadyCheckedIn', { name: result.attendeeName })}</p>
+          <p className="text-sm text-slate-500 mt-0.5">{t('worker.pnrLabel', { pnr: result.pnr })}</p>
         </div>
       </div>
     )
@@ -70,6 +72,7 @@ function ResultBanner({ result, selectedEventTitle }: { result: CheckInResult; s
 }
 
 function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: () => void }) {
+  const { t } = useTranslation()
   const [tab, setTab] = useState<Tab>('dashboard')
 
   const [assignedEvents, setAssignedEvents] = useState<AssignedEvent[]>([])
@@ -91,11 +94,11 @@ function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: 
     }
     const { data } = await supabase.from('tickets').select('event_id, checked_in').in('event_id', eventIds)
     const counts: Record<string, { total: number; checkedIn: number }> = {}
-    for (const t of data ?? []) {
-      const c = counts[t.event_id] ?? { total: 0, checkedIn: 0 }
+    for (const row of data ?? []) {
+      const c = counts[row.event_id] ?? { total: 0, checkedIn: 0 }
       c.total += 1
-      if (t.checked_in) c.checkedIn += 1
-      counts[t.event_id] = c
+      if (row.checked_in) c.checkedIn += 1
+      counts[row.event_id] = c
     }
     setTicketCounts(counts)
   }
@@ -196,7 +199,7 @@ function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: 
     }
     const row = data?.[0]
     if (!row) {
-      setResult({ type: 'error', message: `"${raw}" doesn't match any ticket.` })
+      setResult({ type: 'error', message: t('worker.noMatch', { code: raw }) })
       return
     }
     const sameEvent = row.event_id === selectedEventId
@@ -235,12 +238,12 @@ function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: 
     <div className="min-h-screen flex flex-col bg-slate-50">
       <header className="flex items-center justify-between px-margin-mobile md:px-margin-desktop h-16 bg-white border-b border-slate-200 shrink-0">
         <div className="flex items-center gap-3">
-          <Link to="/" aria-label="MeetPoint home" className="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center shrink-0">
+          <Link to="/" aria-label={t('nav.home')} className="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center shrink-0">
             <LogoMark className="w-5 h-5" />
           </Link>
           <div>
             <p className="text-sm font-semibold text-slate-900 leading-tight">{worker.name}</p>
-            <p className="text-xs text-slate-500 leading-tight mt-0.5">Worker Console</p>
+            <p className="text-xs text-slate-500 leading-tight mt-0.5">{t('worker.console')}</p>
           </div>
         </div>
         {/* Worker aynı zamanda normal kullanıcı; konsoldan kendi profiline
@@ -251,26 +254,26 @@ function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: 
             className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition-colors duration-300 hover:text-violet-600"
           >
             <span className="material-symbols-outlined text-[18px]">person</span>
-            Profile
+            {t('nav.profile')}
           </Link>
           <button type="button" onClick={onLogout} className="text-sm font-medium text-slate-500 transition-colors duration-300 hover:text-violet-600">
-            Log Out
+            {t('nav.logOut')}
           </button>
         </div>
       </header>
 
       <div className="flex gap-1 px-margin-mobile md:px-margin-desktop border-b border-slate-200 bg-white overflow-x-auto shrink-0">
-        {TABS.map((t) => (
+        {TABS.map((tabItem) => (
           <button
-            key={t.id}
+            key={tabItem.id}
             type="button"
-            onClick={() => setTab(t.id)}
+            onClick={() => setTab(tabItem.id)}
             className={`flex items-center gap-1.5 px-4 py-3 text-sm font-semibold border-b-2 transition-all duration-300 whitespace-nowrap ${
-              tab === t.id ? 'border-violet-600 text-violet-600' : 'border-transparent text-slate-500 hover:text-violet-600'
+              tab === tabItem.id ? 'border-violet-600 text-violet-600' : 'border-transparent text-slate-500 hover:text-violet-600'
             }`}
           >
-            <span className="material-symbols-outlined text-[18px]">{t.icon}</span>
-            {t.label}
+            <span className="material-symbols-outlined text-[18px]">{tabItem.icon}</span>
+            {t(tabItem.labelKey)}
           </button>
         ))}
       </div>
@@ -282,19 +285,21 @@ function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: 
 
         {tab === 'dashboard' &&
           (loading ? (
-            <p className="text-sm text-slate-500 text-center py-stack-xl">Loading…</p>
+            <p className="text-sm text-slate-500 text-center py-stack-xl">{t('events.payment.loading')}</p>
           ) : assignedEvents.length === 0 ? (
             <div className="text-center py-stack-xl">
               <span className="material-symbols-outlined text-[40px] text-slate-400">event_busy</span>
               <p className="text-sm leading-6 text-slate-500 mt-3">
-                You have no assigned events yet. Check the <span className="font-semibold">Find Events</span> tab, or wait for an admin to assign you.
+                {t('worker.noAssignedTitle')}
+                <span className="font-semibold">{t('worker.noAssignedMid')}</span>
+                {t('worker.noAssignedTail')}
               </p>
             </div>
           ) : (
             <div className="space-y-stack-md">
               <div>
-                <h1 className="text-3xl font-bold tracking-tight text-slate-900">Your Events</h1>
-                <p className="text-sm leading-6 text-slate-500 mt-1">Events you're assigned to check attendees in for.</p>
+                <h1 className="text-3xl font-bold tracking-tight text-slate-900">{t('worker.yourEvents')}</h1>
+                <p className="text-sm leading-6 text-slate-500 mt-1">{t('worker.yourEventsSubtitle')}</p>
               </div>
 
               {assignedEvents.map((ev) => {
@@ -312,7 +317,7 @@ function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: 
                         onClick={() => goToCheckIn(ev.id)}
                         className="px-4 py-2 bg-violet-600 text-white rounded-xl text-sm font-semibold transition-all duration-300 hover:bg-violet-700 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-500/20 shrink-0"
                       >
-                        Check In
+                        {t('worker.checkIn')}
                       </button>
                     </div>
                     <div>
@@ -334,7 +339,7 @@ function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: 
           (assignedEvents.length === 0 ? (
             <div className="text-center py-stack-xl">
               <span className="material-symbols-outlined text-[40px] text-slate-400">event_busy</span>
-              <p className="text-sm leading-6 text-slate-500 mt-3">You have no assigned events yet.</p>
+              <p className="text-sm leading-6 text-slate-500 mt-3">{t('worker.noAssignedShort')}</p>
             </div>
           ) : (
             <>
@@ -374,7 +379,7 @@ function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: 
                     onClick={() => setResult(null)}
                     className="w-full h-12 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 transition-all duration-300 hover:border-violet-300 hover:text-violet-600 hover:-translate-y-0.5"
                   >
-                    Scan Next Ticket
+                    {t('worker.scanNext')}
                   </button>
                 </div>
               )}
@@ -383,28 +388,28 @@ function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: 
                 <>
                   <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-stack-lg space-y-stack-md">
                     <div className="flex items-center justify-between">
-                      <h2 className="text-xl font-bold tracking-tight text-slate-900">Scan QR Code</h2>
+                      <h2 className="text-xl font-bold tracking-tight text-slate-900">{t('worker.scanQr')}</h2>
                       <button
                         type="button"
                         onClick={() => setScanning((s) => !s)}
                         className="px-4 py-2 bg-violet-600 text-white rounded-xl text-sm font-semibold transition-all duration-300 hover:bg-violet-700 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-500/20"
                       >
-                        {scanning ? 'Stop Camera' : 'Start Camera'}
+                        {scanning ? t('worker.stopCamera') : t('worker.startCamera')}
                       </button>
                     </div>
                     <QrScanner active={scanning} onDecode={handleDecode} />
-                    {!scanning && <p className="text-sm leading-6 text-slate-500 text-center">Start the camera to scan a ticket QR code.</p>}
+                    {!scanning && <p className="text-sm leading-6 text-slate-500 text-center">{t('worker.scanQrHint')}</p>}
                   </div>
 
                   <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-stack-lg space-y-stack-md">
                     <div>
-                      <h2 className="text-xl font-bold tracking-tight text-slate-900">Enter PNR</h2>
-                      <p className="text-sm leading-6 text-slate-500 mt-1">If the QR code won't scan, check the attendee in with their PNR.</p>
+                      <h2 className="text-xl font-bold tracking-tight text-slate-900">{t('worker.enterPnr')}</h2>
+                      <p className="text-sm leading-6 text-slate-500 mt-1">{t('worker.enterPnrHint')}</p>
                     </div>
                     <div className="flex gap-2">
                       <input
                         className="flex-1 h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 uppercase placeholder:normal-case placeholder:text-slate-400 outline-none transition focus:border-violet-600 focus:ring-4 focus:ring-violet-600/20"
-                        placeholder="e.g. GDS-4F2K"
+                        placeholder={t('worker.pnrPlaceholder')}
                         value={pnrInput}
                         onChange={(e) => setPnrInput(e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Enter') handlePnrLookup() }}
@@ -414,7 +419,7 @@ function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: 
                         onClick={handlePnrLookup}
                         className="px-5 h-12 bg-violet-600 text-white rounded-xl text-sm font-semibold transition-all duration-300 hover:bg-violet-700 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-500/20"
                       >
-                        Check In
+                        {t('worker.checkIn')}
                       </button>
                     </div>
                   </div>
@@ -426,14 +431,14 @@ function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: 
         {tab === 'find' && (
           <div className="space-y-stack-md">
             <div>
-              <h1 className="text-3xl font-bold tracking-tight text-slate-900">Find Events</h1>
-              <p className="text-sm leading-6 text-slate-500 mt-1">Live events still looking for door staff.</p>
+              <h1 className="text-3xl font-bold tracking-tight text-slate-900">{t('worker.tabs.find')}</h1>
+              <p className="text-sm leading-6 text-slate-500 mt-1">{t('worker.openEventsSubtitle')}</p>
             </div>
 
             {loading ? (
-              <p className="text-sm text-slate-500 text-center py-stack-xl">Loading…</p>
+              <p className="text-sm text-slate-500 text-center py-stack-xl">{t('events.payment.loading')}</p>
             ) : openEvents.length === 0 ? (
-              <p className="text-sm leading-6 text-slate-500 text-center py-stack-xl">No events are looking for staff right now.</p>
+              <p className="text-sm leading-6 text-slate-500 text-center py-stack-xl">{t('worker.noOpenEvents')}</p>
             ) : (
               openEvents.map((ev) => (
                 <div key={ev.id} className="bg-white border border-slate-200 rounded-2xl shadow-sm p-stack-lg flex items-center justify-between gap-4">
@@ -444,13 +449,13 @@ function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: 
                   </div>
                   {ev.joined ? (
                     <button type="button" onClick={() => leaveEvent(ev.id)} className="px-4 py-2 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 hover:border-red-300 hover:text-red-600 transition-colors shrink-0">
-                      Leave
+                      {t('worker.leave')}
                     </button>
                   ) : ev.assignedCount >= ev.worker_limit ? (
-                    <span className="px-3 py-1.5 rounded-full bg-slate-100 text-slate-500 text-xs font-semibold shrink-0">Full</span>
+                    <span className="px-3 py-1.5 rounded-full bg-slate-100 text-slate-500 text-xs font-semibold shrink-0">{t('worker.full')}</span>
                   ) : (
                     <button type="button" onClick={() => joinEvent(ev.id)} className="px-4 py-2 bg-violet-600 text-white rounded-xl text-sm font-semibold hover:bg-violet-700 transition-colors shrink-0">
-                      Join
+                      {t('worker.join')}
                     </button>
                   )}
                 </div>
@@ -462,9 +467,9 @@ function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: 
         {tab === 'calendar' && (
           <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-stack-lg space-y-stack-sm">
             <div>
-              <h2 className="text-xl font-bold tracking-tight text-slate-900">Your Availability</h2>
+              <h2 className="text-xl font-bold tracking-tight text-slate-900">{t('worker.availability')}</h2>
               <p className="text-sm leading-6 text-slate-500 mt-1">
-                Click a day to mark yourself unavailable. Days you're already assigned to an event can't be toggled.
+                {t('worker.availabilityHint')}
               </p>
             </div>
             <div className="meetpoint-datepicker">
@@ -483,10 +488,10 @@ function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: 
             </div>
             <div className="flex flex-wrap gap-stack-md px-2 pb-2">
               <span className="flex items-center gap-1.5 text-sm text-slate-500">
-                <span className="w-3 h-3 rounded-full bg-violet-600" /> Assigned to an event
+                <span className="w-3 h-3 rounded-full bg-violet-600" /> {t('worker.assignedLegend')}
               </span>
               <span className="flex items-center gap-1.5 text-sm text-slate-500">
-                <span className="w-3 h-3 rounded-full bg-red-500" /> Marked unavailable
+                <span className="w-3 h-3 rounded-full bg-red-500" /> {t('worker.unavailableLegend')}
               </span>
             </div>
           </div>

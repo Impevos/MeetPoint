@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { LogoMark } from "./Logo";
 
 export default function ResetPassword() {
+  const { t } = useTranslation()
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
@@ -22,17 +24,17 @@ export default function ResetPassword() {
     setMessage("");
 
     if (!password || !confirmPassword) {
-      setError("Please fill in all fields.");
+      setError(t('auth.reset.fillAll'));
       return;
     }
 
     if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
+      setError(t('auth.reset.tooShort'));
       return;
     }
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+      setError(t('auth.reset.mismatch'));
       return;
     }
 
@@ -45,11 +47,11 @@ export default function ResetPassword() {
     setLoading(false);
 
     if (error) {
-      setError("Something went wrong. Please try again.");
+      setError(t('auth.generic.wentWrong'));
       return;
     }
 
-    setMessage("Password updated successfully!");
+    setMessage(t('auth.reset.success'));
 
     setTimeout(() => {
       navigate("/login");
@@ -65,7 +67,7 @@ export default function ResetPassword() {
       <div className="relative hidden min-h-screen overflow-hidden lg:block">
         <img
           src="https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1600&q=90"
-          alt="People enjoying an event"
+          alt={t('auth.heroImageAlt')}
           className="absolute inset-0 h-full w-full object-cover"
         />
 
@@ -79,18 +81,17 @@ export default function ResetPassword() {
         <div className="absolute inset-x-0 bottom-0 p-10 xl:p-14">
           <div className="max-w-xl">
             <span className="mb-4 block text-xs font-bold uppercase tracking-[0.15em] text-white/80">
-              DISCOVER · CONNECT · EXPERIENCE
+              {t('auth.heroKicker')}
             </span>
 
             <h1 className="text-4xl font-bold leading-tight tracking-tight text-white xl:text-5xl">
-              Find your next
+              {t('auth.heroTitleLead')}
               <br />
-              <span className="text-violet-200">experience.</span>
+              <span className="text-violet-200">{t('auth.heroTitleHighlight')}</span>
             </h1>
 
             <p className="mt-5 max-w-md text-[15px] leading-7 text-white/75">
-              Discover events that match your interests, connect with new
-              people, and make every experience memorable.
+              {t('auth.heroSubtitle')}
             </p>
           </div>
         </div>
@@ -123,7 +124,7 @@ export default function ResetPassword() {
             </div>
 
             <span className="text-xl font-bold tracking-tight text-violet-600">
-              MeetPoint
+              {t('auth.brand')}
             </span>
           </div>
 
@@ -131,15 +132,15 @@ export default function ResetPassword() {
 
           <div className="mb-8">
             <span className="mb-3 block text-xs font-bold uppercase tracking-[0.15em] text-violet-600">
-              ACCOUNT SECURITY
+              {t('auth.reset.kicker')}
             </span>
 
             <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-              Create a new password
+              {t('auth.reset.title')}
             </h2>
 
             <p className="mt-2 text-sm leading-6 text-slate-500">
-              Enter your new password below to secure your MeetPoint account.
+              {t('auth.reset.subtitle')}
             </p>
           </div>
 
@@ -159,7 +160,7 @@ export default function ResetPassword() {
                 htmlFor="password"
                 className="mb-2 block text-sm font-semibold text-slate-900"
               >
-                New Password
+                {t('auth.reset.newPassword')}
               </label>
 
               <div className="relative">
@@ -167,7 +168,7 @@ export default function ResetPassword() {
                   id="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
-                  placeholder="••••••••"
+                  placeholder={t('auth.passwordPlaceholder')}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="
@@ -231,7 +232,7 @@ export default function ResetPassword() {
                 htmlFor="confirmPassword"
                 className="mb-2 block text-sm font-semibold text-slate-900"
               >
-                Confirm Password
+                {t('auth.reset.confirmPassword')}
               </label>
 
               <div className="relative">
@@ -241,7 +242,7 @@ export default function ResetPassword() {
                     showConfirmPassword ? "text" : "password"
                   }
                   autoComplete="new-password"
-                  placeholder="••••••••"
+                  placeholder={t('auth.passwordPlaceholder')}
                   value={confirmPassword}
                   onChange={(e) =>
                     setConfirmPassword(e.target.value)
@@ -276,8 +277,8 @@ export default function ResetPassword() {
                   }
                   aria-label={
                     showConfirmPassword
-                      ? "Hide password"
-                      : "Show password"
+                      ? t('auth.hidePassword')
+                      : t('auth.showPassword')
                   }
                   className="
                     absolute
@@ -314,7 +315,7 @@ export default function ResetPassword() {
               </span>
 
               <p className="text-xs leading-5 text-slate-500">
-                Your password must contain at least 6 characters.
+                {t('auth.reset.passwordHint')}
               </p>
             </div>
 
@@ -407,11 +408,11 @@ export default function ResetPassword() {
                     progress_activity
                   </span>
 
-                  Updating...
+                  {t('auth.reset.updating')}
                 </>
               ) : (
                 <>
-                  Update Password
+                  {t('auth.reset.submit')}
 
                   <span className="material-symbols-outlined text-[18px] transition-transform duration-300 group-hover:translate-x-1">
                     arrow_forward
@@ -443,7 +444,7 @@ export default function ResetPassword() {
                 arrow_back
               </span>
 
-              Back to Login
+              {t('auth.backToLogin')}
             </button>
           </div>
 
@@ -451,7 +452,7 @@ export default function ResetPassword() {
 
           <div className="mt-10 text-center lg:hidden">
             <p className="text-xs text-slate-400">
-              MeetPoint · Discover your next experience
+              {t('auth.footerTagline')}
             </p>
           </div>
         </div>

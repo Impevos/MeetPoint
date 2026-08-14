@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   Link,
   NavLink,
@@ -11,6 +12,7 @@ import { useCurrentWorker } from '../hooks/useCurrentWorker'
 import { supabase } from '../lib/supabase'
 
 import BecomeWorkerButton from './BecomeWorkerButton'
+import LanguageSwitcher from './LanguageSwitcher'
 import DiscoverModal from './DiscoverModal'
 import Logo from './Logo'
 import NotificationBell from './NotificationBell'
@@ -71,6 +73,7 @@ function ProfileMenu({
   panelLinks: PanelLink[]
   onLogOut: () => void
 }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
   const containerRef =
@@ -111,7 +114,7 @@ function ProfileMenu({
         onClick={() =>
           setOpen((wasOpen) => !wasOpen)
         }
-        aria-label="Account menu"
+        aria-label={t('nav.accountMenu')}
         aria-expanded={open}
         className="
           group
@@ -218,7 +221,7 @@ function ProfileMenu({
                     text-violet-500
                   "
                 >
-                  Account
+                  {t('nav.account')}
                 </p>
 
                 <p
@@ -347,7 +350,7 @@ function ProfileMenu({
                 </span>
               </span>
 
-              Log Out
+              {t('nav.logOut')}
             </button>
           </div>
         </div>
@@ -373,6 +376,7 @@ function MobileAccount({
   onLogOut: () => void
   onCloseMenu: () => void
 }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
   return (
@@ -426,7 +430,7 @@ function MobileAccount({
               text-violet-500
             "
           >
-            Account
+            {t('nav.account')}
           </span>
 
           <span
@@ -546,7 +550,7 @@ function MobileAccount({
               </span>
             </span>
 
-            Log Out
+            {t('nav.logOut')}
           </button>
         </div>
       )}
@@ -559,6 +563,7 @@ function MobileAccount({
 ------------------------------------------------- */
 
 function TopNavBar() {
+  const { t } = useTranslation()
   const { session, loading } = useAuth()
   const isAdmin = useIsAdmin(session?.user.id)
   const worker = useCurrentWorker(session?.user.id)
@@ -583,7 +588,7 @@ function TopNavBar() {
     const adminLinks = [
       {
         to: '/admin',
-        label: 'Admin Panel',
+        label: t('nav.adminPanel'),
         icon: 'admin_panel_settings',
       },
     ]
@@ -599,7 +604,7 @@ function TopNavBar() {
 
     profileMenu = (
       <ProfileMenu
-        label="Admin"
+        label={t('nav.admin')}
         initial="A"
         panelLinks={adminLinks}
         onLogOut={logout}
@@ -608,7 +613,7 @@ function TopNavBar() {
 
     mobileAccount = (
       <MobileAccount
-        label="Admin"
+        label={t('nav.admin')}
         initial="A"
         panelLinks={adminLinks}
         onLogOut={logout}
@@ -626,12 +631,12 @@ function TopNavBar() {
     const workerLinks = [
       {
         to: '/worker',
-        label: 'Worker Console',
+        label: t('nav.workerConsole'),
         icon: 'badge',
       },
       {
         to: '/dashboard',
-        label: 'Profile',
+        label: t('nav.profile'),
         icon: 'person',
       },
     ]
@@ -667,7 +672,7 @@ function TopNavBar() {
     )
   } else if (!loading && session) {
     const email =
-      session.user.email ?? 'Account'
+      session.user.email ?? t('nav.account')
 
     const initial = email
       .charAt(0)
@@ -679,10 +684,10 @@ function TopNavBar() {
 
     const accountLinks = isOrganizer
       ? [
-          { to: '/organizer', label: 'Organizer Panel', icon: 'storefront' },
-          { to: '/dashboard', label: 'Profile', icon: 'person' },
+          { to: '/organizer', label: t('nav.organizerPanel'), icon: 'storefront' },
+          { to: '/dashboard', label: t('nav.profile'), icon: 'person' },
         ]
-      : [{ to: '/dashboard', label: 'Profile', icon: 'person' }]
+      : [{ to: '/dashboard', label: t('nav.profile'), icon: 'person' }]
 
     showBecomeWorker = !isOrganizer
 
@@ -801,7 +806,7 @@ function TopNavBar() {
                 event
               </span>
 
-              <span>Events</span>
+              <span>{t('nav.events')}</span>
 
               <span
                 className="
@@ -843,7 +848,7 @@ function TopNavBar() {
                 ✦
               </span>
 
-              <span>Discover</span>
+              <span>{t('nav.discover')}</span>
 
               <span
                 className="
@@ -899,7 +904,7 @@ function TopNavBar() {
                 hover:text-violet-600
                 hover:shadow-md
               "
-              aria-label="Search events"
+              aria-label={t('nav.searchEvents')}
             >
               <span
                 className="
@@ -917,6 +922,12 @@ function TopNavBar() {
             {/* NOTIFICATIONS */}
 
             {authenticated && !worker && <NotificationBell />}
+
+            {/* LANGUAGE */}
+
+            <div className="hidden md:block">
+              <LanguageSwitcher variant="desktop" />
+            </div>
 
             {/* BECOME A WORKER */}
 
@@ -948,7 +959,7 @@ function TopNavBar() {
                         "
                         to="/login"
                       >
-                        Log In
+                        {t('nav.logIn')}
                       </Link>
 
                       <Link
@@ -992,7 +1003,7 @@ function TopNavBar() {
                         />
 
                         <span className="relative z-10">
-                          Sign Up
+                          {t('nav.signUp')}
                         </span>
 
                         <span
@@ -1044,8 +1055,8 @@ function TopNavBar() {
               "
               aria-label={
                 mobileMenuOpen
-                  ? 'Close menu'
-                  : 'Open menu'
+                  ? t('nav.closeMenu')
+                  : t('nav.openMenu')
               }
               aria-expanded={mobileMenuOpen}
             >
@@ -1105,7 +1116,7 @@ function TopNavBar() {
                   event
                 </span>
 
-                Events
+                {t('nav.events')}
               </NavLink>
 
               {/* DISCOVER */}
@@ -1138,7 +1149,7 @@ function TopNavBar() {
                   ✦
                 </span>
 
-                Discover
+                {t('nav.discover')}
               </button>
 
               {/* SEARCH */}
@@ -1167,7 +1178,7 @@ function TopNavBar() {
                   search
                 </span>
 
-                Search Events
+                {t('nav.searchEvents')}
               </Link>
 
               {/* ACCOUNT */}
@@ -1179,6 +1190,8 @@ function TopNavBar() {
                   onDone={closeMobileMenu}
                 />
               )}
+
+              <LanguageSwitcher variant="mobile" onSelect={closeMobileMenu} />
 
               {!loading && authenticated && (
                 <div className="mt-3 border-t border-slate-100 pt-3">
@@ -1220,7 +1233,7 @@ function TopNavBar() {
                       hover:text-violet-700
                     "
                   >
-                    Log In
+                    {t('nav.logIn')}
                   </Link>
 
                   <Link
@@ -1244,7 +1257,7 @@ function TopNavBar() {
                       hover:-translate-y-0.5
                     "
                   >
-                    Sign Up
+                    {t('nav.signUp')}
                   </Link>
                 </div>
               )}

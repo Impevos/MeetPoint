@@ -17,26 +17,26 @@ export type Answers = {
 
 export type Choice<T> = {
   value: T
-  label: string
+  labelKey: string
   icon: string
 }
 
 export const MOOD_CHOICES: Choice<Mood>[] = [
-  { value: 'energetic', label: 'Full of energy', icon: 'bolt' },
-  { value: 'calm', label: 'After something calm', icon: 'spa' },
-  { value: 'learn', label: 'In the mood to learn', icon: 'school' },
-  { value: 'social', label: 'Want to meet people', icon: 'diversity_3' },
+  { value: 'energetic', labelKey: 'assistant.moodEnergetic', icon: 'bolt' },
+  { value: 'calm', labelKey: 'assistant.moodCalm', icon: 'spa' },
+  { value: 'learn', labelKey: 'assistant.moodLearn', icon: 'school' },
+  { value: 'social', labelKey: 'assistant.moodSocial', icon: 'diversity_3' },
 ]
 
 export const BUDGET_CHOICES: Choice<Budget>[] = [
-  { value: 'free', label: 'Free events only', icon: 'sell' },
-  { value: 'any', label: 'Price is fine', icon: 'payments' },
+  { value: 'free', labelKey: 'assistant.budgetFree', icon: 'sell' },
+  { value: 'any', labelKey: 'assistant.budgetAny', icon: 'payments' },
 ]
 
 export const TIMING_CHOICES: Choice<Timing>[] = [
-  { value: 'week', label: 'In the next week', icon: 'today' },
-  { value: 'month', label: 'In the next month', icon: 'calendar_month' },
-  { value: 'any', label: 'Whenever', icon: 'all_inclusive' },
+  { value: 'week', labelKey: 'assistant.timingWeek', icon: 'today' },
+  { value: 'month', labelKey: 'assistant.timingMonth', icon: 'calendar_month' },
+  { value: 'any', labelKey: 'assistant.timingAny', icon: 'all_inclusive' },
 ]
 
 const MOOD_CATEGORIES: Record<Mood, EventCategory[]> = {

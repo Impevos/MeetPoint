@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { createPortal } from 'react-dom'
 import type { Session } from '@supabase/supabase-js'
 
@@ -40,6 +41,7 @@ function WorkerApplicationModal({
   onClose: () => void
   onSubmitted: () => void
 }) {
+  const { t } = useTranslation()
   const accountEmail = session.user.email ?? ''
   const metadataName = (session.user.user_metadata?.full_name as string | undefined) ?? ''
 
@@ -75,7 +77,7 @@ function WorkerApplicationModal({
     setError('')
 
     if (experience.trim().length < EXPERIENCE_MIN) {
-      setError(`Please write at least ${EXPERIENCE_MIN} characters so the team has something to review.`)
+      setError(t('workerApplication.minLength', { min: EXPERIENCE_MIN }))
       return
     }
 
@@ -97,9 +99,9 @@ function WorkerApplicationModal({
       // Kısıtları kullanıcının anlayacağı dile çeviriyoruz; ham Postgres
       // mesajı ("new row violates row-level security policy") burada işe yaramaz.
       if (insertError.code === '23505') {
-        setError('You already have an application waiting for review.')
+        setError(t('workerApplication.alreadyPending'))
       } else if (insertError.code === '42501') {
-        setError('Worker applications are closed right now, or this account is already a worker.')
+        setError(t('workerApplication.closed'))
       } else {
         setError(insertError.message)
       }
@@ -122,22 +124,22 @@ function WorkerApplicationModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Worker application"
+        aria-label={t('workerApplication.title')}
         onClick={(event) => event.stopPropagation()}
         className="max-h-full w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-[0_24px_70px_rgba(60,45,120,0.25)]"
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 bg-gradient-to-br from-violet-50 to-blue-50 px-6 py-5">
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-slate-900">Apply to become a worker</h2>
+            <h2 className="text-lg font-bold tracking-tight text-slate-900">{t('workerApplication.title')}</h2>
             <p className="mt-1 text-sm leading-6 text-slate-500">
-              Workers check attendees in at the door. An admin reviews every application.
+              {t('workerApplication.subtitle')}
             </p>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('common.close')}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/70 hover:text-slate-600"
           >
             <span className="material-symbols-outlined text-[20px]">close</span>
@@ -148,7 +150,7 @@ function WorkerApplicationModal({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="wa-name" className={LABEL}>
-                Full name
+                {t('workerApplication.fullName')}
               </label>
               <input
                 id="wa-name"
@@ -162,7 +164,7 @@ function WorkerApplicationModal({
 
             <div>
               <label htmlFor="wa-email" className={LABEL}>
-                Contact email
+                {t('workerApplication.email')}
               </label>
               <input
                 id="wa-email"
@@ -176,28 +178,30 @@ function WorkerApplicationModal({
 
             <div>
               <label htmlFor="wa-phone" className={LABEL}>
-                Phone <span className="font-normal text-slate-400">(optional)</span>
+                {t('workerApplication.phone')}{' '}
+                <span className="font-normal text-slate-400">{t('common.optional')}</span>
               </label>
               <input
                 id="wa-phone"
                 className={FIELD}
                 value={phone}
                 onChange={(event) => setPhone(event.target.value)}
-                placeholder="+90 555 000 00 00"
+                placeholder={t('workerApplication.phonePlaceholder')}
                 maxLength={32}
               />
             </div>
 
             <div>
               <label htmlFor="wa-city" className={LABEL}>
-                City <span className="font-normal text-slate-400">(optional)</span>
+                {t('workerApplication.city')}{' '}
+                <span className="font-normal text-slate-400">{t('common.optional')}</span>
               </label>
               <input
                 id="wa-city"
                 className={FIELD}
                 value={city}
                 onChange={(event) => setCity(event.target.value)}
-                placeholder="Istanbul"
+                placeholder={t('workerApplication.cityPlaceholder')}
                 maxLength={120}
               />
             </div>
@@ -205,7 +209,7 @@ function WorkerApplicationModal({
 
           <div>
             <label htmlFor="wa-experience" className={LABEL}>
-              Why do you want to join, and what relevant experience do you have?
+              {t('workerApplication.experience')}
             </label>
             <textarea
               id="wa-experience"
@@ -215,23 +219,27 @@ function WorkerApplicationModal({
               onChange={(event) => setExperience(event.target.value)}
               required
               maxLength={2000}
-              placeholder="Tell us about any event, hospitality, or front-desk experience — and what draws you to this."
+              placeholder={t('workerApplication.experiencePlaceholder')}
             />
             <p className="mt-1 text-xs text-slate-400">
-              {experience.trim().length}/{EXPERIENCE_MIN} characters minimum
+              {t('workerApplication.experienceHint', {
+                current: experience.trim().length,
+                min: EXPERIENCE_MIN,
+              })}
             </p>
           </div>
 
           <div>
             <label htmlFor="wa-availability" className={LABEL}>
-              When are you usually available? <span className="font-normal text-slate-400">(optional)</span>
+              {t('workerApplication.availability')}{' '}
+              <span className="font-normal text-slate-400">{t('common.optional')}</span>
             </label>
             <input
               id="wa-availability"
               className={FIELD}
               value={availability}
               onChange={(event) => setAvailability(event.target.value)}
-              placeholder="Weekends and weekday evenings"
+              placeholder={t('workerApplication.availabilityPlaceholder')}
               maxLength={500}
             />
           </div>
@@ -249,7 +257,7 @@ function WorkerApplicationModal({
               onClick={onClose}
               className="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
 
             <button
@@ -277,7 +285,7 @@ function WorkerApplicationModal({
               "
             >
               {busy && <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>}
-              {busy ? 'Sending…' : 'Submit application'}
+              {busy ? t('workerApplication.sending') : t('workerApplication.submit')}
             </button>
           </div>
         </form>

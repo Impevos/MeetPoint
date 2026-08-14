@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 
@@ -13,6 +14,7 @@ import { useAuth } from '../hooks/useAuth'
  * veritabanı tarafında (RLS) olmalı.
  */
 function RequireAuth() {
+  const { t } = useTranslation()
   const location = useLocation()
   const { session, loading } = useAuth()
 
@@ -22,7 +24,7 @@ function RequireAuth() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-surface">
         <p className="font-body-md text-body-md text-on-surface-variant">
-          Loading…
+          {t('admin.loading')}
         </p>
       </div>
     )

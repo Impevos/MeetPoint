@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
 import { getCapacityInfo, type EventItem } from '../data/events'
 
@@ -24,12 +25,13 @@ export default function CapacityMeter({
   event,
   variant = 'compact',
 }: CapacityMeterProps) {
+  const { t } = useTranslation()
   const { spotsLeft, filledPercent, isFull, almostFull } =
     getCapacityInfo(event)
 
   const tone = toneFor(isFull, almostFull)
 
-  const status = isFull ? 'Sold out' : spotsLabel(spotsLeft)
+  const status = isFull ? t('misc.soldOut') : spotsLabel(spotsLeft)
 
   const bar = (
     <div
@@ -119,7 +121,7 @@ export default function CapacityMeter({
 
       <div className="mt-3">
         <span className={`text-xs font-semibold ${tone.text}`}>
-          {isFull ? 'This event has reached its limit' : status}
+          {isFull ? t('misc.limitReached') : status}
         </span>
       </div>
     </div>

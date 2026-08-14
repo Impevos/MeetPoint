@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
 import { DotLottieReact } from '@lottiefiles/dotlottie-react'
 
 export default function IntroAnimation() {
+  const { t } = useTranslation()
   return (
     <motion.div
       initial={{
@@ -256,7 +258,7 @@ export default function IntroAnimation() {
             sm:text-sm
           "
         >
-          Find your next experience
+          {t('intro.tagline')}
         </motion.p>
 
         {/* ============================================
@@ -337,7 +339,7 @@ export default function IntroAnimation() {
           text-white/50
         "
       >
-        Discover • Connect • Experience
+        {t('intro.kicker')}
       </motion.div>
     </motion.div>
   )

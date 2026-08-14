@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import {
   ADMIN_BUTTON_GHOST,
@@ -26,11 +27,11 @@ type Payout = {
   avatar?: string
 }
 
-const STATS: StatCard[] = [
-  { label: 'Total Revenue', value: '$2.4M', change: '18%', icon: 'payments', iconBg: 'bg-emerald-100', iconColor: 'text-emerald-700' },
-  { label: 'Service Fees', value: '$144K', change: '16%', icon: 'percent', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
-  { label: 'Pending Payouts', value: '$38.2K', icon: 'schedule', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
-  { label: 'Refunded', value: '$6.1K', icon: 'undo', iconBg: 'bg-error-container/40', iconColor: 'text-error' },
+const STAT_DEFS: (Omit<StatCard, 'label'> & { labelKey: string })[] = [
+  { labelKey: 'admin.finance.totalRevenue', value: '$2.4M', change: '18%', icon: 'payments', iconBg: 'bg-emerald-100', iconColor: 'text-emerald-700' },
+  { labelKey: 'admin.finance.serviceFees', value: '$144K', change: '16%', icon: 'percent', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
+  { labelKey: 'admin.finance.pendingPayouts', value: '$38.2K', icon: 'schedule', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
+  { labelKey: 'admin.finance.refunded', value: '$6.1K', icon: 'undo', iconBg: 'bg-error-container/40', iconColor: 'text-error' },
 ]
 
 const PAYOUTS: Payout[] = [
@@ -92,6 +93,13 @@ const PAYOUTS: Payout[] = [
   },
 ]
 
+const PAYOUT_STATUS_KEY: Record<PayoutStatus, string> = {
+  Paid: 'admin.finance.paid',
+  Processing: 'admin.finance.processing',
+  Pending: 'admin.finance.pending',
+  'On hold': 'admin.finance.onHold',
+}
+
 const STATUS_TONE: Record<PayoutStatus, Tone> = {
   Paid: 'success',
   Processing: 'primary',
@@ -102,12 +110,12 @@ const STATUS_TONE: Record<PayoutStatus, Tone> = {
 const STATUS_FILTERS: (PayoutStatus | 'All')[] = ['All', 'Paid', 'Processing', 'Pending', 'On hold']
 
 const REVENUE_BY_CATEGORY = [
-  { label: 'Tech', amount: '$1.02M', width: '84%' },
-  { label: 'Business', amount: '$612K', width: '56%' },
-  { label: 'Music', amount: '$388K', width: '38%' },
-  { label: 'Workshop', amount: '$214K', width: '22%' },
-  { label: 'Sports', amount: '$118K', width: '14%' },
-  { label: 'Art', amount: '$46K', width: '8%' },
+  { labelKey: 'events.categories.Tech', amount: '$1.02M', width: '84%' },
+  { labelKey: 'events.categories.Business', amount: '$612K', width: '56%' },
+  { labelKey: 'events.categories.Music', amount: '$388K', width: '38%' },
+  { labelKey: 'events.categories.Workshop', amount: '$214K', width: '22%' },
+  { labelKey: 'events.categories.Sports', amount: '$118K', width: '14%' },
+  { labelKey: 'events.categories.Art', amount: '$46K', width: '8%' },
 ]
 
 function formatMoney(amount: number) {
@@ -115,28 +123,29 @@ function formatMoney(amount: number) {
 }
 
 function AdminFinance() {
+  const { t } = useTranslation()
   const [status, setStatus] = useState<PayoutStatus | 'All'>('All')
 
   const visiblePayouts = PAYOUTS.filter((payout) => status === 'All' || payout.status === status)
 
   return (
     <>
-      <PageHeader title="Finance" subtitle="Revenue, service fees, and organizer payouts.">
+      <PageHeader title={t('admin.finance.title')} subtitle={t('admin.finance.subtitle')}>
         <button type="button" className={ADMIN_BUTTON_PRIMARY}>
-          Release pending payouts
+          {t('admin.finance.releasePending')}
         </button>
       </PageHeader>
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
-        {STATS.map((stat) => (
-          <StatCardView key={stat.label} stat={stat} />
+        {STAT_DEFS.map((stat) => (
+          <StatCardView key={stat.labelKey} stat={{ ...stat, label: t(stat.labelKey) }} />
         ))}
       </section>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-gutter items-start">
         <div className="xl:col-span-2">
           <Panel
-            title="Payouts"
+            title={t('admin.finance.payouts')}
             action={
               <select
                 className={ADMIN_INPUT}
@@ -145,7 +154,7 @@ function AdminFinance() {
               >
                 {STATUS_FILTERS.map((option) => (
                   <option key={option} value={option}>
-                    {option === 'All' ? 'All statuses' : option}
+                    {option === 'All' ? t('admin.workers.allStatuses') : option}
                   </option>
                 ))}
               </select>
@@ -158,12 +167,12 @@ function AdminFinance() {
                 <table className="w-full min-w-[720px] text-left">
                   <thead className="bg-surface-container-low border-b border-outline-variant">
                     <tr className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
-                      <th className="px-stack-md py-3">Organizer</th>
-                      <th className="px-stack-md py-3">Amount</th>
-                      <th className="px-stack-md py-3">Fee</th>
-                      <th className="px-stack-md py-3">Status</th>
-                      <th className="px-stack-md py-3">Date</th>
-                      <th className="px-stack-md py-3 text-right">Actions</th>
+                      <th className="px-stack-md py-3">{t('admin.organizer')}</th>
+                      <th className="px-stack-md py-3">{t('admin.finance.amount')}</th>
+                      <th className="px-stack-md py-3">{t('admin.finance.fee')}</th>
+                      <th className="px-stack-md py-3">{t('admin.status')}</th>
+                      <th className="px-stack-md py-3">{t('admin.date')}</th>
+                      <th className="px-stack-md py-3 text-right">{t('admin.actions')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-outline-variant">
@@ -185,12 +194,12 @@ function AdminFinance() {
                           {formatMoney(payout.fee)}
                         </td>
                         <td className="px-stack-md py-3">
-                          <StatusBadge label={payout.status} tone={STATUS_TONE[payout.status]} />
+                          <StatusBadge label={t(PAYOUT_STATUS_KEY[payout.status])} tone={STATUS_TONE[payout.status]} />
                         </td>
                         <td className="px-stack-md py-3 font-body-sm text-body-sm text-on-surface-variant">{payout.date}</td>
                         <td className="px-stack-md py-3 text-right">
                           <button type="button" className={ADMIN_BUTTON_GHOST}>
-                            Details
+                            {t('admin.finance.details')}
                           </button>
                         </td>
                       </tr>
@@ -204,12 +213,12 @@ function AdminFinance() {
 
         <div className="xl:col-span-1">
           <section className="bg-white border border-outline-variant rounded-2xl shadow-sm p-stack-lg">
-            <h2 className="font-headline-md text-headline-md text-on-surface mb-6">Revenue by category</h2>
+            <h2 className="font-headline-md text-headline-md text-on-surface mb-6">{t('admin.finance.revenueByCategory')}</h2>
             <div className="space-y-6">
               {REVENUE_BY_CATEGORY.map((row) => (
-                <div key={row.label}>
+                <div key={row.labelKey}>
                   <div className="flex justify-between items-center mb-2">
-                    <span className="font-label-md text-label-md text-on-surface">{row.label}</span>
+                    <span className="font-label-md text-label-md text-on-surface">{t(row.labelKey)}</span>
                     <span className="font-label-sm text-label-sm text-on-surface-variant">{row.amount}</span>
                   </div>
                   <div className="w-full bg-surface-variant rounded-full h-2">

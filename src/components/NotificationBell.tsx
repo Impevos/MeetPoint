@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useIsAdmin } from '../hooks/useIsAdmin'
@@ -14,18 +16,19 @@ type Notification = {
 
 const POLL_MS = 30_000
 
-function timeAgo(iso: string) {
+function timeAgo(iso: string, t: TFunction) {
   const seconds = Math.floor((Date.now() - new Date(iso).getTime()) / 1000)
-  if (seconds < 60) return 'just now'
+  if (seconds < 60) return t('notifications.justNow')
   const minutes = Math.floor(seconds / 60)
-  if (minutes < 60) return `${minutes}m ago`
+  if (minutes < 60) return t('notifications.minutesAgo', { value: minutes })
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h ago`
-  return `${Math.floor(hours / 24)}d ago`
+  if (hours < 24) return t('notifications.hoursAgo', { value: hours })
+  return t('notifications.daysAgo', { value: Math.floor(hours / 24) })
 }
 
 /** Every logged-in user gets their own bell — recipient scoping is entirely RLS, no props needed. */
 function NotificationBell() {
+  const { t } = useTranslation()
   const { session } = useAuth()
   const isAdmin = useIsAdmin(session?.user.id)
   const [notifications, setNotifications] = useState<Notification[]>([])
@@ -105,7 +108,7 @@ function NotificationBell() {
       <button
         type="button"
         onClick={handleBellClick}
-        aria-label="Notifications"
+        aria-label={t('notifications.aria')}
         className="relative w-10 h-10 rounded-xl border border-outline-variant bg-white flex items-center justify-center text-on-surface-variant hover:text-primary hover:border-primary/40 transition-colors"
       >
         <span className="material-symbols-outlined text-[20px]">notifications</span>
@@ -121,11 +124,11 @@ function NotificationBell() {
           {/* "Mark all read" düğmesi kaldırıldı: panel açılınca hepsi zaten
               okundu sayılıyor, düğme hiçbir zaman görünmezdi. */}
           <div className="p-stack-md border-b border-outline-variant">
-            <p className="font-label-md text-label-md text-on-surface font-bold">Notifications</p>
+            <p className="font-label-md text-label-md text-on-surface font-bold">{t('notifications.title')}</p>
           </div>
 
           {notifications.length === 0 ? (
-            <p className="p-stack-lg text-center font-body-sm text-body-sm text-on-surface-variant">No notifications yet.</p>
+            <p className="p-stack-lg text-center font-body-sm text-body-sm text-on-surface-variant">{t('notifications.empty')}</p>
           ) : (
             <div className="divide-y divide-outline-variant">
               {notifications.map((n) => (
@@ -136,7 +139,7 @@ function NotificationBell() {
                   className={`block p-stack-md hover:bg-surface-container-low transition-colors ${highlighted.has(n.id) ? 'bg-primary/5' : ''}`}
                 >
                   <p className="font-label-sm text-label-sm text-on-surface">{n.message}</p>
-                  <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">{timeAgo(n.created_at)}</p>
+                  <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">{timeAgo(n.created_at, t)}</p>
                 </Link>
               ))}
             </div>

@@ -1,92 +1,68 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import Logo from './Logo'
 
+const LINK_CLASS = 'font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors'
+const HEADING_CLASS = 'font-label-md text-label-md text-slate-900 mb-1'
+
 function Footer() {
+  const { t } = useTranslation()
+
   return (
     <footer className="w-full py-stack-xl px-margin-mobile md:px-margin-desktop grid grid-cols-1 md:grid-cols-4 gap-gutter bg-white border-t border-slate-200 mt-auto">
       <div className="flex flex-col gap-4">
         <Logo className="text-violet-600" />
 
         <p className="font-body-sm text-body-sm text-slate-500 max-w-xs">
-          The premium platform for discovering and organizing modern events.
+          {t('footer.tagline')}
         </p>
 
         <span className="font-body-sm text-body-sm text-slate-400 mt-4">
-          © 2026 MeetPoint SaaS. All rights reserved.
+          {t('footer.rights')}
         </span>
       </div>
 
       <div className="flex flex-col gap-3">
-        <span className="font-label-md text-label-md text-slate-900 mb-1">
-          Product
-        </span>
+        <span className={HEADING_CLASS}>{t('footer.product')}</span>
 
-        <Link
-          className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
-          to="/about-us"
-        >
-          About Us
+        <Link className={LINK_CLASS} to="/about-us">
+          {t('footer.aboutUs')}
         </Link>
 
-        <Link
-          className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
-          to="/pricing"
-        >
-          Pricing
+        <Link className={LINK_CLASS} to="/pricing">
+          {t('footer.pricing')}
         </Link>
 
-        <Link
-          className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
-          to="/organizer-faq"
-        >
-          Organizer FAQ
+        <Link className={LINK_CLASS} to="/organizer-faq">
+          {t('footer.organizerFaq')}
         </Link>
       </div>
 
       <div className="flex flex-col gap-3">
-        <span className="font-label-md text-label-md text-slate-900 mb-1">
-          Support
-        </span>
+        <span className={HEADING_CLASS}>{t('footer.support')}</span>
 
-        <Link
-          className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
-          to="/help"
-        >
-          Help Center
+        <Link className={LINK_CLASS} to="/help">
+          {t('footer.helpCenter')}
         </Link>
 
-        <Link
-          className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
-          to="/contact"
-        >
-          Contact
+        <Link className={LINK_CLASS} to="/contact">
+          {t('footer.contact')}
         </Link>
 
-        <Link
-          className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
-          to="/status"
-        >
-          Status
+        <Link className={LINK_CLASS} to="/status">
+          {t('footer.status')}
         </Link>
       </div>
 
       <div className="flex flex-col gap-3">
-        <span className="font-label-md text-label-md text-slate-900 mb-1">
-          Legal
-        </span>
+        <span className={HEADING_CLASS}>{t('footer.legal')}</span>
 
-        <Link
-          className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
-          to="/terms-of-service"
-        >
-          Terms of Service
+        <Link className={LINK_CLASS} to="/terms-of-service">
+          {t('footer.terms')}
         </Link>
 
-        <Link
-          className="font-body-sm text-body-sm text-slate-500 hover:text-violet-600 transition-colors"
-          to="/privacy-policy"
-        >
-          Privacy Policy
+        <Link className={LINK_CLASS} to="/privacy-policy">
+          {t('footer.privacy')}
         </Link>
       </div>
     </footer>

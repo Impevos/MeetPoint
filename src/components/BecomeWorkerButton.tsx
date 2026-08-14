@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Session } from '@supabase/supabase-js'
 
 import { useWorkerApplication, useWorkerApplicationsOpen } from '../hooks/useWorkerApplication'
@@ -24,6 +25,7 @@ function BecomeWorkerButton({
   variant: 'desktop' | 'mobile'
   onDone?: () => void
 }) {
+  const { t } = useTranslation()
   const [formOpen, setFormOpen] = useState(false)
   const applicationsOpen = useWorkerApplicationsOpen()
   const { application, refresh } = useWorkerApplication(session.user.id)
@@ -40,7 +42,11 @@ function BecomeWorkerButton({
   if (!pending && !applicationsOpen) return null
 
   const rejected = application?.status === 'Rejected'
-  const label = pending ? 'Application under review' : rejected ? 'Apply again' : 'Become a Worker'
+  const label = pending
+    ? t('workerApplication.underReview')
+    : rejected
+      ? t('workerApplication.applyAgain')
+      : t('workerApplication.become')
   const icon = pending ? 'hourglass_top' : 'badge'
 
   function openForm() {
@@ -94,7 +100,9 @@ function BecomeWorkerButton({
           </button>
 
           {rejected && application?.review_note && (
-            <p className="px-4 pb-1 text-xs text-slate-400">Last time: {application.review_note}</p>
+            <p className="px-4 pb-1 text-xs text-slate-400">
+              {t('workerApplication.lastTime', { note: application.review_note })}
+            </p>
           )}
         </div>
 
@@ -109,7 +117,11 @@ function BecomeWorkerButton({
         type="button"
         onClick={openForm}
         disabled={pending}
-        title={rejected && application?.review_note ? `Last time: ${application.review_note}` : undefined}
+        title={
+          rejected && application?.review_note
+            ? t('workerApplication.lastTime', { note: application.review_note })
+            : undefined
+        }
         className={`
           inline-flex
           h-10

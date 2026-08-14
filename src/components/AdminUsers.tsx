@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useMemo, useState } from 'react'
 import {
   ADMIN_BUTTON_PRIMARY,
@@ -36,6 +37,7 @@ const ROLE_TONE: Record<UserRole, Tone> = {
 }
 
 function AdminUsers() {
+  const { t } = useTranslation()
   const [users, setUsers] = useState<AdminUser[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -75,7 +77,7 @@ function AdminUsers() {
 
       return {
         id: profile.id,
-        name: profile.full_name?.trim() || 'Unnamed user',
+        name: profile.full_name?.trim() || t('admin.users.unnamed'),
         email: profile.email ?? '—',
         avatarUrl: profile.avatar_url,
         role,
@@ -108,10 +110,10 @@ function AdminUsers() {
     const pending = organizers.filter((u) => !u.organizerApproved).length
     const staff = users.filter((u) => u.role === 'Worker' || u.role === 'Admin').length
     return [
-      { label: 'Total Users', value: `${users.length}`, icon: 'group', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
-      { label: 'Organizers', value: `${organizers.length}`, icon: 'storefront', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
+      { label: t('admin.users.totalUsers'), value: `${users.length}`, icon: 'group', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
+      { label: t('admin.users.organizers'), value: `${organizers.length}`, icon: 'storefront', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
       { label: 'Pending Approval', value: `${pending}`, icon: 'hourglass_top', iconBg: 'bg-primary/10', iconColor: 'text-primary' },
-      { label: 'Staff Accounts', value: `${staff}`, icon: 'badge', iconBg: 'bg-surface-variant', iconColor: 'text-on-surface-variant' },
+      { label: t('admin.users.staffAccounts'), value: `${staff}`, icon: 'badge', iconBg: 'bg-surface-variant', iconColor: 'text-on-surface-variant' },
     ]
   }, [users])
 
@@ -126,7 +128,7 @@ function AdminUsers() {
 
   return (
     <>
-      <PageHeader title="Users" subtitle="Every account on the platform, plus organizer applications waiting on you." />
+      <PageHeader title={t('admin.users.title')} subtitle={t('admin.users.subtitle')} />
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
         {stats.map((stat) => (
@@ -147,14 +149,14 @@ function AdminUsers() {
           <div className="flex flex-wrap items-center gap-2">
             <input
               className={`${ADMIN_INPUT} w-48`}
-              placeholder="Search name or email"
+              placeholder={t('admin.users.searchPlaceholder')}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
             <select className={ADMIN_INPUT} value={role} onChange={(event) => setRole(event.target.value as UserRole | 'All')}>
               {ROLE_FILTERS.map((option) => (
                 <option key={option} value={option}>
-                  {option === 'All' ? 'All roles' : option}
+                  {option === 'All' ? t('admin.users.allRoles') : option}
                 </option>
               ))}
             </select>
@@ -168,10 +170,10 @@ function AdminUsers() {
             <table className="w-full min-w-[720px] text-left">
               <thead className="bg-surface-container-low border-b border-outline-variant">
                 <tr className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
-                  <th className="px-stack-md py-3">User</th>
-                  <th className="px-stack-md py-3">Role</th>
-                  <th className="px-stack-md py-3">Joined</th>
-                  <th className="px-stack-md py-3 text-right">Actions</th>
+                  <th className="px-stack-md py-3">{t('admin.users.user')}</th>
+                  <th className="px-stack-md py-3">{t('admin.users.role')}</th>
+                  <th className="px-stack-md py-3">{t('admin.users.joined')}</th>
+                  <th className="px-stack-md py-3 text-right">{t('admin.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
@@ -190,7 +192,7 @@ function AdminUsers() {
                       <div className="flex items-center gap-2">
                         <StatusBadge label={user.role} tone={ROLE_TONE[user.role]} />
                         {user.role === 'Organizer' && !user.organizerApproved && (
-                          <StatusBadge label="Pending Approval" tone="warning" />
+                          <StatusBadge label={t('admin.users.pendingApproval')} tone="warning" />
                         )}
                       </div>
                     </td>
@@ -199,7 +201,7 @@ function AdminUsers() {
                       <div className="flex justify-end gap-2">
                         {user.role === 'Organizer' && !user.organizerApproved && user.organizerId && (
                           <button type="button" onClick={() => approveOrganizer(user.organizerId!)} className={ADMIN_BUTTON_PRIMARY}>
-                            Approve
+                            {t('admin.approve')}
                           </button>
                         )}
                       </div>

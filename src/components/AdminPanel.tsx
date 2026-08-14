@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PageHeader, Panel, StatCardView, StatusBadge, type StatCard } from './AdminUI'
@@ -21,6 +22,7 @@ type RecentEvent = {
 }
 
 function AdminPanel() {
+  const { t } = useTranslation()
   const [loading, setLoading] = useState(true)
   const [userCount, setUserCount] = useState(0)
   const [organizerCount, setOrganizerCount] = useState(0)
@@ -81,15 +83,15 @@ function AdminPanel() {
   }
 
   const stats: StatCard[] = [
-    { label: 'Total Users', value: `${userCount}`, icon: 'group', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
-    { label: 'Organizers', value: `${organizerCount}`, icon: 'storefront', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
-    { label: 'Live Events', value: `${liveEventCount} / ${eventCount}`, icon: 'event_available', iconBg: 'bg-primary/10', iconColor: 'text-primary' },
-    { label: 'Ticket Revenue', value: formatPrice(revenue), icon: 'payments', iconBg: 'bg-emerald-100', iconColor: 'text-emerald-700' },
+    { label: t('admin.dashboard.totalUsers'), value: `${userCount}`, icon: 'group', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
+    { label: t('admin.dashboard.organizers'), value: `${organizerCount}`, icon: 'storefront', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
+    { label: t('admin.dashboard.liveEvents'), value: `${liveEventCount} / ${eventCount}`, icon: 'event_available', iconBg: 'bg-primary/10', iconColor: 'text-primary' },
+    { label: t('admin.dashboard.ticketRevenue'), value: formatPrice(revenue), icon: 'payments', iconBg: 'bg-emerald-100', iconColor: 'text-emerald-700' },
   ]
 
   return (
     <>
-      <PageHeader title="Platform Overview" subtitle="Real-time metrics and administrative tasks." />
+      <PageHeader title={t('admin.dashboard.title')} subtitle={t('admin.dashboard.subtitle')} />
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
         {stats.map((stat) => (
@@ -102,17 +104,17 @@ function AdminPanel() {
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-gutter">
         <div className="xl:col-span-2 space-y-stack-xl">
           <Panel
-            title="Pending Organizer Applications"
+            title={t('admin.dashboard.pendingOrganizers')}
             action={
               <Link to="/admin/users" className="font-label-md text-label-md text-primary hover:underline">
-                View All
+                {t('admin.viewAll')}
               </Link>
             }
           >
             {loading ? (
-              <p className="p-stack-lg font-body-sm text-body-sm text-on-surface-variant">Loading…</p>
+              <p className="p-stack-lg font-body-sm text-body-sm text-on-surface-variant">{t('admin.loading')}</p>
             ) : pendingOrganizers.length === 0 ? (
-              <p className="p-stack-lg font-body-sm text-body-sm text-on-surface-variant">Nothing waiting on review.</p>
+              <p className="p-stack-lg font-body-sm text-body-sm text-on-surface-variant">{t('admin.dashboard.nothingWaiting')}</p>
             ) : (
               <div className="divide-y divide-outline-variant">
                 {pendingOrganizers.map((org) => (
@@ -138,7 +140,7 @@ function AdminPanel() {
                       onClick={() => approveOrganizer(org.id)}
                       className="px-3 py-1.5 bg-primary text-on-primary rounded-lg font-label-sm text-label-sm hover:bg-surface-tint transition-colors"
                     >
-                      Approve
+                      {t('admin.approve')}
                     </button>
                   </div>
                 ))}
@@ -147,21 +149,21 @@ function AdminPanel() {
           </Panel>
 
           <Panel
-            title="Recent Events"
+            title={t('admin.dashboard.recentEvents')}
             action={
               <Link to="/admin/events" className="font-label-md text-label-md text-primary hover:underline">
-                View All
+                {t('admin.viewAll')}
               </Link>
             }
           >
             {loading ? (
-              <p className="p-stack-lg font-body-sm text-body-sm text-on-surface-variant">Loading…</p>
+              <p className="p-stack-lg font-body-sm text-body-sm text-on-surface-variant">{t('admin.loading')}</p>
             ) : recentEvents.length === 0 ? (
-              <p className="p-stack-lg font-body-sm text-body-sm text-on-surface-variant">No events yet.</p>
+              <p className="p-stack-lg font-body-sm text-body-sm text-on-surface-variant">{t('admin.dashboard.noEvents')}</p>
             ) : (
               <div className="divide-y divide-outline-variant">
                 {recentEvents.map((event) => {
-                  const status = !event.published ? 'Draft' : !event.approved ? 'Pending Approval' : 'Live'
+                  const status = !event.published ? t('admin.statuses.draft') : !event.approved ? t('admin.statuses.pendingApproval') : t('admin.statuses.live')
                   const tone = status === 'Live' ? 'success' : status === 'Pending Approval' ? 'warning' : 'neutral'
                   return (
                     <div key={event.id} className="p-stack-md flex items-center justify-between gap-4">
@@ -180,16 +182,16 @@ function AdminPanel() {
 
         <div className="xl:col-span-1 space-y-stack-xl">
           <section className="bg-white border border-outline-variant rounded-2xl shadow-sm p-stack-lg">
-            <h2 className="font-headline-md text-headline-md text-on-surface mb-4">Quick Links</h2>
+            <h2 className="font-headline-md text-headline-md text-on-surface mb-4">{t('admin.dashboard.quickLinks')}</h2>
             <div className="flex flex-col gap-2">
               <Link to="/admin/events" className="font-label-md text-label-md text-primary hover:underline">
-                Review pending events →
+                {t('admin.dashboard.reviewPending')}
               </Link>
               <Link to="/admin/users" className="font-label-md text-label-md text-primary hover:underline">
-                Manage users & organizers →
+                {t('admin.dashboard.manageUsers')}
               </Link>
               <Link to="/admin/workers" className="font-label-md text-label-md text-primary hover:underline">
-                Manage door staff →
+                {t('admin.dashboard.manageStaff')}
               </Link>
             </div>
           </section>

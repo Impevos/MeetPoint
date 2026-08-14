@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useCurrentWorker } from '../hooks/useCurrentWorker'
@@ -5,6 +6,7 @@ import { supabase } from '../lib/supabase'
 import WorkerConsole from './WorkerConsole'
 
 function WorkerRoute() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
   const { session, loading } = useAuth()
@@ -13,7 +15,7 @@ function WorkerRoute() {
   if (loading || (session && worker === undefined)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-surface">
-        <p className="font-body-md text-body-md text-on-surface-variant">Loading…</p>
+        <p className="font-body-md text-body-md text-on-surface-variant">{t('events.payment.loading')}</p>
       </div>
     )
   }
@@ -25,10 +27,9 @@ function WorkerRoute() {
   if (!worker || worker.status === 'Passive') {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-2 bg-surface px-6 text-center">
-        <p className="font-headline-sm text-headline-sm text-on-surface">This account isn't an active worker</p>
+        <p className="font-headline-sm text-headline-sm text-on-surface">{t('worker.notActiveTitle')}</p>
         <p className="font-body-md text-body-md text-on-surface-variant max-w-md">
-          You're signed in as {session.user.email}, but it isn't linked to an active worker record. An admin needs to
-          add you from the Workers panel and link this account — see supabase/README.md §3.
+          {t('worker.notActiveBody', { email: session.user.email })}
         </p>
       </div>
     )

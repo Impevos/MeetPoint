@@ -1,60 +1,58 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { PageHeader, PageShell } from './PageShell'
 
 type Plan = {
-  name: string
-  price: string
-  cadence: string
-  summary: string
-  features: string[]
-  cta: { label: string; to: string }
+  nameKey: string
+  priceKey: string
+  cadenceKey: string
+  summaryKey: string
+  featureKeys: string[]
+  cta: { labelKey: string; to: string }
   highlighted?: boolean
 }
 
 const PLANS: Plan[] = [
   {
-    name: 'Community',
-    price: 'Free',
-    cadence: 'for free events',
-    summary:
-      'Everything you need to publish a free event and get people through the door.',
-    features: [
-      'Unlimited free events',
-      'Up to 200 attendees per event',
-      'Event page with categories and search',
-      'QR check-in with one staff account',
+    nameKey: 'pages.pricing.communityName',
+    priceKey: 'pages.pricing.communityPrice',
+    cadenceKey: 'pages.pricing.communityCadence',
+    summaryKey: 'pages.pricing.communityDesc',
+    featureKeys: [
+      'pages.pricing.communityF1',
+      'pages.pricing.communityF2',
+      'pages.pricing.communityF3',
+      'pages.pricing.communityF4',
     ],
-    cta: { label: 'Start organizing', to: '/organizer-onboarding' },
+    cta: { labelKey: 'pages.pricing.communityCta', to: '/organizer-onboarding' },
   },
   {
-    name: 'Organizer',
-    price: '5%',
-    cadence: 'per paid ticket',
-    summary:
-      'For teams selling tickets who need more capacity and more people on the door.',
-    features: [
-      'Everything in Community',
+    nameKey: 'pages.pricing.organizerName',
+    priceKey: 'pages.pricing.organizerPrice',
+    cadenceKey: 'pages.pricing.organizerCadence',
+    summaryKey: 'pages.pricing.organizerDesc',
+    featureKeys: [
+      'pages.pricing.organizerF1',
       'Paid tickets with tiers (Student, VIP, VIP+)',
-      'Up to 5,000 attendees per event',
-      'Unlimited staff accounts and shift calendar',
-      'Attendee list and check-in reports',
+      'pages.pricing.organizerF2',
+      'pages.pricing.organizerF3',
+      'pages.pricing.organizerF4',
     ],
-    cta: { label: 'Start organizing', to: '/organizer-onboarding' },
+    cta: { labelKey: 'pages.pricing.communityCta', to: '/organizer-onboarding' },
     highlighted: true,
   },
   {
-    name: 'Partner',
-    price: 'Custom',
-    cadence: 'talk to us',
-    summary:
-      'For venues and festivals running recurring events across multiple cities.',
-    features: [
-      'Everything in Organizer',
-      'No attendee cap',
-      'Multiple organizer accounts under one venue',
-      'Priority support',
+    nameKey: 'pages.pricing.partnerName',
+    priceKey: 'pages.pricing.partnerPrice',
+    cadenceKey: 'pages.pricing.partnerCadence',
+    summaryKey: 'pages.pricing.partnerDesc',
+    featureKeys: [
+      'pages.pricing.partnerF1',
+      'pages.pricing.partnerF2',
+      'pages.pricing.partnerF3',
+      'pages.pricing.partnerF4',
     ],
-    cta: { label: 'Contact us', to: '/contact' },
+    cta: { labelKey: 'pages.pricing.partnerCta', to: '/contact' },
   },
 ]
 
@@ -70,25 +68,26 @@ function Check() {
 }
 
 function Pricing() {
+  const { t } = useTranslation()
   return (
     <PageShell>
       <PageHeader
-        eyebrow="Pricing"
+        eyebrow={t('pages.pricing.eyebrow')}
         title={
           <>
-            Free to start.
+            {t('pages.pricing.titleLead')}
             <br />
-            <span className="text-violet-500">Pay when you sell.</span>
+            <span className="text-violet-500">{t('pages.pricing.titleHighlight')}</span>
           </>
         }
-        intro="Publishing an event costs nothing. You only pay when you charge for tickets, so a free meetup stays free."
+        intro={t('pages.pricing.intro')}
       />
 
       {/* Kartlar eşit yükseklikte uzasın ki alttaki butonlar aynı hizada dursun */}
       <div className="mt-12 grid gap-6 lg:grid-cols-3">
         {PLANS.map((plan) => (
           <section
-            key={plan.name}
+            key={plan.nameKey}
             className={`
               flex
               h-full
@@ -109,35 +108,35 @@ function Pricing() {
             `}
           >
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-bold text-slate-900">{plan.name}</h2>
+              <h2 className="text-lg font-bold text-slate-900">{t(plan.nameKey)}</h2>
 
               {plan.highlighted && (
                 <span className="rounded-full bg-violet-50 px-2.5 py-1 text-[11px] font-bold text-violet-700">
-                  Most popular
+                  {t('pages.pricing.mostPopular')}
                 </span>
               )}
             </div>
 
             <div className="mt-5 flex items-baseline gap-2">
               <span className="text-4xl font-bold tracking-tight text-slate-900">
-                {plan.price}
+                {t(plan.priceKey)}
               </span>
 
-              <span className="text-xs text-slate-400">{plan.cadence}</span>
+              <span className="text-xs text-slate-400">{t(plan.cadenceKey)}</span>
             </div>
 
             <p className="mt-4 text-sm leading-6 text-slate-500">
-              {plan.summary}
+              {t(plan.summaryKey)}
             </p>
 
             <ul className="mt-6 flex-1 space-y-3">
-              {plan.features.map((feature) => (
+              {plan.featureKeys.map((feature) => (
                 <li
-                  key={feature}
+                  key={t(feature)}
                   className="flex items-start gap-2.5 text-sm leading-6 text-slate-600"
                 >
                   <Check />
-                  {feature}
+                  {t(feature)}
                 </li>
               ))}
             </ul>
@@ -163,7 +162,7 @@ function Pricing() {
                 }
               `}
             >
-              {plan.cta.label}
+              {t(plan.cta.labelKey)}
             </Link>
           </section>
         ))}
@@ -173,23 +172,21 @@ function Pricing() {
       <div className="mt-14 grid gap-6 md:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
           <h3 className="text-base font-bold text-slate-900">
-            What counts as a paid ticket?
+            {t('pages.pricing.faq1Q')}
           </h3>
 
           <p className="mt-3 text-sm leading-6 text-slate-500">
-            Any ticket with a price above zero. Free tiers on a paid event —
-            like a free entry alongside VIP — are not charged.
+            {t('pages.pricing.faq1A')}
           </p>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
           <h3 className="text-base font-bold text-slate-900">
-            Can I switch plans later?
+            {t('pages.pricing.faq2Q')}
           </h3>
 
           <p className="mt-3 text-sm leading-6 text-slate-500">
-            Yes. Plans apply per event, so you can run a free meetup on
-            Community and a ticketed conference on Organizer in the same month.
+            {t('pages.pricing.faq2A')}
           </p>
         </div>
       </div>
@@ -198,7 +195,7 @@ function Pricing() {
         MeetPoint is a student project. The plans above are illustrative — no
         payment is processed anywhere in the app.{' '}
         <Link to="/organizer-faq" className="text-violet-600 hover:underline">
-          Organizer FAQ
+          {t('pages.pricing.organizerFaqLink')}
         </Link>
       </p>
     </PageShell>

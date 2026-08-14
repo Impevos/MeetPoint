@@ -1,4 +1,5 @@
 
+import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { useMemo } from 'react'
@@ -46,6 +47,7 @@ const cardVariants = [
 ]
 
 export default function FeaturedEvents() {
+  const { t } = useTranslation()
   const featuredEvents = useMemo(() => {
     const shuffled = [...EVENTS].sort(() => Math.random() - 0.5)
 
@@ -165,7 +167,7 @@ export default function FeaturedEvents() {
               ✦
             </motion.span>
 
-            Featured experiences
+            {t('featured.badge')}
           </motion.div>
 
           <h2
@@ -180,7 +182,7 @@ export default function FeaturedEvents() {
               lg:text-6xl
             "
           >
-            Events worth
+            {t('featured.titleLead')}
             <br />
 
             <span
@@ -193,7 +195,7 @@ export default function FeaturedEvents() {
                 text-transparent
               "
             >
-              leaving home for.
+              {t('featured.titleTail')}
             </span>
           </h2>
 
@@ -221,9 +223,9 @@ export default function FeaturedEvents() {
               sm:text-base
             "
           >
-            A few experiences worth adding to your calendar.
+            {t('featured.subtitle')}
             <br className="hidden sm:block" />
-            Maybe your next favorite event is already here.
+            {t('featured.subtitleAlt')}
           </motion.p>
         </motion.div>
 
@@ -476,7 +478,7 @@ export default function FeaturedEvents() {
               sm:text-xl
             "
           >
-            Your next experience might be closer than you think.
+            {t('featured.subtitleThird')}
           </p>
 
           <Link
@@ -494,7 +496,7 @@ export default function FeaturedEvents() {
               hover:text-violet-700
             "
           >
-            Explore all events
+            {t('featured.exploreAll')}
 
             <span className="material-symbols-outlined text-[17px]">
               arrow_forward

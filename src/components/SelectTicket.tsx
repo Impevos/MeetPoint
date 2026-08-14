@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import Footer from './Footer'
@@ -6,6 +7,7 @@ import { formatPrice, getEventById } from '../data/events'
 import { fetchTierPricesForEvent, type ResolvedTicketTier } from '../data/eventPricing'
 
 function SelectTicket() {
+  const { t } = useTranslation()
   const { eventId } = useParams()
   const navigate = useNavigate()
 
@@ -44,7 +46,7 @@ function SelectTicket() {
             </span>
 
             <h1 className="mt-4 text-2xl font-bold text-on-surface">
-              Event not found
+              {t('events.ticket.notFound')}
             </h1>
 
             <Link
@@ -54,7 +56,7 @@ function SelectTicket() {
               <span className="material-symbols-outlined text-[18px]">
                 arrow_back
               </span>
-              Browse events
+              {t('events.ticket.browseEvents')}
             </Link>
           </div>
         </main>
@@ -69,7 +71,7 @@ function SelectTicket() {
       <div className="min-h-screen bg-surface flex flex-col">
         <TopNavBar />
         <main className="flex flex-1 items-center justify-center px-6 py-20">
-          <p className="font-body-md text-body-md text-on-surface-variant">Loading tickets…</p>
+          <p className="font-body-md text-body-md text-on-surface-variant">{t('events.ticket.loadingTiers')}</p>
         </main>
         <Footer />
       </div>
@@ -110,7 +112,7 @@ function SelectTicket() {
               arrow_back
             </span>
 
-            Back to event
+            {t('events.ticket.backToEvent')}
           </Link>
 
           {/* HEADER */}
@@ -131,20 +133,20 @@ function SelectTicket() {
                   text-on-primary-container
                 "
               >
-                Step 1 of 2
+                {t('events.ticket.step1')}
               </span>
 
               <span className="text-sm text-on-surface-variant">
-                Choose your ticket
+                {t('events.ticket.chooseTicket')}
               </span>
             </div>
 
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-on-surface">
-              Select your ticket
+              {t('events.ticket.selectTicket')}
             </h1>
 
             <p className="mt-4 text-base leading-7 text-on-surface-variant">
-              Choose the ticket that works best for you.
+              {t('events.ticket.chooseSubtitle')}
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-3 text-sm text-on-surface-variant">
@@ -170,11 +172,11 @@ function SelectTicket() {
 
               <div className="mb-4">
                 <h2 className="text-xl font-bold text-on-surface">
-                  Available tickets
+                  {t('events.ticket.available')}
                 </h2>
 
                 <p className="mt-1 text-sm text-on-surface-variant">
-                  Select one option to continue.
+                  {t('events.ticket.selectOne')}
                 </p>
               </div>
 
@@ -284,7 +286,7 @@ function SelectTicket() {
 
                           {price === 0 && (
                             <span className="pb-1 text-xs font-medium text-on-surface-variant">
-                              Free entry
+                              {t('events.ticket.freeEntry')}
                             </span>
                           )}
                         </div>
@@ -313,7 +315,7 @@ function SelectTicket() {
                 <div className="p-6 md:p-7">
                   <div className="flex items-center justify-between">
                     <h2 className="text-xl font-bold text-on-surface">
-                      Summary
+                      {t('events.ticket.summary')}
                     </h2>
 
                     <span className="material-symbols-outlined text-primary">
@@ -322,7 +324,7 @@ function SelectTicket() {
                   </div>
 
                   <p className="mt-1 text-sm text-on-surface-variant">
-                    Your selected ticket
+                    {t('events.ticket.selectedTicket')}
                   </p>
                 </div>
 
@@ -332,7 +334,7 @@ function SelectTicket() {
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-primary">
-                        Ticket
+                        {t('events.ticket.ticket')}
                       </p>
 
                       <h3 className="mt-1 text-base font-bold text-on-surface">
@@ -355,7 +357,7 @@ function SelectTicket() {
 
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-on-surface-variant">
-                      Total
+                      {t('events.ticket.total')}
                     </span>
 
                     <span className="text-2xl font-bold text-on-surface">
@@ -391,7 +393,7 @@ function SelectTicket() {
                       active:translate-y-0
                     "
                   >
-                    Continue to payment
+                    {t('events.ticket.continueToPayment')}
 
                     <span className="material-symbols-outlined text-[18px]">
                       arrow_forward
@@ -399,7 +401,7 @@ function SelectTicket() {
                   </button>
 
                   <p className="mt-4 text-center text-[11px] leading-5 text-on-surface-variant">
-                    You can review your selection before completing your booking.
+                    {t('events.ticket.reviewNote')}
                   </p>
                 </div>
               </div>

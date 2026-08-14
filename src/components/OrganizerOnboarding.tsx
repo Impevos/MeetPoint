@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { LogoMark } from "./Logo";
 
 export default function OrganizerOnboarding() {
+  const { t } = useTranslation()
   const navigate = useNavigate();
 
   const [organizationName, setOrganizationName] = useState("");
@@ -41,7 +43,7 @@ export default function OrganizerOnboarding() {
     }
 
     if (!value.includes("@")) {
-      return "Please include an @ symbol in your email address.";
+      return t('auth.organizer.emailNeedsAt');
     }
 
     const parts = value.split("@");
@@ -54,15 +56,15 @@ export default function OrganizerOnboarding() {
     const domain = parts[1];
 
     if (!username) {
-      return "Please enter the part before @.";
+      return t('auth.organizer.emailBeforeAt');
     }
 
     if (!domain) {
-      return "Please enter the domain after @.";
+      return t('auth.organizer.emailAfterAt');
     }
 
     if (!domain.includes(".")) {
-      return "Please enter a valid email domain, such as gmail.com.";
+      return t('auth.organizer.emailDomainInvalid');
     }
 
     const domainParts = domain.split(".");
@@ -72,13 +74,13 @@ export default function OrganizerOnboarding() {
       !domainParts[0] ||
       !domainParts[domainParts.length - 1]
     ) {
-      return "Please enter a valid email domain.";
+      return t('auth.organizer.emailDomainInvalidShort');
     }
 
     const extension = domainParts[domainParts.length - 1];
 
     if (extension.length < 2) {
-      return "Please enter a valid email extension, such as .com or .net.";
+      return t('auth.organizer.emailExtensionInvalid');
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -137,11 +139,11 @@ export default function OrganizerOnboarding() {
     const digits = value.replace(/\D/g, "");
 
     if (!value) {
-      return "Phone number is required.";
+      return t('auth.organizer.phoneRequired');
     }
 
     if (digits.length !== 10) {
-      return "Please enter a valid 10-digit phone number.";
+      return t('auth.organizer.phoneInvalid');
     }
 
     return "";
@@ -209,7 +211,7 @@ export default function OrganizerOnboarding() {
     const digitsOnly = value.replace(/\D/g, "");
 
     if (value !== digitsOnly) {
-      setTaxNumberError("Tax number can contain numbers only.");
+      setTaxNumberError(t('auth.organizer.taxNumbersOnly'));
     } else {
       setTaxNumberError("");
     }
@@ -297,7 +299,7 @@ export default function OrganizerOnboarding() {
     }
 
     if (!organizationName) {
-      setError("Please enter your organization name.");
+      setError(t('auth.organizer.orgNameRequired'));
       document.getElementById("organizationName")?.focus();
       return;
     }
@@ -382,7 +384,7 @@ export default function OrganizerOnboarding() {
         <div className="mb-8">
           <Link
             to="/"
-            aria-label="MeetPoint home"
+            aria-label={t('nav.home')}
             className="inline-flex items-center gap-3"
           >
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-600 text-white shadow-sm shadow-violet-500/20">
@@ -390,7 +392,7 @@ export default function OrganizerOnboarding() {
             </div>
 
             <span className="text-xl font-bold tracking-tight text-violet-600">
-              MeetPoint
+              {t('auth.brand')}
             </span>
           </Link>
         </div>
@@ -407,16 +409,15 @@ export default function OrganizerOnboarding() {
 
             <div className="mb-9 max-w-2xl">
               <span className="mb-3 block text-xs font-bold uppercase tracking-[0.15em] text-violet-600">
-                ORGANIZER ACCOUNT
+                {t('auth.organizer.kicker')}
               </span>
 
               <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-                Complete Organizer Profile
+                {t('auth.organizer.title')}
               </h1>
 
               <p className="mt-3 text-sm leading-6 text-slate-500 sm:text-[15px]">
-                Please complete your organization information before
-                creating your first event.
+                {t('auth.organizer.subtitle')}
               </p>
             </div>
 
@@ -427,11 +428,11 @@ export default function OrganizerOnboarding() {
               <section>
                 <div className="mb-5">
                   <h2 className="text-lg font-bold text-slate-900">
-                    Account Information
+                    {t('auth.organizer.accountSection')}
                   </h2>
 
                   <p className="mt-1 text-sm text-slate-500">
-                    Set up the account you will use to manage your events.
+                    {t('auth.organizer.accountSectionHint')}
                   </p>
                 </div>
 
@@ -444,7 +445,7 @@ export default function OrganizerOnboarding() {
                       htmlFor="email"
                       className="mb-2 block text-sm font-semibold text-slate-900"
                     >
-                      Email
+                      {t('auth.emailLabel')}
                     </label>
 
                     <input
@@ -452,7 +453,7 @@ export default function OrganizerOnboarding() {
                       type="email"
                       value={email}
                       onChange={(e) => handleEmailChange(e.target.value)}
-                      placeholder="info@gmail.com"
+                      placeholder={t('auth.emailPlaceholder')}
                       autoComplete="email"
                       className={`h-12 w-full rounded-xl border bg-slate-50 px-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:bg-white focus:ring-4 focus:ring-violet-600/10 ${
                         emailError
@@ -475,7 +476,7 @@ export default function OrganizerOnboarding() {
                       htmlFor="password"
                       className="mb-2 block text-sm font-semibold text-slate-900"
                     >
-                      Password
+                      {t('auth.passwordLabel')}
                     </label>
 
                     <div className="relative">
@@ -486,7 +487,7 @@ export default function OrganizerOnboarding() {
                         onChange={(e) =>
                           handlePasswordChange(e.target.value)
                         }
-                        placeholder="••••••••"
+                        placeholder={t('auth.passwordPlaceholder')}
                         autoComplete="new-password"
                         className={`h-12 w-full rounded-xl border bg-slate-50 px-4 pr-12 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:bg-white focus:ring-4 focus:ring-violet-600/10 ${
                           passwordError
@@ -527,7 +528,7 @@ export default function OrganizerOnboarding() {
                       htmlFor="confirmPassword"
                       className="mb-2 block text-sm font-semibold text-slate-900"
                     >
-                      Confirm Password
+                      {t('auth.organizer.confirmPassword')}
                     </label>
 
                     <div className="relative">
@@ -540,7 +541,7 @@ export default function OrganizerOnboarding() {
                         onChange={(e) =>
                           handleConfirmPasswordChange(e.target.value)
                         }
-                        placeholder="••••••••"
+                        placeholder={t('auth.passwordPlaceholder')}
                         autoComplete="new-password"
                         className={`h-12 w-full rounded-xl border bg-slate-50 px-4 pr-12 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:bg-white focus:ring-4 focus:ring-violet-600/10 ${
                           confirmPasswordError
@@ -587,11 +588,11 @@ export default function OrganizerOnboarding() {
               <section>
                 <div className="mb-5">
                   <h2 className="text-lg font-bold text-slate-900">
-                    Organization Information
+                    {t('auth.organizer.orgSection')}
                   </h2>
 
                   <p className="mt-1 text-sm text-slate-500">
-                    Tell us about the organization behind your events.
+                    {t('auth.organizer.orgSectionHint')}
                   </p>
                 </div>
 
@@ -604,7 +605,7 @@ export default function OrganizerOnboarding() {
                       htmlFor="organizationName"
                       className="mb-2 block text-sm font-semibold text-slate-900"
                     >
-                      Organization Name
+                      {t('auth.organizer.orgName')}
                       <span className="ml-1 text-violet-600">*</span>
                     </label>
 
@@ -615,7 +616,7 @@ export default function OrganizerOnboarding() {
                       onChange={(e) =>
                         setOrganizationName(e.target.value)
                       }
-                      placeholder="MeetPoint Events"
+                      placeholder={t('auth.organizer.orgNamePlaceholder')}
                       className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:border-violet-600 focus:bg-white focus:ring-4 focus:ring-violet-600/10"
                     />
                   </div>
@@ -627,7 +628,7 @@ export default function OrganizerOnboarding() {
                       htmlFor="phone"
                       className="mb-2 block text-sm font-semibold text-slate-900"
                     >
-                      Phone
+                      {t('auth.organizer.phone')}
                       <span className="ml-1 text-violet-600">*</span>
                     </label>
 
@@ -638,7 +639,7 @@ export default function OrganizerOnboarding() {
                       onChange={(e) =>
                         handlePhoneChange(e.target.value)
                       }
-                      placeholder="(5XX) XXX XX XX"
+                      placeholder={t('auth.organizer.phonePlaceholder')}
                       inputMode="numeric"
                       className={`h-12 w-full rounded-xl border bg-slate-50 px-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:bg-white focus:ring-4 focus:ring-violet-600/10 ${
                         phoneError
@@ -661,14 +662,14 @@ export default function OrganizerOnboarding() {
                       htmlFor="address"
                       className="mb-2 block text-sm font-semibold text-slate-900"
                     >
-                      Address
+                      {t('auth.organizer.address')}
                     </label>
 
                     <textarea
                       id="address"
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
-                      placeholder="Organization address"
+                      placeholder={t('auth.organizer.addressPlaceholder')}
                       rows={3}
                       className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:border-violet-600 focus:bg-white focus:ring-4 focus:ring-violet-600/10"
                     />
@@ -681,7 +682,7 @@ export default function OrganizerOnboarding() {
                       htmlFor="logo"
                       className="mb-2 block text-sm font-semibold text-slate-900"
                     >
-                      Organization Logo
+                      {t('auth.organizer.logo')}
                     </label>
 
                     <label
@@ -699,11 +700,11 @@ export default function OrganizerOnboarding() {
                       <span className="text-sm font-semibold text-slate-700">
                         {logo
                           ? logo.name
-                          : "Upload your organization logo"}
+                          : t('auth.organizer.logoUpload')}
                       </span>
 
                       <span className="mt-1 text-xs text-slate-400">
-                        PNG, JPG or JPEG · Max 5 MB
+                        {t('auth.organizer.logoHint')}
                       </span>
                     </label>
 
@@ -735,11 +736,11 @@ export default function OrganizerOnboarding() {
               <section>
                 <div className="mb-5">
                   <h2 className="text-lg font-bold text-slate-900">
-                    Billing Information
+                    {t('auth.organizer.billingSection')}
                   </h2>
 
                   <p className="mt-1 text-sm text-slate-500">
-                    Add your billing details for invoices.
+                    {t('auth.organizer.billingSectionHint')}
                   </p>
                 </div>
 
@@ -752,7 +753,7 @@ export default function OrganizerOnboarding() {
                       htmlFor="companyName"
                       className="mb-2 block text-sm font-semibold text-slate-900"
                     >
-                      Company Name
+                      {t('auth.organizer.companyName')}
                     </label>
 
                     <input
@@ -762,7 +763,7 @@ export default function OrganizerOnboarding() {
                       onChange={(e) =>
                         setCompanyName(e.target.value)
                       }
-                      placeholder="Company name"
+                      placeholder={t('auth.organizer.companyNamePlaceholder')}
                       className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:border-violet-600 focus:bg-white focus:ring-4 focus:ring-violet-600/10"
                     />
                   </div>
@@ -774,7 +775,7 @@ export default function OrganizerOnboarding() {
                       htmlFor="taxNumber"
                       className="mb-2 block text-sm font-semibold text-slate-900"
                     >
-                      Tax Number
+                      {t('auth.organizer.taxNumber')}
                     </label>
 
                     <input
@@ -784,7 +785,7 @@ export default function OrganizerOnboarding() {
                       onChange={(e) =>
                         handleTaxNumberChange(e.target.value)
                       }
-                      placeholder="Tax number"
+                      placeholder={t('auth.organizer.taxNumberPlaceholder')}
                       inputMode="numeric"
                       className={`h-12 w-full rounded-xl border bg-slate-50 px-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:bg-white focus:ring-4 focus:ring-violet-600/10 ${
                         taxNumberError
@@ -807,7 +808,7 @@ export default function OrganizerOnboarding() {
                       htmlFor="taxOffice"
                       className="mb-2 block text-sm font-semibold text-slate-900"
                     >
-                      Tax Office
+                      {t('auth.organizer.taxOffice')}
                     </label>
 
                     <input
@@ -817,7 +818,7 @@ export default function OrganizerOnboarding() {
                       onChange={(e) =>
                         setTaxOffice(e.target.value)
                       }
-                      placeholder="Tax office"
+                      placeholder={t('auth.organizer.taxOfficePlaceholder')}
                       className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:border-violet-600 focus:bg-white focus:ring-4 focus:ring-violet-600/10"
                     />
                   </div>
@@ -829,7 +830,7 @@ export default function OrganizerOnboarding() {
                       htmlFor="invoiceEmail"
                       className="mb-2 block text-sm font-semibold text-slate-900"
                     >
-                      Invoice Email
+                      {t('auth.organizer.invoiceEmail')}
                     </label>
 
                     <input
@@ -839,7 +840,7 @@ export default function OrganizerOnboarding() {
                       onChange={(e) =>
                         handleInvoiceEmailChange(e.target.value)
                       }
-                      placeholder="billing@company.com"
+                      placeholder={t('auth.organizer.invoiceEmailPlaceholder')}
                       autoComplete="email"
                       className={`h-12 w-full rounded-xl border bg-slate-50 px-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:bg-white focus:ring-4 focus:ring-violet-600/10 ${
                         invoiceEmailError
@@ -862,7 +863,7 @@ export default function OrganizerOnboarding() {
                       htmlFor="billingAddress"
                       className="mb-2 block text-sm font-semibold text-slate-900"
                     >
-                      Billing Address
+                      {t('auth.organizer.billingAddress')}
                     </label>
 
                     <textarea
@@ -871,7 +872,7 @@ export default function OrganizerOnboarding() {
                       onChange={(e) =>
                         setBillingAddress(e.target.value)
                       }
-                      placeholder="Billing address"
+                      placeholder={t('auth.organizer.billingAddressPlaceholder')}
                       rows={3}
                       className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-300 focus:border-violet-600 focus:bg-white focus:ring-4 focus:ring-violet-600/10"
                     />
@@ -902,7 +903,7 @@ export default function OrganizerOnboarding() {
                   onClick={() => navigate("/signup")}
                   className="h-12 rounded-xl border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-700 transition-all duration-300 hover:border-slate-300 hover:bg-slate-50"
                 >
-                  Back
+                  {t('common.back')}
                 </button>
 
                 <button
@@ -916,11 +917,11 @@ export default function OrganizerOnboarding() {
                         progress_activity
                       </span>
 
-                      Creating Account...
+                      {t('auth.organizer.creating')}
                     </>
                   ) : (
                     <>
-                      Create Organizer Account
+                      {t('auth.organizer.submit')}
 
                       <span className="material-symbols-outlined text-[18px] transition-transform duration-300 group-hover:translate-x-1">
                         arrow_forward
@@ -936,7 +937,7 @@ export default function OrganizerOnboarding() {
         {/* FOOTER */}
 
         <p className="mt-6 text-center text-xs text-slate-400">
-          MeetPoint · Discover, connect and create experiences.
+          {t('auth.organizer.footerTagline')}
         </p>
       </div>
     </div>

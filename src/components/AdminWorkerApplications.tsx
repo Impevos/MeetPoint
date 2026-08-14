@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 
 import { ADMIN_BUTTON_GHOST, ADMIN_BUTTON_PRIMARY, ADMIN_INPUT, Avatar, EmptyState, Panel, StatusBadge, type Tone } from './AdminUI'
@@ -20,6 +21,12 @@ type Application = {
   review_note: string | null
 }
 
+const STATUS_LABEL_KEY: Record<ApplicationStatus, string> = {
+  Pending: 'admin.applications.pending',
+  Approved: 'admin.applications.approved',
+  Rejected: 'admin.applications.rejected',
+}
+
 const STATUS_TONE: Record<ApplicationStatus, Tone> = {
   Pending: 'warning',
   Approved: 'success',
@@ -37,6 +44,7 @@ function formatDate(iso: string) {
  * güncellemek yetmezdi, onay aynı zamanda worker kaydını da açıyor.
  */
 function AdminWorkerApplications({ onApproved }: { onApproved: () => void }) {
+  const { t } = useTranslation()
   const [applications, setApplications] = useState<Application[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -122,11 +130,11 @@ function AdminWorkerApplications({ onApproved }: { onApproved: () => void }) {
 
   return (
     <Panel
-      title={loading ? 'Loading…' : `${pending.length} pending ${pending.length === 1 ? 'application' : 'applications'}`}
+      title={loading ? 'Loading…' : t('admin.applications.pendingCount', { count: pending.length })}
       action={
         <div className="flex items-center gap-3">
           <span className="font-label-sm text-label-sm text-on-surface-variant">
-            {open === null ? '—' : open ? 'Applications open' : 'Applications closed'}
+            {open === null ? '—' : open ? t('admin.applications.applicationsOpen') : t('admin.applications.applicationsClosed')}
           </span>
 
           <button
@@ -135,7 +143,7 @@ function AdminWorkerApplications({ onApproved }: { onApproved: () => void }) {
             disabled={savingToggle || open === null}
             role="switch"
             aria-checked={open === true}
-            aria-label="Accept new worker applications"
+            aria-label={t('admin.applications.acceptAria')}
             className={`
               relative
               inline-flex
@@ -183,13 +191,13 @@ function AdminWorkerApplications({ onApproved }: { onApproved: () => void }) {
                     <p className="font-label-md text-label-md text-on-surface font-bold">{application.full_name}</p>
                     <p className="font-body-sm text-body-sm text-on-surface-variant">{application.email}</p>
                     <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-                      {[application.phone, application.city].filter(Boolean).join(' · ') || 'No phone or city given'}
+                      {[application.phone, application.city].filter(Boolean).join(' · ') || t('admin.applications.noPhoneCity')}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <StatusBadge label="Pending" tone={STATUS_TONE.Pending} />
+                  <StatusBadge label={t('admin.applications.pending')} tone={STATUS_TONE.Pending} />
                   <span className="font-body-sm text-body-sm text-on-surface-variant">
                     {formatDate(application.created_at)}
                   </span>
@@ -202,14 +210,14 @@ function AdminWorkerApplications({ onApproved }: { onApproved: () => void }) {
 
               {application.availability && (
                 <p className="mt-stack-sm font-body-sm text-body-sm text-on-surface-variant">
-                  <span className="font-semibold">Availability:</span> {application.availability}
+                  <span className="font-semibold">{t('admin.applications.availability')}</span> {application.availability}
                 </p>
               )}
 
               <div className="mt-stack-md flex flex-wrap items-center gap-2">
                 <input
                   className={`${ADMIN_INPUT} flex-1 min-w-[220px]`}
-                  placeholder="Note for the applicant (optional)"
+                  placeholder={t('admin.applications.notePlaceholder')}
                   value={notes[application.id] ?? ''}
                   onChange={(event) =>
                     setNotes((current) => ({ ...current, [application.id]: event.target.value }))
@@ -223,7 +231,7 @@ function AdminWorkerApplications({ onApproved }: { onApproved: () => void }) {
                   disabled={busyId === application.id}
                   onClick={() => review(application, true)}
                 >
-                  Approve
+                  {t('admin.approve')}
                 </button>
 
                 <button
@@ -232,7 +240,7 @@ function AdminWorkerApplications({ onApproved }: { onApproved: () => void }) {
                   disabled={busyId === application.id}
                   onClick={() => review(application, false)}
                 >
-                  Decline
+                  {t('admin.decline')}
                 </button>
               </div>
             </div>
@@ -241,7 +249,7 @@ function AdminWorkerApplications({ onApproved }: { onApproved: () => void }) {
           {reviewed.length > 0 && (
             <div className="p-stack-lg">
               <p className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-stack-sm">
-                Already reviewed
+                {t('admin.applications.alreadyReviewed')}
               </p>
 
               <div className="space-y-stack-sm">
@@ -256,7 +264,7 @@ function AdminWorkerApplications({ onApproved }: { onApproved: () => void }) {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <StatusBadge label={application.status} tone={STATUS_TONE[application.status]} />
+                      <StatusBadge label={t(STATUS_LABEL_KEY[application.status])} tone={STATUS_TONE[application.status]} />
                       <span className="font-body-sm text-body-sm text-on-surface-variant">
                         {application.reviewed_at ? formatDate(application.reviewed_at) : ''}
                       </span>

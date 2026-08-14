@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
@@ -48,6 +49,7 @@ const STATUS_TONE: Record<MyTicket['status'], Tone> = {
 }
 
 function UserProfile() {
+  const { t } = useTranslation()
   const { session, loading } = useAuth()
 
   if (!loading && !session) {
@@ -58,7 +60,7 @@ function UserProfile() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <p className="text-sm leading-6 text-slate-500">
-          Loading profile…
+          {t('profile.loading')}
         </p>
       </div>
     )
@@ -84,6 +86,7 @@ function ProfileContent({
   createdAt: string
   metadata: Record<string, unknown>
 }) {
+  const { t } = useTranslation()
   const initialName =
     typeof metadata.full_name === 'string' ? metadata.full_name : ''
 
@@ -138,28 +141,28 @@ function ProfileContent({
 
   const stats: StatCard[] = [
     {
-      label: 'Upcoming Events',
+      label: t('profile.upcomingEvents'),
       value: String(upcomingCount),
       icon: 'event_upcoming',
       iconBg: 'bg-violet-100',
       iconColor: 'text-violet-600',
     },
     {
-      label: 'Events Attended',
+      label: t('profile.eventsAttended'),
       value: String(attendedCount),
       icon: 'task_alt',
       iconBg: 'bg-green-100',
       iconColor: 'text-green-600',
     },
     {
-      label: 'Total Tickets',
+      label: t('profile.totalTickets'),
       value: String(myTickets.length),
       icon: 'confirmation_number',
       iconBg: 'bg-violet-100',
       iconColor: 'text-violet-600',
     },
     {
-      label: 'Total Spent',
+      label: t('profile.totalSpent'),
       value: `$${totalSpent}`,
       icon: 'payments',
       iconBg: 'bg-violet-100',
@@ -178,7 +181,7 @@ function ProfileContent({
     })
 
     setSaving(false)
-    setSaveMessage(error ? error.message : 'Profile updated.')
+    setSaveMessage(error ? error.message : t('profile.updated'))
   }
 
   async function handlePasswordReset() {
@@ -223,8 +226,8 @@ function ProfileContent({
                   <StatusBadge
                     label={
                       role === 'organizer'
-                        ? 'Organizer'
-                        : 'Attendee'
+                        ? t('profile.organizer')
+                        : t('profile.attendee')
                     }
                     tone="primary"
                   />
@@ -254,19 +257,19 @@ function ProfileContent({
             <div className="xl:col-span-2 space-y-stack-xl">
 
               <Panel
-                title="My Tickets"
+                title={t('profile.myTickets')}
                 action={
                   <Link
                     className="text-sm font-semibold text-violet-600 transition-colors duration-300 hover:text-violet-700"
                     to="/events"
                   >
-                    Browse Events
+                    {t('profile.browseEvents')}
                   </Link>
                 }
               >
                 {myTickets.length === 0 ? (
                   <div className="p-stack-lg text-center text-sm leading-6 text-slate-500">
-                    You haven't booked any events yet.
+                    {t('profile.noTickets')}
                   </div>
                 ) : (
                   <div className="divide-y divide-slate-200">
@@ -295,7 +298,7 @@ function ProfileContent({
 
                               <p className="text-sm leading-6 text-slate-500">
                                 {event.date} • {event.venue} •{' '}
-                                {tier?.name ?? 'Standard'}
+                                {tier?.name ?? t('profile.standard')}
                               </p>
                             </div>
 
@@ -306,8 +309,8 @@ function ProfileContent({
                             <StatusBadge
                               label={
                                 ticket.status === 'upcoming'
-                                  ? 'Upcoming'
-                                  : 'Attended'
+                                  ? t('profile.upcoming')
+                                  : t('profile.attended')
                               }
                               tone={STATUS_TONE[ticket.status]}
                             />
@@ -334,7 +337,7 @@ function ProfileContent({
                                 hover:-translate-y-0.5
                               "
                             >
-                              View
+                              {t('profile.view')}
                             </Link>
 
                           </div>
@@ -352,7 +355,7 @@ function ProfileContent({
             <div className="xl:col-span-1 space-y-stack-xl">
 
               {/* Edit Profile */}
-              <Panel title="Edit Profile" padded>
+              <Panel title={t('profile.editProfile')} padded>
                 <div className="space-y-4">
 
                   <div>
@@ -360,7 +363,7 @@ function ProfileContent({
                       htmlFor="full-name"
                       className="block text-xs font-semibold text-slate-500 mb-1.5"
                     >
-                      Full name
+                      {t('profile.fullName')}
                     </label>
 
                     <input
@@ -370,7 +373,7 @@ function ProfileContent({
                       onChange={(e) =>
                         setFullName(e.target.value)
                       }
-                      placeholder="Your name"
+                      placeholder={t('profile.namePlaceholder')}
                       className="
                         w-full
                         h-12
@@ -396,7 +399,7 @@ function ProfileContent({
                       htmlFor="profile-email"
                       className="block text-xs font-semibold text-slate-500 mb-1.5"
                     >
-                      Email
+                      {t('profile.email')}
                     </label>
 
                     <input
@@ -449,18 +452,18 @@ function ProfileContent({
                       disabled:cursor-not-allowed
                     "
                   >
-                    {saving ? 'Saving…' : 'Save Changes'}
+                    {saving ? 'Saving…' : t('profile.saveChanges')}
                   </button>
 
                 </div>
               </Panel>
 
               {/* Security */}
-              <Panel title="Security" padded>
+              <Panel title={t('profile.security')} padded>
                 <div className="space-y-3">
 
                   <p className="text-sm leading-6 text-slate-500">
-                    Send yourself a password reset link by email.
+                    {t('profile.resetHint')}
                   </p>
 
                   {resetMessage && (
@@ -495,7 +498,7 @@ function ProfileContent({
                   >
                     {resetSending
                       ? 'Sending…'
-                      : 'Reset Password'}
+                      : t('profile.resetPassword')}
                   </button>
 
                 </div>

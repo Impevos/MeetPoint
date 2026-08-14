@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 import { isSupabaseConfigured } from '../lib/supabase'
 
 /**
@@ -8,16 +10,17 @@ import { isSupabaseConfigured } from '../lib/supabase'
  * talimatı göstermek doğru olmaz, orada sorun konsol hatasından takip edilir.
  */
 function MissingEnvNotice() {
+  const { t } = useTranslation()
+
   if (!import.meta.env.DEV || isSupabaseConfigured) return null
 
   return (
     <div className="fixed bottom-0 inset-x-0 z-[60] bg-error-container text-on-error-container px-margin-mobile md:px-margin-desktop py-3 flex items-start gap-3 border-t border-error/30 shadow-modal">
       <span className="material-symbols-outlined text-[20px] shrink-0">warning</span>
       <p className="font-body-sm text-body-sm">
-        Supabase ortam değişkenleri tanımlı değil. Proje kökünde <code>.env.local</code> dosyası oluşturup{' '}
-        <code>VITE_SUPABASE_URL</code> ve <code>VITE_SUPABASE_ANON_KEY</code> değerlerini girin —{' '}
-        <code>.env.example</code> dosyasını kopyalayabilirsiniz. Bu değerler olmadan giriş, kayıt ve destek formu
-        çalışmaz.
+        {t('misc.envMissingLead')} <code>.env.local</code> {t('misc.envMissingMid')}{' '}
+        <code>VITE_SUPABASE_URL</code> {t('misc.envMissingMid2')} <code>VITE_SUPABASE_ANON_KEY</code>{' '}
+        {t('misc.envMissingMid3')} <code>.env.example</code> {t('misc.envMissingTail')}
       </p>
     </div>
   )

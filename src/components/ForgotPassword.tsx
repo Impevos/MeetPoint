@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { LogoMark } from "./Logo";
 
 export default function ForgotPassword() {
+  const { t } = useTranslation()
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -16,14 +18,14 @@ export default function ForgotPassword() {
     setMessage("");
 
     if (!email) {
-      setError("Please enter your email address.");
+      setError(t('auth.forgot.enterEmail'));
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(email)) {
-      setError("Please enter a valid email address.");
+      setError(t('auth.forgot.invalidEmail'));
       return;
     }
 
@@ -63,7 +65,7 @@ export default function ForgotPassword() {
       <div className="relative hidden min-h-screen overflow-hidden lg:block">
         <img
           src="https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1600&q=90"
-          alt="People enjoying an event"
+          alt={t('auth.heroImageAlt')}
           className="absolute inset-0 h-full w-full object-cover"
         />
 
@@ -77,18 +79,17 @@ export default function ForgotPassword() {
         <div className="absolute inset-x-0 bottom-0 p-10 xl:p-14">
           <div className="max-w-xl">
             <span className="mb-4 block text-xs font-bold uppercase tracking-[0.15em] text-white/80">
-              DISCOVER · CONNECT · EXPERIENCE
+              {t('auth.heroKicker')}
             </span>
 
             <h1 className="text-4xl font-bold leading-tight tracking-tight text-white xl:text-5xl">
-              Find your next
+              {t('auth.heroTitleLead')}
               <br />
-              <span className="text-violet-200">experience.</span>
+              <span className="text-violet-200">{t('auth.heroTitleHighlight')}</span>
             </h1>
 
             <p className="mt-5 max-w-md text-[15px] leading-7 text-white/75">
-              Discover events that match your interests, connect with new
-              people, and make every experience memorable.
+              {t('auth.heroSubtitle')}
             </p>
           </div>
         </div>
@@ -121,7 +122,7 @@ export default function ForgotPassword() {
             </div>
 
             <span className="text-xl font-bold tracking-tight text-violet-600">
-              MeetPoint
+              {t('auth.brand')}
             </span>
           </div>
 
@@ -129,16 +130,15 @@ export default function ForgotPassword() {
 
           <div className="mb-8">
             <span className="mb-3 block text-xs font-bold uppercase tracking-[0.15em] text-violet-600">
-              ACCOUNT RECOVERY
+              {t('auth.forgot.kicker')}
             </span>
 
             <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-              Forgot your password?
+              {t('auth.forgot.title')}
             </h2>
 
             <p className="mt-2 text-sm leading-6 text-slate-500">
-              Enter your email address and we&apos;ll send you a link to reset
-              your password.
+              {t('auth.forgot.subtitle')}
             </p>
           </div>
 
@@ -158,14 +158,14 @@ export default function ForgotPassword() {
                 htmlFor="email"
                 className="mb-2 block text-sm font-semibold text-slate-900"
               >
-                Email
+                {t('auth.emailLabel')}
               </label>
 
               <input
                 id="email"
                 type="email"
                 autoComplete="email"
-                placeholder="info@gmail.com"
+                placeholder={t('auth.emailPlaceholder')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="
@@ -276,11 +276,11 @@ export default function ForgotPassword() {
                     progress_activity
                   </span>
 
-                  Sending...
+                  {t('auth.forgot.sending')}
                 </>
               ) : (
                 <>
-                  Send Reset Link
+                  {t('auth.forgot.submit')}
 
                   <span className="material-symbols-outlined text-[18px] transition-transform duration-300 group-hover:translate-x-1">
                     arrow_forward
@@ -312,7 +312,7 @@ export default function ForgotPassword() {
                 arrow_back
               </span>
 
-              Back to Login
+              {t('auth.backToLogin')}
             </button>
           </div>
 
@@ -320,7 +320,7 @@ export default function ForgotPassword() {
 
           <div className="mt-10 text-center lg:hidden">
             <p className="text-xs text-slate-400">
-              MeetPoint · Discover your next experience
+              {t('auth.footerTagline')}
             </p>
           </div>
         </div>
