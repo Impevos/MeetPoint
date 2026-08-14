@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
+import { QRCodeSVG } from 'qrcode.react'
 import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../lib/supabase'
 import { EVENTS } from '../data/events'
@@ -16,32 +17,24 @@ import Footer from './Footer'
 import TopNavBar from './TopNavBar'
 
 type MyTicket = {
+  id: string
   eventId: string
   tierId: string
+  pnr: string
+  checkedIn: boolean
   status: 'upcoming' | 'attended'
-  purchasedOn: string
+  pricePaid: number
 }
 
-const MY_TICKETS: MyTicket[] = [
-  {
-    eventId: 'global-dev-summit',
-    tierId: 'vip',
-    status: 'upcoming',
-    purchasedOn: '2026-06-12',
-  },
-  {
-    eventId: 'ai-product-conf',
-    tierId: 'student',
-    status: 'upcoming',
-    purchasedOn: '2026-07-01',
-  },
-  {
-    eventId: 'indie-night-live',
-    tierId: 'free',
-    status: 'attended',
-    purchasedOn: '2026-03-20',
-  },
-]
+/**
+ * QR yükü. Bilet id'si uuid ve bilet zaten tek bir kullanıcıya + tek bir
+ * etkinliğe bağlı olduğu için kod kendiliğinden kişiye ve etkinliğe özel
+ * oluyor; kapıda hangi etkinlikte olunduğu ayrıca `check_in_ticket`'a
+ * gönderiliyor ve başka etkinliğin bileti reddediliyor.
+ */
+function qrPayload(ticketId: string) {
+  return `MEETPOINT:${ticketId}`
+}
 
 const STATUS_TONE: Record<MyTicket['status'], Tone> = {
   upcoming: 'primary',
@@ -78,6 +71,7 @@ function UserProfile() {
 
 function ProfileContent({
   email,
+  userId,
   createdAt,
   metadata,
 }: {
@@ -106,20 +100,64 @@ function ProfileContent({
     year: 'numeric',
   })
 
+  const [tickets, setTickets] = useState<MyTicket[]>([])
+
+  useEffect(() => {
+    if (!userId) return
+    let cancelled = false
+
+    supabase
+      .from('tickets')
+      .select('id, event_id, tier_id, pnr, checked_in, price_paid, events(start_date)')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .then(({ data }) => {
+        if (cancelled) return
+        type Row = {
+          id: string
+          event_id: string
+          tier_id: string
+          pnr: string
+          checked_in: boolean
+          price_paid: number
+          events: { start_date: string } | null
+        }
+        const today = new Date().toISOString().slice(0, 10)
+        setTickets(
+          ((data ?? []) as unknown as Row[]).map((row) => ({
+            id: row.id,
+            eventId: row.event_id,
+            tierId: row.tier_id,
+            pnr: row.pnr,
+            checkedIn: row.checked_in,
+            pricePaid: row.price_paid,
+            // Giriş yapılmışsa ya da tarih geçmişse "katıldın" sayılıyor.
+            status: row.checked_in || (row.events?.start_date ?? '') < today ? 'attended' : 'upcoming',
+          })),
+        )
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [userId])
+
   const myTickets = useMemo(
     () =>
-      MY_TICKETS.map((ticket) => ({
-        ticket,
-        event: EVENTS.find((e) => e.id === ticket.eventId),
-      })).filter(
-        (
-          row,
-        ): row is {
-          ticket: MyTicket
-          event: NonNullable<(typeof EVENTS)[number]>
-        } => Boolean(row.event),
-      ),
-    [],
+      tickets
+        .map((ticket) => ({
+          ticket,
+          event: EVENTS.find((e) => e.id === ticket.eventId),
+        }))
+        .filter(
+          (
+            row,
+          ): row is {
+            ticket: MyTicket
+            event: NonNullable<(typeof EVENTS)[number]>
+          } => Boolean(row.event),
+        ),
+    [tickets],
   )
 
   const upcomingCount = myTickets.filter(
@@ -130,14 +168,9 @@ function ProfileContent({
     (row) => row.ticket.status === 'attended',
   ).length
 
-  const totalSpent = myTickets.reduce((sum, row) => {
-    const tier = getTicketTier(row.ticket.tierId)
-
-    return (
-      sum +
-      (tier ? Math.round(row.event.price * tier.multiplier) : 0)
-    )
-  }, 0)
+  // Satın alma anındaki tutar biletle birlikte saklanıyor; etkinliğin fiyatı
+  // sonradan değişse bile geçmiş harcama doğru kalıyor.
+  const totalSpent = myTickets.reduce((sum, row) => sum + row.ticket.pricePaid, 0)
 
   const stats: StatCard[] = [
     {
@@ -279,7 +312,7 @@ function ProfileContent({
 
                       return (
                         <div
-                          key={`${event.id}-${ticket.purchasedOn}`}
+                          key={ticket.id}
                           className="p-stack-md hover:bg-violet-50 transition-colors duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                         >
 
@@ -314,6 +347,32 @@ function ProfileContent({
                               }
                               tone={STATUS_TONE[ticket.status]}
                             />
+
+                            {/* Kapıda okutulacak kod. PNR de yazılı: kamera
+                                çalışmazsa görevli elle girebiliyor. */}
+                            <details className="group">
+                              <summary className="cursor-pointer list-none rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700">
+                                {t('profile.showTicket')}
+                              </summary>
+
+                              <div className="mt-3 flex flex-col items-center gap-2 rounded-xl border border-slate-200 bg-white p-4">
+                                <QRCodeSVG value={qrPayload(ticket.id)} size={148} level="M" />
+
+                                <p className="font-mono text-sm font-bold tracking-widest text-slate-900">
+                                  {ticket.pnr}
+                                </p>
+
+                                <p className="max-w-[200px] text-center text-xs leading-4 text-slate-400">
+                                  {t('profile.qrHint')}
+                                </p>
+
+                                {ticket.checkedIn && (
+                                  <p className="text-xs font-semibold text-emerald-600">
+                                    {t('profile.alreadyCheckedIn')}
+                                  </p>
+                                )}
+                              </div>
+                            </details>
 
                             <Link
                               to={`/events/${event.id}`}
