@@ -376,33 +376,18 @@ export default function Login() {
             {/* PASSWORD */}
 
             <div>
-              <div className="mb-2 flex items-center justify-between">
-                <label
-                  htmlFor="password"
-                  className="
-                    block
-                    text-sm
-                    font-semibold
-                    text-slate-900
-                  "
-                >
-                  Password
-                </label>
-
-                <button
-                  type="button"
-                  onClick={() => navigate("/forgot-password")}
-                  className="
-                    text-xs
-                    font-semibold
-                    text-violet-600
-                    transition-colors
-                    hover:text-violet-700
-                  "
-                >
-                  Forgot password?
-                </button>
-              </div>
+              <label
+                htmlFor="password"
+                className="
+                  mb-2
+                  block
+                  text-sm
+                  font-semibold
+                  text-slate-900
+                "
+              >
+                Password
+              </label>
 
               <div className="relative">
                 <input
@@ -468,6 +453,21 @@ export default function Login() {
                   </span>
                 </button>
               </div>
+
+              <button
+                type="button"
+                onClick={() => navigate("/forgot-password")}
+                className="
+                  mt-2
+                  text-xs
+                  font-semibold
+                  text-violet-600
+                  transition-colors
+                  hover:text-violet-700
+                "
+              >
+                Forgot password?
+              </button>
             </div>
 
             {/* ERROR */}

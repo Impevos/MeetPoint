@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../lib/supabase'
 import { EVENT_CATEGORIES, formatPrice, type EventCategory } from '../data/events'
+import { fetchTierPricesForEvent } from '../data/eventPricing'
 import {
   ADMIN_BUTTON_GHOST,
   ADMIN_BUTTON_PRIMARY,
@@ -52,11 +53,22 @@ type EventForm = {
   timeLabel: string
   location: string
   venue: string
-  price: string
   capacity: string
   organizerMessage: string
   highlight: string
+  priceFree: string
+  priceDefault: string
+  priceVip: string
+  priceVipPlus: string
 }
+
+/** Ties each price form field to the ticket_tiers row it maps to (id stays 'student' in the DB — see 0007 migration). */
+const PRICE_TIER_FIELDS: { tierId: string; key: keyof EventForm; label: string }[] = [
+  { tierId: 'free', key: 'priceFree', label: 'Free' },
+  { tierId: 'student', key: 'priceDefault', label: 'Default' },
+  { tierId: 'vip', key: 'priceVip', label: 'VIP' },
+  { tierId: 'vip-plus', key: 'priceVipPlus', label: 'VIP+' },
+]
 
 const EMPTY_FORM: EventForm = {
   title: '',
@@ -68,10 +80,13 @@ const EMPTY_FORM: EventForm = {
   timeLabel: '',
   location: '',
   venue: '',
-  price: '0',
   capacity: '100',
   organizerMessage: '',
   highlight: '',
+  priceFree: '0',
+  priceDefault: '0',
+  priceVip: '0',
+  priceVipPlus: '0',
 }
 
 /** Turns a title into a slug matching the events table's id format, with a random suffix to dodge collisions. */
@@ -183,8 +198,13 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
     setFormOpen(true)
   }
 
-  function openEditForm(event: OrganizerEvent) {
+  async function openEditForm(event: OrganizerEvent) {
     setEditingId(event.id)
+    setFormError('')
+
+    const tierPrices = await fetchTierPricesForEvent({ id: event.id, price: event.price })
+    const priceFor = (tierId: string) => String(tierPrices.find((t) => t.id === tierId)?.price ?? 0)
+
     setForm({
       title: event.title,
       description: event.description,
@@ -195,12 +215,14 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
       timeLabel: event.time_label,
       location: event.location,
       venue: event.venue,
-      price: String(event.price),
       capacity: String(event.capacity),
       organizerMessage: event.organizer_message ?? '',
       highlight: event.highlight ?? '',
+      priceFree: priceFor('free'),
+      priceDefault: priceFor('student'),
+      priceVip: priceFor('vip'),
+      priceVipPlus: priceFor('vip-plus'),
     })
-    setFormError('')
     setFormOpen(true)
   }
 
@@ -222,16 +244,20 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
       return
     }
 
-    const price = Number(form.price)
     const capacity = Number(form.capacity)
-
-    if (!Number.isFinite(price) || price < 0) {
-      setFormError('Price must be a non-negative number.')
-      return
-    }
     if (!Number.isFinite(capacity) || capacity < 1) {
       setFormError('Capacity must be at least 1.')
       return
+    }
+
+    const tierPrices: Record<string, number> = {}
+    for (const field of PRICE_TIER_FIELDS) {
+      const value = Number(form[field.key])
+      if (!Number.isFinite(value) || value < 0) {
+        setFormError(`${field.label} price must be a non-negative number.`)
+        return
+      }
+      tierPrices[field.tierId] = value
     }
 
     setSaving(true)
@@ -247,25 +273,39 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
       time_label: form.timeLabel.trim(),
       location: form.location.trim(),
       venue: form.venue.trim(),
-      price,
+      // "Default" is the headline price shown on cards/filters/sort.
+      price: tierPrices.student,
       capacity,
       organizer_message: form.organizerMessage.trim() || null,
       highlight: form.highlight.trim() || null,
     }
 
+    const eventId = editingId ?? slugify(form.title)
+
     const { error } = editingId
       ? await supabase.from('events').update(payload).eq('id', editingId)
       : await supabase.from('events').insert({
           ...payload,
-          id: slugify(form.title),
+          id: eventId,
           organizer_id: organizer.id,
           published: false,
         })
 
+    if (error) {
+      setSaving(false)
+      setFormError(error.message)
+      return
+    }
+
+    const { error: priceError } = await supabase.from('event_ticket_prices').upsert(
+      PRICE_TIER_FIELDS.map((field) => ({ event_id: eventId, tier_id: field.tierId, price: tierPrices[field.tierId] })),
+      { onConflict: 'event_id,tier_id' },
+    )
+
     setSaving(false)
 
-    if (error) {
-      setFormError(error.message)
+    if (priceError) {
+      setFormError(priceError.message)
       return
     }
 
@@ -555,25 +595,33 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
                 </Field>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Price ($, 0 = free) *">
-                  <input
-                    type="number"
-                    min="0"
-                    className={`${ADMIN_INPUT} w-full`}
-                    value={form.price}
-                    onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
-                  />
-                </Field>
-                <Field label="Capacity *">
-                  <input
-                    type="number"
-                    min="1"
-                    className={`${ADMIN_INPUT} w-full`}
-                    value={form.capacity}
-                    onChange={(e) => setForm((f) => ({ ...f, capacity: e.target.value }))}
-                  />
-                </Field>
+              <Field label="Capacity *">
+                <input
+                  type="number"
+                  min="1"
+                  className={`${ADMIN_INPUT} w-full max-w-[200px]`}
+                  value={form.capacity}
+                  onChange={(e) => setForm((f) => ({ ...f, capacity: e.target.value }))}
+                />
+              </Field>
+
+              <div>
+                <span className="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">
+                  Ticket prices ($, 0 = free) *
+                </span>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {PRICE_TIER_FIELDS.map((field) => (
+                    <Field key={field.tierId} label={field.label}>
+                      <input
+                        type="number"
+                        min="0"
+                        className={`${ADMIN_INPUT} w-full`}
+                        value={form[field.key]}
+                        onChange={(e) => setForm((f) => ({ ...f, [field.key]: e.target.value }))}
+                      />
+                    </Field>
+                  ))}
+                </div>
               </div>
 
               <Field label="Highlight badge">

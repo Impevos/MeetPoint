@@ -13,7 +13,7 @@
 -- ---------------------------------------------------------------------------
 insert into public.ticket_tiers (id, name, description, multiplier, badge, sort_order) values
   ('free', 'Free entry', 'Access to the main sessions. Seating is first come, first served.', 0, null, 1),
-  ('student', 'Student', 'Half price with a valid student ID shown at the door.', 0.5, null, 2),
+  ('student', 'Default', 'Standard admission — no discount or upgrade attached.', 0.5, null, 2),
   ('vip', 'VIP', 'Reserved seating, priority entry, and the networking hour afterwards.', 2, 'Popular', 3),
   ('vip-plus', 'VIP+', 'Everything in VIP plus backstage access, the speaker dinner, and merch.', 3, null, 4)
 on conflict (id) do nothing;

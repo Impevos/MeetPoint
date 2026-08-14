@@ -12,6 +12,7 @@ Uygulama bağlantısı (`src/lib/supabase.ts`, `VITE_SUPABASE_URL` /
 | `migrations/0004_workers.sql` | Kapı görevlisi hesapları, atamalar, müsaitlik |
 | `migrations/0005_tickets_and_checkins.sql` | Bilet tipleri, biletler, kapıda okutma |
 | `migrations/0006_event_image_storage.sql` | Etkinlik görselleri için Storage bucket'ı ve politikaları |
+| `migrations/0007_event_ticket_prices.sql` | Etkinlik başına bilet tipi fiyatları (Free/Default/VIP/VIP+) |
 | `seed.sql` | `src/data/*.ts` içindeki demo içeriğin tablo karşılığı |
 | `functions/send-support-email/` | Destek mesajını e-postaya ileten Edge Function |
 
