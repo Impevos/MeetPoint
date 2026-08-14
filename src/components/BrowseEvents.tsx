@@ -12,8 +12,7 @@ import {
   EVENT_CATEGORIES,
   type EventCategory,
 } from '../data/events'
-import { useLanguage } from '../i18n'
-import { categoryLabel } from '../i18n'
+import { categoryLabel, localizeEvent, useLanguage } from '../i18n'
 
 type PriceFilter = 'all' | 'free' | 'paid'
 type DateFilter = 'any' | 'week' | 'month'
@@ -89,7 +88,7 @@ function FilterSection({
 }
 
 function BrowseEvents() {
-  const { app: t } = useLanguage()
+  const { lang, app: t } = useLanguage()
 
   const priceOptions = useMemo(
     () =>
@@ -270,13 +269,14 @@ function BrowseEvents() {
       const filtered =
         EVENTS.filter(
           (event) => {
+            const localized = localizeEvent(event, lang)
             // -----------------------------------------------
             // SEARCH
             // -----------------------------------------------
 
             if (
               query &&
-              !`${event.title} ${event.description} ${event.category}`
+              !`${localized.title} ${localized.description} ${categoryLabel(event.category, t)}`
                 .toLowerCase()
                 .includes(query)
             ) {
@@ -289,7 +289,7 @@ function BrowseEvents() {
 
             if (
               locationQuery &&
-              !event.location
+              !localized.location
                 .toLowerCase()
                 .includes(
                   locationQuery,
@@ -428,6 +428,8 @@ function BrowseEvents() {
       dateRange,
       selectedDate,
       sort,
+      lang,
+      t,
     ])
 
   return (

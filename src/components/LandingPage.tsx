@@ -7,34 +7,14 @@ import Footer from './Footer'
 import LivingBackground from './LivingBackground'
 import TopNavBar from './TopNavBar'
 import FeaturedEvents from './FeaturedEvents'
-import { useLanguage } from '../i18n'
+import { EVENTS } from '../data/events'
+import { categoryLabel, localizeEvent, useLanguage } from '../i18n'
 
-const HERO_EVENTS = [
-  {
-    id: 'global-dev-summit',
-    title: 'Global Dev Summit 2024',
-    category: 'Tech',
-    location: 'San Francisco, CA',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCenyxvS05REYCmN4wz5isZUCmgWbd8D8Jx-4tDM-iKQE8FK5BehroUbjm4hRZTbPlu17qTcx67eX_h5SawdzpyIZ7jS_CFYsBRg9gyFAKr53x1Du7e4Xwxasn8FzXvan0qAP9VOQvugQ3MuwfqQJhSv5T5bA7lNnQstadI9iJGu5umW9XtCgmYUQz3MQ4XfiRqOlj4bzjFF2vKUmhBUmTptnTEPG3D-z7jB70QIvvAJSXZxtlC_K2n',
-  },
-  {
-    id: 'mastering-ceramics',
-    title: 'Mastering Ceramics',
-    category: 'Workshop',
-    location: 'Portland, OR',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBliC1Ab-r8BrONTNMCVRf_VBrvxz6FDue6TK9qvUhZU_76r1yRrAOUzVT-iv-AY4CKiGj0bYpYLnMfS3KQ5JKrQCVPQfFN255Fq4udUmpIrpcMWAIJWYMkT5zR0XSdAclaXwDNevvkHJYZwbvEFbjw00V0ImxY9Y-_sxj72edL_u-l2P6r3lpu3kIROQz4d5DPri9FnXHzX5MpunD1BBgD4MwS18uAwnbvoJWYAboobDcSpX12xlvv',
-  },
-  {
-    id: 'indie-night-live',
-    title: 'Indie Night Live',
-    category: 'Music',
-    location: 'Brooklyn, NY',
-    image:
-      'https://picsum.photos/seed/indie-night-live/800/600',
-  },
-]
+const HERO_EVENT_IDS = [
+  'global-dev-summit',
+  'mastering-ceramics',
+  'indie-night-live',
+] as const
 
 function formatDateForUrl(date: Date) {
   const year = date.getFullYear()
@@ -46,7 +26,18 @@ function formatDateForUrl(date: Date) {
 
 export default function LandingPage() {
   const navigate = useNavigate()
-  const { app: t } = useLanguage()
+  const { lang, app: t } = useLanguage()
+  const heroEvents = HERO_EVENT_IDS.map((id) => {
+    const raw = EVENTS.find((event) => event.id === id)!
+    const localized = localizeEvent(raw, lang)
+    return {
+      id: raw.id,
+      image: raw.image,
+      title: localized.title,
+      category: categoryLabel(raw.category, t),
+      location: localized.location,
+    }
+  })
   const surpriseMessages = t.landing.surpriseMessages
 
   const [showMessage, setShowMessage] = useState(false)
@@ -603,7 +594,7 @@ export default function LandingPage() {
                 }}
               />
 
-              {HERO_EVENTS.map((event, index) => {
+              {heroEvents.map((event, index) => {
                 const positions = [
                   'left-2 top-20 rotate-[-7deg]',
                   'right-0 top-3 rotate-[6deg]',
