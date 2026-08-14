@@ -5,7 +5,7 @@ import { useMemo } from 'react'
 
 import EventCard from './EventCard'
 import { EVENTS } from '../data/events'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 
 const cardVariants = [
   {

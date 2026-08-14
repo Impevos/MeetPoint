@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 import { getEventById, type EventItem } from '../data/events'
 import { WORKERS, formatIsoDate, type WorkerAccount } from '../data/workers'
 

@@ -12,8 +12,8 @@ import {
   EVENT_CATEGORIES,
   type EventCategory,
 } from '../data/events'
-import { useLanguage } from '../i18n/LanguageContext'
-import { categoryLabel } from '../i18n/localizeEvent'
+import { useLanguage } from '../i18n'
+import { categoryLabel } from '../i18n'
 
 type PriceFilter = 'all' | 'free' | 'paid'
 type DateFilter = 'any' | 'week' | 'month'

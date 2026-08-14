@@ -2,10 +2,16 @@ import { useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import TopNavBar from '../components/TopNavBar'
-import Footer from '../components/Footer'
-import { notifyThemeChange, resolveDark, SETTINGS_KEY, type ThemeMode } from '../theme/settings'
-import { useLanguage, type Lang } from '../i18n/LanguageContext'
+import TopNavBar from './TopNavBar'
+import Footer from './Footer'
+import {
+  notifyThemeChange,
+  resolveDark,
+  SETTINGS_KEY,
+  useLanguage,
+  type Lang,
+  type ThemeMode,
+} from '../i18n'
 import './organizer-workspace.css'
 
 type Section = 'dashboard' | 'profile' | 'settings'

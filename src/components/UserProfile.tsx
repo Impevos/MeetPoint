@@ -13,9 +13,9 @@ import {
 } from './AdminUI'
 import Footer from './Footer'
 import TopNavBar from './TopNavBar'
-import { useLanguage } from '../i18n/LanguageContext'
-import { formatPriceI18n, localizeEvent } from '../i18n/localizeEvent'
-import type { AppMessages } from '../i18n/appMessages'
+import { useLanguage } from '../i18n'
+import { formatPriceI18n, localizeEvent } from '../i18n'
+import type { AppMessages } from '../i18n'
 
 type MyTicket = {
   eventId: string

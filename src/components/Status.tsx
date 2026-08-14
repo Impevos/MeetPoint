@@ -1,6 +1,6 @@
 import Footer from './Footer'
 import TopNavBar from './TopNavBar'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 
 const SERVICE_ICONS = ['dashboard', 'event', 'lock', 'confirmation_number'] as const
 const SERVICE_ICON_CLASS = [

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { PageHeader, PageShell } from './PageShell'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 
 const CHANNEL_ICONS = ['support_agent', 'campaign', 'handshake'] as const
 const CHANNEL_ICON_CLASS = [

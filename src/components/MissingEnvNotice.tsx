@@ -1,4 +1,4 @@
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 import { isSupabaseConfigured } from '../lib/supabase'
 
 function MissingEnvNotice() {

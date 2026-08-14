@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { BrowserQRCodeReader, type IScannerControls } from '@zxing/browser'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 
 function QrScanner({ active, onDecode }: { active: boolean; onDecode: (text: string) => void }) {
   const { worker: t } = useLanguage()

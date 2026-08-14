@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 import Logo, { LogoMark } from './Logo'
 
 const ACTIVE_ITEM =

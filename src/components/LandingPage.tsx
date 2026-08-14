@@ -7,7 +7,7 @@ import Footer from './Footer'
 import LivingBackground from './LivingBackground'
 import TopNavBar from './TopNavBar'
 import FeaturedEvents from './FeaturedEvents'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 
 const HERO_EVENTS = [
   {

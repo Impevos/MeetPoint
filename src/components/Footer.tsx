@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 import Logo from './Logo'
 
 function Footer() {

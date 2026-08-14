@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { PageHeader, PageShell, ProseSection } from './PageShell'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 
 function TermsOfService() {
   const { pages: p } = useLanguage()

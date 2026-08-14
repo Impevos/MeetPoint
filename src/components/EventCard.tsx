@@ -5,14 +5,14 @@ import {
   type EventCategory,
   type EventItem,
 } from '../data/events'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 import {
   categoryLabel,
   formatAttending,
   formatPriceI18n,
   highlightLabel,
   localizeEvent,
-} from '../i18n/localizeEvent'
+} from '../i18n'
 
 type EventCardProps = {
   event: EventItem

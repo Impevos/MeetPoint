@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 import {
   ADMIN_BUTTON_GHOST,
   ADMIN_INPUT,

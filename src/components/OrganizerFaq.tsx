@@ -4,7 +4,7 @@ import Footer from './Footer'
 
 import TopNavBar from './TopNavBar'
 
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 
 
 

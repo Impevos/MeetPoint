@@ -1,6 +1,6 @@
 import { motion } from 'motion/react'
 import { DotLottieReact } from '@lottiefiles/dotlottie-react'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 
 export default function IntroAnimation() {
   const { app: t } = useLanguage()

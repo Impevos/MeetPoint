@@ -1,6 +1,6 @@
 import { useState } from "react";
 import DiscoverModal from "./DiscoverModal";
-import { useLanguage } from "../i18n/LanguageContext";
+import { useLanguage } from "../i18n";
 
 type DiscoverMenuProps = {
   onOpen?: () => void;

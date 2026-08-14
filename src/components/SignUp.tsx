@@ -2,7 +2,8 @@ import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useNavigate } from "react-router-dom";
 import { LogoMark } from "./Logo";
-import { useLanguage } from "../i18n/LanguageContext";
+import { LanguageToggle, ThemeToggle } from "./TopNavBar";
+import { useLanguage } from "../i18n";
 
 export default function SignUp() {
   const { app: t } = useLanguage();
@@ -62,6 +63,12 @@ export default function SignUp() {
 
   return (
     <div className="min-h-screen bg-slate-50 lg:grid lg:grid-cols-2">
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-end p-4 sm:p-6">
+        <div className="pointer-events-auto flex items-center gap-2">
+          <LanguageToggle />
+          <ThemeToggle />
+        </div>
+      </div>
       {/* =====================================================
           LEFT SIDE — EVENT VISUAL
       ====================================================== */}

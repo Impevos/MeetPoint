@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { LogoMark } from "./Logo";
-import { useLanguage } from "../i18n/LanguageContext";
+import { LanguageToggle, ThemeToggle } from "./TopNavBar";
+import { useLanguage } from "../i18n";
 
 export default function ForgotPassword() {
   const { app: t } = useLanguage();
@@ -54,6 +55,12 @@ export default function ForgotPassword() {
 
   return (
     <div className="min-h-screen bg-slate-50 lg:grid lg:grid-cols-2">
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-end p-4 sm:p-6">
+        <div className="pointer-events-auto flex items-center gap-2">
+          <LanguageToggle />
+          <ThemeToggle />
+        </div>
+      </div>
       <div className="relative hidden min-h-screen overflow-hidden lg:block">
         <img
           src="https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1600&q=90"

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { LogoMark } from "./Logo";
-import { useLanguage } from "../i18n/LanguageContext";
+import { useLanguage } from "../i18n";
 
 export default function OrganizerOnboarding() {
   const { app: t } = useLanguage();

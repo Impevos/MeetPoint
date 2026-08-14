@@ -1,6 +1,6 @@
 import { motion } from 'motion/react'
 import { useCountdown } from '../hooks/useCountdown'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 
 type EventCountdownProps = {
   startDate: string

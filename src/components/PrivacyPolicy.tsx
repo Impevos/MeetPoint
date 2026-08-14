@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { PageHeader, PageShell, ProseSection } from './PageShell'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 
 function PrivacyPolicy() {
   const { pages: p } = useLanguage()

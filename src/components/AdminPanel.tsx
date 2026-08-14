@@ -1,4 +1,4 @@
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 import { PageHeader, Panel, StatCardView, type StatCard } from './AdminUI'
 
 type PendingApplication = {

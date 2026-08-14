@@ -1,11 +1,11 @@
 import { motion } from 'motion/react'
 import { getCapacityInfo, type EventItem } from '../data/events'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 import {
   formatJoinedOf,
   formatPercentFull,
   formatSpotsLeft,
-} from '../i18n/localizeEvent'
+} from '../i18n'
 
 type CapacityMeterProps = {
   event: EventItem

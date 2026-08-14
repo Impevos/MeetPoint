@@ -1,5 +1,5 @@
 import { PageHeader, PageShell } from './PageShell'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 
 function AboutUs() {
   const { pages: p } = useLanguage()

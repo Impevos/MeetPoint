@@ -9,14 +9,15 @@ import {
   type Timing,
 } from '../data/assistant'
 import { type EventItem } from '../data/events'
-import { useLanguage } from '../i18n/LanguageContext'
 import {
+  formatPriceI18n,
   getBudgetChoices,
   getMoodChoices,
   getTimingChoices,
+  localizeEvent,
   moodReplyLocalized,
-} from '../i18n/assistantMessages'
-import { formatPriceI18n, localizeEvent } from '../i18n/localizeEvent'
+  useLanguage,
+} from '../i18n'
 
 /** Asistanın anlamlı olmadığı bölümler: yönetim, çalışan ve hesap ekranları */
 const HIDDEN_PREFIXES = [

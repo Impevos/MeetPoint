@@ -1,7 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { hasStaffSession } from '../lib/session'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 
 /**
  * Giriş yapmamış ziyaretçileri login ekranına yollayan route sarmalayıcısı.

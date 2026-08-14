@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { DayPicker } from 'react-day-picker'
 import 'react-day-picker/style.css'
-import { useLanguage } from '../i18n/LanguageContext'
-import type { Lang } from '../i18n/messages'
+import { useLanguage } from '../i18n'
+import type { Lang } from '../i18n'
 
 type DatePickerProps = {
   selected?: Date

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { EVENTS } from "../data/events";
 import { useNavigate } from "react-router-dom";
-import { useLanguage } from "../i18n/LanguageContext";
-import { categoryLabel, localizeEvent } from "../i18n/localizeEvent";
+import { useLanguage } from "../i18n";
+import { categoryLabel, localizeEvent } from "../i18n";
 
 type DiscoverModalProps = {
   open: boolean;

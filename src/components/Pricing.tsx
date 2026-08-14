@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { PageHeader, PageShell } from './PageShell'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 
 const PLAN_ROUTES = ['/organizer-onboarding', '/organizer-onboarding', '/contact'] as const
 const PLAN_HIGHLIGHTED = [false, true, false] as const

@@ -11,8 +11,16 @@ import { getWorkerById } from '../data/workers'
 
 import DiscoverModal from './DiscoverModal'
 import Logo from './Logo'
-import ThemeToggle from './ThemeToggle'
-import { useLanguage } from '../i18n/LanguageContext'
+import {
+  LANG_CHANGE_EVENT,
+  loadLang,
+  loadThemeMode,
+  resolveDark,
+  saveThemeMode,
+  THEME_CHANGE_EVENT,
+  useLanguage,
+  type Lang,
+} from '../i18n'
 
 const ACTIVE_LINK = `
   group
@@ -51,6 +59,139 @@ const INACTIVE_LINK = `
 
 const ADMIN_AUTH_KEY = 'meetpoint_admin_auth'
 const WORKER_AUTH_KEY = 'meetpoint_worker_auth'
+
+const LANG_TOGGLE_BTN = `
+  group
+  flex
+  h-10
+  min-w-10
+  items-center
+  justify-center
+  rounded-full
+  border
+  border-slate-200/80
+  bg-white/70
+  px-2.5
+  text-xs
+  font-bold
+  uppercase
+  tracking-wide
+  text-slate-600
+  shadow-sm
+  backdrop-blur-md
+  transition-all
+  duration-300
+  hover:-translate-y-0.5
+  hover:border-violet-200
+  hover:bg-violet-50
+  hover:text-violet-600
+  hover:shadow-md
+`
+
+export function LanguageToggle() {
+  const { lang, setLang, app: t } = useLanguage()
+  const [current, setCurrent] = useState<Lang>(lang)
+
+  useEffect(() => {
+    const sync = () => setCurrent(loadLang())
+
+    sync()
+    window.addEventListener(LANG_CHANGE_EVENT, sync)
+    window.addEventListener('storage', sync)
+
+    return () => {
+      window.removeEventListener(LANG_CHANGE_EVENT, sync)
+      window.removeEventListener('storage', sync)
+    }
+  }, [])
+
+  useEffect(() => {
+    setCurrent(lang)
+  }, [lang])
+
+  const nextLang = current === 'tr' ? 'en' : 'tr'
+  const label =
+    nextLang === 'tr' ? t.nav.switchToTurkish : t.nav.switchToEnglish
+
+  return (
+    <button
+      type="button"
+      onClick={() => setLang(nextLang)}
+      className={LANG_TOGGLE_BTN}
+      aria-label={label}
+      title={label}
+    >
+      {current.toUpperCase()}
+    </button>
+  )
+}
+
+const THEME_TOGGLE_BTN = `
+  group
+  flex
+  h-10
+  w-10
+  items-center
+  justify-center
+  rounded-full
+  border
+  border-slate-200/80
+  bg-white/70
+  text-slate-500
+  shadow-sm
+  backdrop-blur-md
+  transition-all
+  duration-300
+  hover:-translate-y-0.5
+  hover:border-violet-200
+  hover:bg-violet-50
+  hover:text-violet-600
+  hover:shadow-md
+`
+
+export function ThemeToggle() {
+  const { app: t } = useLanguage()
+  const [isDark, setIsDark] = useState(() => resolveDark(loadThemeMode()))
+
+  useEffect(() => {
+    const sync = () => setIsDark(resolveDark(loadThemeMode()))
+
+    sync()
+    window.addEventListener(THEME_CHANGE_EVENT, sync)
+    window.addEventListener('storage', sync)
+
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    mq.addEventListener('change', sync)
+
+    return () => {
+      window.removeEventListener(THEME_CHANGE_EVENT, sync)
+      window.removeEventListener('storage', sync)
+      mq.removeEventListener('change', sync)
+    }
+  }, [])
+
+  return (
+    <button
+      type="button"
+      onClick={() => saveThemeMode(isDark ? 'light' : 'dark')}
+      className={THEME_TOGGLE_BTN}
+      aria-label={isDark ? t.nav.themeLight : t.nav.themeDark}
+      title={isDark ? t.nav.themeLight : t.nav.themeDark}
+    >
+      <span
+        className="
+          material-symbols-outlined
+          text-[20px]
+          transition-transform
+          duration-300
+          group-hover:scale-110
+        "
+      >
+        {isDark ? 'light_mode' : 'dark_mode'}
+      </span>
+    </button>
+  )
+}
 
 type PanelLink = {
   to: string
@@ -881,6 +1022,8 @@ function TopNavBar() {
             "
           >
             {/* SEARCH */}
+
+            <LanguageToggle />
 
             <ThemeToggle />
 

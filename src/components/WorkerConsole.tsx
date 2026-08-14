@@ -9,7 +9,7 @@ import {
   type AttendeeTicket,
 } from '../data/checkins'
 import type { WorkerAccount } from '../data/workers'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 import { LogoMark } from './Logo'
 import QrScanner from './QrScanner'
 import WorkerTeamSchedule from './WorkerTeamSchedule'

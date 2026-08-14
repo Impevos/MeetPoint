@@ -1,4 +1,4 @@
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 import { DayPicker } from 'react-day-picker'
 import 'react-day-picker/style.css'
 import { getEventById } from '../data/events'

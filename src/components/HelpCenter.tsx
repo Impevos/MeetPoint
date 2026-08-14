@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import Footer from './Footer'
 import TopNavBar from './TopNavBar'
 import { supabase } from '../lib/supabase'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 
 /** support_requests tablosu henüz oluşturulmadığında Postgres/PostgREST'in döndürdüğü kodlar */
 const MISSING_TABLE_CODES = ['42P01', 'PGRST205']

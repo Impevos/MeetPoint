@@ -9,14 +9,14 @@ import {
   getCapacityInfo,
   getEventById,
 } from '../data/events'
-import { useLanguage } from '../i18n/LanguageContext'
+import { useLanguage } from '../i18n'
 import {
   categoryLabel,
   formatJoined,
   formatPriceI18n,
   formatSpotLimit,
   localizeEvent,
-} from '../i18n/localizeEvent'
+} from '../i18n'
 
 function QuickInfo({
   icon,
