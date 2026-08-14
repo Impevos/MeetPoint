@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import { DayPicker } from 'react-day-picker'
 import 'react-day-picker/style.css'
@@ -19,6 +20,7 @@ function DatePicker({
   selected,
   onSelect,
 }: DatePickerProps) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
   const containerRef = useRef<HTMLDivElement>(null)
@@ -76,7 +78,7 @@ function DatePicker({
               : 'text-outline'
           }
         >
-          {selected ? formatDate(selected) : 'Any date'}
+          {selected ? formatDate(selected) : t('misc.anyDate')}
         </span>
 
         <span

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import {
   ADMIN_BUTTON_GHOST,
@@ -18,18 +19,18 @@ type Report = {
   id: string
   subject: string
   kind: 'Event' | 'User' | 'Organizer'
-  reason: string
-  detail: string
+  reasonKey: string
+  detailKey: string
   reporters: number
   severity: Severity
   reported: string
 }
 
-const STATS: StatCard[] = [
-  { label: 'Open Reports', value: '34', icon: 'report', iconBg: 'bg-error-container/40', iconColor: 'text-error' },
-  { label: 'Critical', value: '3', icon: 'priority_high', iconBg: 'bg-error-container/40', iconColor: 'text-error' },
-  { label: 'Resolved (7d)', value: '128', change: '9%', icon: 'task_alt', iconBg: 'bg-emerald-100', iconColor: 'text-emerald-700' },
-  { label: 'Avg. Response', value: '2.4h', icon: 'timer', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
+const STAT_DEFS: (Omit<StatCard, 'label'> & { labelKey: string })[] = [
+  { labelKey: 'admin.reports.openReports', value: '34', icon: 'report', iconBg: 'bg-error-container/40', iconColor: 'text-error' },
+  { labelKey: 'admin.reports.critical', value: '3', icon: 'priority_high', iconBg: 'bg-error-container/40', iconColor: 'text-error' },
+  { labelKey: 'admin.reports.resolved7d', value: '128', change: '9%', icon: 'task_alt', iconBg: 'bg-emerald-100', iconColor: 'text-emerald-700' },
+  { labelKey: 'admin.reports.avgResponse', value: '2.4h', icon: 'timer', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
 ]
 
 const REPORTS: Report[] = [
@@ -37,8 +38,8 @@ const REPORTS: Report[] = [
     id: 'r-1',
     subject: 'Global Crypto Summit 2024',
     kind: 'Event',
-    reason: 'Spam / scam',
-    detail: 'Received 15 spam reports in the last hour. Ticket links redirect to an external payment page.',
+    reasonKey: 'admin.reports.spamScam',
+    detailKey: 'admin.reports.spamScamDesc',
     reporters: 15,
     severity: 'Critical',
     reported: '1 hour ago',
@@ -47,8 +48,8 @@ const REPORTS: Report[] = [
     id: 'r-2',
     subject: 'Spam Bot 4471',
     kind: 'User',
-    reason: 'Automated account',
-    detail: 'Account joined 40 events in under a minute and posted identical comments on each.',
+    reasonKey: 'admin.reports.automatedAccount',
+    detailKey: 'admin.reports.automatedAccountDesc',
     reporters: 6,
     severity: 'High',
     reported: '4 hours ago',
@@ -57,18 +58,18 @@ const REPORTS: Report[] = [
     id: 'r-3',
     subject: 'Crypto Summit Group',
     kind: 'Organizer',
-    reason: 'Misleading listing',
-    detail: 'Event description promises a venue that has no record of the booking.',
+    reasonKey: 'admin.reports.misleadingListing',
+    detailKey: 'admin.reports.misleadingListingDesc',
     reporters: 4,
     severity: 'High',
-    reported: 'Yesterday',
+    reported: 'admin.reports.yesterday',
   },
   {
     id: 'r-4',
     subject: 'Indie Night Live',
     kind: 'Event',
-    reason: 'Incorrect details',
-    detail: 'Attendees report the start time on the listing does not match the venue schedule.',
+    reasonKey: 'admin.reports.incorrectDetails',
+    detailKey: 'admin.reports.incorrectDetailsDesc',
     reporters: 2,
     severity: 'Normal',
     reported: '2 days ago',
@@ -77,8 +78,8 @@ const REPORTS: Report[] = [
     id: 'r-5',
     subject: 'Urban Sketching Walk',
     kind: 'Event',
-    reason: 'Duplicate listing',
-    detail: 'The same walk appears twice with different capacities.',
+    reasonKey: 'admin.reports.duplicateListing',
+    detailKey: 'admin.reports.duplicateListingDesc',
     reporters: 1,
     severity: 'Normal',
     reported: '3 days ago',
@@ -100,6 +101,7 @@ const STATE_TONE: Record<ReportState, Tone> = {
 const STATE_FILTERS: ReportState[] = ['Open', 'Resolved', 'Dismissed']
 
 function AdminReports() {
+  const { t } = useTranslation()
   const [states, setStates] = useState<Record<string, ReportState>>({})
   const [filter, setFilter] = useState<ReportState>('Open')
 
@@ -115,16 +117,16 @@ function AdminReports() {
 
   return (
     <>
-      <PageHeader title="Reports" subtitle="Moderation queue for events, organizers, and accounts." />
+      <PageHeader title={t('admin.reports.title')} subtitle={t('admin.reports.subtitle')} />
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
-        {STATS.map((stat) => (
-          <StatCardView key={stat.label} stat={stat} />
+        {STAT_DEFS.map((stat) => (
+          <StatCardView key={stat.labelKey} stat={{ ...stat, label: t(stat.labelKey) }} />
         ))}
       </section>
 
       <Panel
-        title="Moderation queue"
+        title={t('admin.reports.queue')}
         action={
           <div className="flex items-center gap-1 bg-surface-container-low border border-outline-variant rounded-lg p-1">
             {STATE_FILTERS.map((option) => (
@@ -168,9 +170,9 @@ function AdminReports() {
                           <StatusBadge label={report.severity} tone={SEVERITY_TONE[report.severity]} />
                           {state !== 'Open' && <StatusBadge label={state} tone={STATE_TONE[state]} />}
                         </div>
-                        <p className="font-body-sm text-body-sm text-on-surface-variant">{report.detail}</p>
+                        <p className="font-body-sm text-body-sm text-on-surface-variant">{t(report.detailKey)}</p>
                         <p className="font-body-sm text-body-sm text-outline mt-2">
-                          {report.reason} • {report.reporters} {report.reporters === 1 ? 'report' : 'reports'} •{' '}
+                          {t(report.reasonKey)} • {report.reporters} {report.reporters === 1 ? 'report' : 'reports'} •{' '}
                           {report.reported}
                         </p>
                       </div>
@@ -180,15 +182,15 @@ function AdminReports() {
                       {state === 'Open' ? (
                         <>
                           <button type="button" onClick={() => setState(report.id, 'Dismissed')} className={ADMIN_BUTTON_GHOST}>
-                            Dismiss
+                            {t('admin.reports.dismiss')}
                           </button>
                           <button type="button" onClick={() => setState(report.id, 'Resolved')} className={ADMIN_BUTTON_PRIMARY}>
-                            Resolve
+                            {t('admin.reports.resolve')}
                           </button>
                         </>
                       ) : (
                         <button type="button" onClick={() => setState(report.id, 'Open')} className={ADMIN_BUTTON_GHOST}>
-                          Reopen
+                          {t('admin.reports.reopen')}
                         </button>
                       )}
                     </div>

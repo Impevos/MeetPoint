@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
@@ -34,8 +35,6 @@ type Message = {
   events?: EventItem[]
 }
 
-const GREETING = 'Hi! Tell me how your day is going and I will suggest an event. How are you feeling?'
-
 function EventCardMini({ event }: { event: EventItem }) {
   return (
     <Link
@@ -62,9 +61,10 @@ function EventCardMini({ event }: { event: EventItem }) {
 }
 
 function EventAssistant() {
+  const { t } = useTranslation()
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
-  const [messages, setMessages] = useState<Message[]>([{ id: 0, from: 'bot', text: GREETING }])
+  const [messages, setMessages] = useState<Message[]>([{ id: 0, from: 'bot', text: t('assistant.greeting') }])
   const [answers, setAnswers] = useState<Answers>({})
   if (HIDDEN_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return null
 
@@ -78,15 +78,15 @@ function EventAssistant() {
   function handleMood(choice: Choice<Mood>) {
     setAnswers({ mood: choice.value })
     push(
-      { from: 'user', text: choice.label },
+      { from: 'user', text: t(choice.labelKey) },
       { from: 'bot', text: moodReply(choice.value) },
-      { from: 'bot', text: 'Does the ticket price matter?' },
+      { from: 'bot', text: t('assistant.askBudget') },
     )
   }
 
   function handleBudget(choice: Choice<Budget>) {
     setAnswers((current) => ({ ...current, budget: choice.value }))
-    push({ from: 'user', text: choice.label }, { from: 'bot', text: 'And when are you free?' })
+    push({ from: 'user', text: t(choice.labelKey) }, { from: 'bot', text: t('assistant.askTiming') })
   }
 
   function handleTiming(choice: Choice<Timing>) {
@@ -96,12 +96,12 @@ function EventAssistant() {
     const { events, relaxed } = suggestEvents(complete)
 
     push(
-      { from: 'user', text: choice.label },
+      { from: 'user', text: t(choice.labelKey) },
       {
         from: 'bot',
         text: relaxed
-          ? 'Nothing matched all three, so here are the closest ones by mood:'
-          : 'Here is what I would go to:',
+          ? t('assistant.noExactMatch')
+          : t('assistant.hereIsWhat'),
         events,
       },
     )
@@ -109,7 +109,7 @@ function EventAssistant() {
 
   function reset() {
     setAnswers({})
-    setMessages([{ id: 0, from: 'bot', text: GREETING }])
+    setMessages([{ id: 0, from: 'bot', text: t('assistant.greeting') }])
   }
 
   const step = answers.mood === undefined ? 'mood' : answers.budget === undefined ? 'budget' : answers.timing === undefined ? 'timing' : 'done'
@@ -119,7 +119,7 @@ function EventAssistant() {
       <button
         type="button"
         onClick={() => setOpen((wasOpen) => !wasOpen)}
-        aria-label={open ? 'Close event assistant' : 'Open event assistant'}
+        aria-label={open ? t('assistant.closeAria') : t('assistant.openAria')}
         aria-expanded={open}
         className="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-primary text-on-primary shadow-modal flex items-center justify-center hover:shadow-lifted transition-shadow"
       >
@@ -135,7 +135,7 @@ function EventAssistant() {
               <span className="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">
                 auto_awesome
               </span>
-              <span className="font-label-md text-label-md text-on-surface">Event assistant</span>
+              <span className="font-label-md text-label-md text-on-surface">{t('assistant.title')}</span>
             </div>
             {step === 'done' && (
               <button
@@ -143,7 +143,7 @@ function EventAssistant() {
                 onClick={reset}
                 className="font-label-md text-label-md text-primary hover:underline"
               >
-                Start over
+                {t('assistant.startOver')}
               </button>
             )}
           </div>
@@ -198,7 +198,7 @@ function EventAssistant() {
                 onClick={() => setOpen(false)}
                 className="flex items-center justify-center gap-1 h-10 rounded-xl border border-primary text-primary font-label-md text-label-md hover:bg-primary/5 transition-colors"
               >
-                Browse all events
+                {t('assistant.browseAll')}
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   arrow_forward
                 </span>
@@ -212,6 +212,7 @@ function EventAssistant() {
 }
 
 function ChoiceButton<T>({ choice, onSelect }: { choice: Choice<T>; onSelect: () => void }) {
+  const { t } = useTranslation()
   return (
     <button
       type="button"
@@ -221,7 +222,7 @@ function ChoiceButton<T>({ choice, onSelect }: { choice: Choice<T>; onSelect: ()
       <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
         {choice.icon}
       </span>
-      {choice.label}
+      {t(choice.labelKey)}
     </button>
   )
 }

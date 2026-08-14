@@ -1,16 +1,17 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import NotificationBell from './NotificationBell'
 import Logo, { LogoMark } from './Logo'
 
 const NAV_ITEMS = [
-  { label: 'Dashboard', icon: 'dashboard', to: '/admin', end: true },
-  { label: 'Users', icon: 'group', to: '/admin/users', end: false },
-  { label: 'Workers', icon: 'badge', to: '/admin/workers', end: false },
-  { label: 'Events', icon: 'event', to: '/admin/events', end: false },
-  { label: 'Finance', icon: 'payments', to: '/admin/finance', end: false },
-  { label: 'Reports', icon: 'report', to: '/admin/reports', end: false },
-  { label: 'Settings', icon: 'settings', to: '/admin/settings', end: false },
+  { labelKey: 'admin.nav.dashboard', icon: 'dashboard', to: '/admin', end: true },
+  { labelKey: 'admin.nav.users', icon: 'group', to: '/admin/users', end: false },
+  { labelKey: 'admin.nav.workers', icon: 'badge', to: '/admin/workers', end: false },
+  { labelKey: 'admin.nav.events', icon: 'event', to: '/admin/events', end: false },
+  { labelKey: 'admin.nav.finance', icon: 'payments', to: '/admin/finance', end: false },
+  { labelKey: 'admin.nav.reports', icon: 'report', to: '/admin/reports', end: false },
+  { labelKey: 'admin.nav.settings', icon: 'settings', to: '/admin/settings', end: false },
 ]
 
 const ACTIVE_ITEM =
@@ -19,11 +20,12 @@ const ACTIVE_ITEM =
 const INACTIVE_ITEM =
   'flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface rounded-lg font-label-md text-label-md transition-all'
 function NavItems({ onNavigate }: { onNavigate?: () => void }) {
+  const { t } = useTranslation()
   return (
     <>
       {NAV_ITEMS.map((item) => (
         <NavLink
-          key={item.label}
+          key={item.to}
           to={item.to}
           end={item.end}
           onClick={onNavigate}
@@ -44,7 +46,7 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
                 {item.icon}
               </span>
 
-              {item.label}
+              {t(item.labelKey)}
             </>
           )}
         </NavLink>
@@ -54,11 +56,12 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function BottomLinks({ onLogout }: { onLogout: () => void }) {
+  const { t } = useTranslation()
   return (
     <div className="mt-auto border-t border-outline-variant pt-4 flex flex-col gap-2">
       <a className={INACTIVE_ITEM} href="#">
         <span className="material-symbols-outlined">help</span>
-        Help Center
+        {t('admin.helpCenter')}
       </a>
 
       <button
@@ -67,16 +70,17 @@ function BottomLinks({ onLogout }: { onLogout: () => void }) {
         className={`${INACTIVE_ITEM} text-left`}
       >
         <span className="material-symbols-outlined">logout</span>
-        Log Out
+        {t('admin.logOut')}
       </button>
     </div>
   )
 }
 
 function SideNav({ onLogout }: { onLogout: () => void }) {
+  const { t } = useTranslation()
   return (
     <aside className="hidden lg:flex flex-col h-screen sticky top-0 p-stack-md bg-surface-lowest w-64 border-r border-outline-variant shrink-0">
-      <Link to="/" aria-label="MeetPoint home" className="flex items-center gap-3 mb-stack-xl px-2">
+      <Link to="/" aria-label={t('nav.home')} className="flex items-center gap-3 mb-stack-xl px-2">
         <div className="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center">
           <LogoMark className="w-6 h-6" />
         </div>
@@ -87,7 +91,7 @@ function SideNav({ onLogout }: { onLogout: () => void }) {
         </h1>
 
        <p className="font-label-sm text-label-sm text-on-surface-variant">
-        Admin Workspace
+        {t('admin.workspace')}
       </p>
         </div>
       </Link>
@@ -102,12 +106,13 @@ function SideNav({ onLogout }: { onLogout: () => void }) {
 }
 
 function MobileNav({ onLogout }: { onLogout: () => void }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
   return (
     <>
       <nav className="lg:hidden fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile h-16 bg-surface-lowest border-b border-outline-variant shadow-sm">
-        <Link to="/" aria-label="MeetPoint home">
+        <Link to="/" aria-label={t('nav.home')}>
           <Logo className="text-primary" />
         </Link>
 
@@ -115,7 +120,7 @@ function MobileNav({ onLogout }: { onLogout: () => void }) {
           <NotificationBell />
           <button
             type="button"
-            aria-label="Menu"
+            aria-label={t('admin.menu')}
             aria-expanded={open}
             onClick={() => setOpen((wasOpen) => !wasOpen)}
             className="text-on-surface-variant hover:text-primary transition-colors"

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import CapacityMeter from './CapacityMeter'
@@ -52,6 +53,7 @@ export default function EventCard({
   large = false,
   showAttendees = false,
 }: EventCardProps) {
+  const { t } = useTranslation()
   const categoryStyle = CATEGORY_STYLES[event.category]
 
   return (
@@ -240,7 +242,7 @@ export default function EventCard({
                 {categoryStyle.icon}
               </motion.span>
 
-              {event.category}
+              {t(`events.categories.${event.category}`)}
             </motion.span>
           </div>
 

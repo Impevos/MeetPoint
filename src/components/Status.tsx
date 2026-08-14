@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import TopNavBar from './TopNavBar'
 import Footer from './Footer'
 
 function Status() {
+  const { t } = useTranslation()
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
       <TopNavBar />
@@ -12,16 +14,15 @@ function Status() {
           {/* HEADER */}
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center rounded-full border border-violet-100 bg-violet-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.15em] text-violet-600">
-              MeetPoint Status
+              {t('pages.status.title')}
             </span>
 
             <h1 className="mt-5 text-4xl font-bold tracking-tight text-slate-900 md:text-5xl">
-              Everything is ready.
+              {t('pages.status.heroTitle')}
             </h1>
 
             <p className="mx-auto mt-5 max-w-2xl text-sm leading-6 text-slate-500 md:text-base">
-              Check the current availability of MeetPoint's main features
-              and services.
+              {t('pages.status.intro')}
             </p>
           </div>
 
@@ -51,11 +52,11 @@ function Status() {
 
                   <div>
                     <p className="text-sm font-bold text-slate-900">
-                      All systems operational
+                      {t('pages.status.allOperational')}
                     </p>
 
                     <p className="mt-1 text-xs leading-5 text-slate-500">
-                      MeetPoint's main features are currently available.
+                      {t('pages.status.allOperationalBody')}
                     </p>
                   </div>
                 </div>
@@ -76,7 +77,7 @@ function Status() {
                   "
                 >
                   <span className="h-2 w-2 rounded-full bg-green-500" />
-                  Operational
+                  {t('pages.status.operational')}
                 </span>
               </div>
             </div>
@@ -89,11 +90,11 @@ function Status() {
               {/* SECTION TITLE */}
               <div className="border-b border-slate-100 px-6 py-5">
                 <p className="text-sm font-bold text-slate-900">
-                  MeetPoint Services
+                  {t('pages.status.servicesTitle')}
                 </p>
 
                 <p className="mt-1 text-xs text-slate-400">
-                  Current status of the main platform features
+                  {t('pages.status.servicesSubtitle')}
                 </p>
               </div>
 
@@ -125,11 +126,11 @@ function Status() {
 
                   <div>
                     <p className="text-sm font-semibold text-slate-900">
-                      MeetPoint Platform
+                      {t('pages.status.platform')}
                     </p>
 
                     <p className="mt-1 text-xs text-slate-400">
-                      Core platform experience
+                      {t('pages.status.platformDesc')}
                     </p>
                   </div>
                 </div>
@@ -137,7 +138,7 @@ function Status() {
                 <div className="flex items-center gap-2 pl-[60px] sm:pl-0">
                   <span className="h-2 w-2 rounded-full bg-green-500" />
                   <span className="text-xs font-semibold text-green-600">
-                    Operational
+                    {t('pages.status.operational')}
                   </span>
                 </div>
               </div>
@@ -170,11 +171,11 @@ function Status() {
 
                   <div>
                     <p className="text-sm font-semibold text-slate-900">
-                      Event Discovery
+                      {t('pages.status.discovery')}
                     </p>
 
                     <p className="mt-1 text-xs text-slate-400">
-                      Search and explore available events
+                      {t('pages.status.discoveryDesc')}
                     </p>
                   </div>
                 </div>
@@ -182,7 +183,7 @@ function Status() {
                 <div className="flex items-center gap-2 pl-[60px] sm:pl-0">
                   <span className="h-2 w-2 rounded-full bg-green-500" />
                   <span className="text-xs font-semibold text-green-600">
-                    Operational
+                    {t('pages.status.operational')}
                   </span>
                 </div>
               </div>
@@ -215,11 +216,11 @@ function Status() {
 
                   <div>
                     <p className="text-sm font-semibold text-slate-900">
-                      Account & Authentication
+                      {t('pages.status.auth')}
                     </p>
 
                     <p className="mt-1 text-xs text-slate-400">
-                      Secure account access and sign-in
+                      {t('pages.status.authDesc')}
                     </p>
                   </div>
                 </div>
@@ -227,7 +228,7 @@ function Status() {
                 <div className="flex items-center gap-2 pl-[60px] sm:pl-0">
                   <span className="h-2 w-2 rounded-full bg-green-500" />
                   <span className="text-xs font-semibold text-green-600">
-                    Operational
+                    {t('pages.status.operational')}
                   </span>
                 </div>
               </div>
@@ -258,11 +259,11 @@ function Status() {
 
                   <div>
                     <p className="text-sm font-semibold text-slate-900">
-                      Tickets & Payments
+                      {t('pages.status.payments')}
                     </p>
 
                     <p className="mt-1 text-xs text-slate-400">
-                      Ticket booking and payment services
+                      {t('pages.status.paymentsDesc')}
                     </p>
                   </div>
                 </div>
@@ -270,7 +271,7 @@ function Status() {
                 <div className="flex items-center gap-2 pl-[60px] sm:pl-0">
                   <span className="h-2 w-2 rounded-full bg-green-500" />
                   <span className="text-xs font-semibold text-green-600">
-                    Operational
+                    {t('pages.status.operational')}
                   </span>
                 </div>
               </div>
@@ -281,8 +282,7 @@ function Status() {
           {/* FOOTNOTE */}
           <div className="mx-auto mt-8 max-w-3xl text-center">
             <p className="text-xs leading-5 text-slate-400">
-              MeetPoint is designed to keep your event experience simple
-              and seamless.
+              {t('pages.status.footerNote')}
             </p>
           </div>
 

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -50,6 +51,13 @@ function statusOf(event: AdminEventRow): EventStatus {
   return event.attendees >= event.capacity ? 'Full' : 'Live'
 }
 
+const STATUS_LABEL_KEY: Record<EventStatus, string> = {
+  Draft: 'admin.statuses.draft',
+  'Pending Approval': 'admin.statuses.pendingApproval',
+  Live: 'admin.statuses.live',
+  Full: 'admin.statuses.full',
+}
+
 const STATUS_TONE: Record<EventStatus, Tone> = {
   Draft: 'neutral',
   'Pending Approval': 'warning',
@@ -74,6 +82,7 @@ function StaffModal({
   onUnassign: (workerId: string) => void
   error: string
 }) {
+  const { t } = useTranslation()
   const assignedIds = useMemo(() => new Set(event.worker_event_assignments.map((a) => a.worker_id)), [event])
 
   const rows = workers
@@ -102,7 +111,7 @@ function StaffModal({
               {assignedIds.size} assigned
             </p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-on-surface-variant hover:text-primary transition-colors">
+          <button type="button" onClick={onClose} aria-label={t('admin.close')} className="text-on-surface-variant hover:text-primary transition-colors">
             <span className="material-symbols-outlined">close</span>
           </button>
         </div>
@@ -110,7 +119,7 @@ function StaffModal({
         {error && <p className="font-body-sm text-body-sm text-error mt-2">{error}</p>}
 
         <div className="mt-4 divide-y divide-outline-variant">
-          {rows.length === 0 && <p className="py-stack-lg text-center font-body-sm text-body-sm text-on-surface-variant">No workers on file yet.</p>}
+          {rows.length === 0 && <p className="py-stack-lg text-center font-body-sm text-body-sm text-on-surface-variant">{t('admin.events.noWorkers')}</p>}
           {rows.map((w) => (
             <div key={w.id} className="py-stack-sm flex items-center justify-between gap-3">
               <div className="min-w-0">
@@ -119,17 +128,17 @@ function StaffModal({
                   {w.status === 'Passive'
                     ? 'Passive'
                     : w.assigned
-                      ? 'Assigned to this event'
+                      ? t('admin.events.assignedToThis')
                       : w.busyElsewhere
-                        ? 'Busy — assigned elsewhere that day'
+                        ? t('admin.events.busyElsewhere')
                         : w.markedUnavailable
-                          ? 'Marked unavailable that day'
-                          : 'Available'}
+                          ? t('admin.events.markedUnavailable')
+                          : t('admin.events.available')}
                 </p>
               </div>
               {w.assigned ? (
                 <button type="button" onClick={() => onUnassign(w.id)} className={`${ADMIN_BUTTON_GHOST} shrink-0`}>
-                  Unassign
+                  {t('admin.events.unassign')}
                 </button>
               ) : (
                 <button
@@ -137,9 +146,9 @@ function StaffModal({
                   disabled={!w.available || atCapacity}
                   onClick={() => onAssign(w.id)}
                   className={`${ADMIN_BUTTON_PRIMARY} shrink-0`}
-                  title={atCapacity ? 'Worker limit already reached' : !w.available ? 'Not available that day' : undefined}
+                  title={atCapacity ? t('admin.events.limitReached') : !w.available ? t('admin.events.notAvailableThatDay') : undefined}
                 >
-                  Assign
+                  {t('admin.events.assign')}
                 </button>
               )}
             </div>
@@ -151,6 +160,7 @@ function StaffModal({
 }
 
 function AdminEvents() {
+  const { t } = useTranslation()
   const [events, setEvents] = useState<AdminEventRow[]>([])
   const [workers, setWorkers] = useState<WorkerOption[]>([])
   const [loading, setLoading] = useState(true)
@@ -274,8 +284,8 @@ function AdminEvents() {
     const totalAttendees = events.reduce((sum, event) => sum + event.attendees, 0)
     const pendingCount = events.filter((event) => event.published && !event.approved).length
     return [
-      { label: 'Total Events', value: `${events.length}`, icon: 'event', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
-      { label: 'Total Attendees', value: formatAttendees(totalAttendees), icon: 'group', iconBg: 'bg-primary/10', iconColor: 'text-primary' },
+      { label: t('admin.events.totalEvents'), value: `${events.length}`, icon: 'event', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
+      { label: t('admin.events.totalAttendees'), value: formatAttendees(totalAttendees), icon: 'group', iconBg: 'bg-primary/10', iconColor: 'text-primary' },
       { label: 'Pending Approval', value: `${pendingCount}`, icon: 'hourglass_top', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
       {
         label: 'Live',
@@ -300,13 +310,13 @@ function AdminEvents() {
 
   return (
     <>
-      <PageHeader title="Events" subtitle="Approve organizer submissions and moderate published events.">
+      <PageHeader title={t('admin.events.title')} subtitle={t('admin.events.subtitle')}>
         <Link
           to="/events"
           className="px-4 py-2 bg-white border border-outline-variant rounded-lg font-label-md text-label-md text-on-surface hover:bg-surface-variant transition-colors flex items-center gap-2 shadow-sm"
         >
           <span className="material-symbols-outlined text-[20px]">open_in_new</span>
-          Public view
+          {t('admin.events.publicView')}
         </Link>
       </PageHeader>
 
@@ -324,7 +334,7 @@ function AdminEvents() {
           <div className="flex flex-wrap items-center gap-2">
             <input
               className={`${ADMIN_INPUT} w-48`}
-              placeholder="Search title or organizer"
+              placeholder={t('admin.events.searchPlaceholder')}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
@@ -335,7 +345,7 @@ function AdminEvents() {
             >
               {CATEGORY_FILTERS.map((option) => (
                 <option key={option} value={option}>
-                  {option === 'All' ? 'All categories' : option}
+                  {option === 'All' ? t('admin.events.allCategories') : option}
                 </option>
               ))}
             </select>
@@ -349,14 +359,14 @@ function AdminEvents() {
             <table className="w-full min-w-[960px] text-left">
               <thead className="bg-surface-container-low border-b border-outline-variant">
                 <tr className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
-                  <th className="px-stack-md py-3">Event</th>
-                  <th className="px-stack-md py-3">Organizer</th>
-                  <th className="px-stack-md py-3">Date</th>
-                  <th className="px-stack-md py-3">Capacity</th>
-                  <th className="px-stack-md py-3">Staff</th>
-                  <th className="px-stack-md py-3">Price</th>
-                  <th className="px-stack-md py-3">Status</th>
-                  <th className="px-stack-md py-3 text-right">Actions</th>
+                  <th className="px-stack-md py-3">{t('admin.events.event')}</th>
+                  <th className="px-stack-md py-3">{t('admin.organizer')}</th>
+                  <th className="px-stack-md py-3">{t('admin.date')}</th>
+                  <th className="px-stack-md py-3">{t('admin.events.capacity')}</th>
+                  <th className="px-stack-md py-3">{t('admin.events.staff')}</th>
+                  <th className="px-stack-md py-3">{t('admin.events.price')}</th>
+                  <th className="px-stack-md py-3">{t('admin.status')}</th>
+                  <th className="px-stack-md py-3 text-right">{t('admin.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
@@ -409,12 +419,12 @@ function AdminEvents() {
                         {formatPrice(event.price)}
                       </td>
                       <td className="px-stack-md py-3">
-                        <StatusBadge label={status} tone={STATUS_TONE[status]} />
+                        <StatusBadge label={t(STATUS_LABEL_KEY[status])} tone={STATUS_TONE[status]} />
                       </td>
                       <td className="px-stack-md py-3">
                         <div className="flex justify-end gap-2 flex-wrap">
                           <Link to={`/events/${event.id}`} className={ADMIN_BUTTON_GHOST}>
-                            View
+                            {t('admin.view')}
                           </Link>
                           <button
                             type="button"
@@ -424,16 +434,16 @@ function AdminEvents() {
                             }}
                             className={ADMIN_BUTTON_GHOST}
                           >
-                            Staff
+                            {t('admin.events.staff')}
                           </button>
                           {status === 'Pending Approval' && (
                             <button type="button" onClick={() => approveEvent(event)} className={ADMIN_BUTTON_PRIMARY}>
-                              Approve
+                              {t('admin.approve')}
                             </button>
                           )}
                           {(status === 'Live' || status === 'Full') && (
                             <button type="button" onClick={() => unpublishEvent(event.id)} className={ADMIN_BUTTON_GHOST}>
-                              Unpublish
+                              {t('admin.events.unpublish')}
                             </button>
                           )}
                         </div>

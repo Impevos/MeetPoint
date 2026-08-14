@@ -1,18 +1,20 @@
+import { useTranslation } from 'react-i18next'
 import { PageHeader, PageShell } from './PageShell'
 
 function AboutUs() {
+  const { t } = useTranslation()
   return (
     <PageShell>
       <PageHeader
-        eyebrow="About MeetPoint"
+        eyebrow={t('pages.about.eyebrow')}
         title={
           <>
-            Discover more.
+            {t('pages.about.titleLead')}
             <br />
-            <span className="text-violet-500">Experience more.</span>
+            <span className="text-violet-500">{t('pages.about.titleHighlight')}</span>
           </>
         }
-        intro="MeetPoint is an event discovery platform that brings people and experiences together in one place. We make it easier to find events that match your interests and discover something new."
+        intro={t('pages.about.intro')}
       />
 
       {/* CARDS */}
@@ -57,13 +59,11 @@ function AboutUs() {
           </div>
 
           <h2 className="text-xl font-bold text-slate-900">
-            What We Do?
+            {t('pages.about.whatTitle')}
           </h2>
 
           <p className="mt-3 text-sm leading-6 text-slate-500">
-            MeetPoint helps you discover events, explore different
-            categories, join experiences, and find opportunities to
-            connect with people who share your interests.
+            {t('pages.about.whatBody')}
           </p>
         </section>
 
@@ -106,13 +106,11 @@ function AboutUs() {
           </div>
 
           <h2 className="text-xl font-bold text-slate-900">
-            Why MeetPoint?
+            {t('pages.about.whyTitle')}
           </h2>
 
           <p className="mt-3 text-sm leading-6 text-slate-500">
-            Finding the right event shouldn't be complicated. MeetPoint
-            brings events and people together to make discovering new
-            experiences simpler, easier, and more enjoyable.
+            {t('pages.about.whyBody')}
           </p>
         </section>
 
@@ -130,14 +128,11 @@ function AboutUs() {
 
           <div>
             <h2 className="text-2xl font-bold text-slate-900">
-              Our Vision
+              {t('pages.about.visionTitle')}
             </h2>
 
             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500">
-              We believe every event can be the beginning of a new
-              experience, connection, or idea. Our vision is to bring
-              people, communities, and meaningful events together in
-              one place.
+              {t('pages.about.visionBody')}
             </p>
           </div>
 

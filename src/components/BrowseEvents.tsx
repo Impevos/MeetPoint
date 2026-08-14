@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -20,55 +21,55 @@ type SortOption = 'popular' | 'date' | 'price'
 
 const PRICE_OPTIONS: {
   value: PriceFilter
-  label: string
+  labelKey: string
 }[] = [
   {
     value: 'all',
-    label: 'Any price',
+    labelKey: 'events.browse.anyPrice',
   },
   {
     value: 'free',
-    label: 'Free',
+    labelKey: 'events.browse.free',
   },
   {
     value: 'paid',
-    label: 'Paid',
+    labelKey: 'events.browse.paid',
   },
 ]
 
 const DATE_OPTIONS: {
   value: DateFilter
-  label: string
+  labelKey: string
 }[] = [
   {
     value: 'any',
-    label: 'Any date',
+    labelKey: 'events.browse.anyDate',
   },
   {
     value: 'week',
-    label: 'Next 7 days',
+    labelKey: 'events.browse.next7',
   },
   {
     value: 'month',
-    label: 'Next 30 days',
+    labelKey: 'events.browse.next30',
   },
 ]
 
 const SORT_OPTIONS: {
   value: SortOption
-  label: string
+  labelKey: string
 }[] = [
   {
     value: 'popular',
-    label: 'Most popular',
+    labelKey: 'events.browse.mostPopular',
   },
   {
     value: 'date',
-    label: 'Soonest',
+    labelKey: 'events.browse.soonest',
   },
   {
     value: 'price',
-    label: 'Lowest price',
+    labelKey: 'events.browse.lowestPrice',
   },
 ]
 
@@ -142,6 +143,7 @@ function FilterSection({
 }
 
 function BrowseEvents() {
+  const { t } = useTranslation()
   // =========================================================
   // URL PARAMS
   // =========================================================
@@ -547,7 +549,7 @@ function BrowseEvents() {
                   text-on-surface
                 "
               >
-                Browse Events
+                {t('events.browse.title')}
               </motion.h1>
 
               <motion.p
@@ -569,10 +571,7 @@ function BrowseEvents() {
                   text-on-surface-variant
                 "
               >
-                Explore what's happening —
-                filter by category, date, and
-                location to find your next
-                experience.
+                {t('events.browse.subtitle')}
               </motion.p>
             </div>
 
@@ -651,7 +650,7 @@ function BrowseEvents() {
                     font-body-md
                     h-full
                   "
-                  placeholder="Search events by name..."
+                  placeholder={t('events.browse.searchPlaceholder')}
                   type="text"
                   value={search}
                   onChange={(event) =>
@@ -707,7 +706,7 @@ function BrowseEvents() {
                     font-body-md
                     h-full
                   "
-                  placeholder="Location"
+                  placeholder={t('events.browse.locationPlaceholder')}
                   type="text"
                   value={location}
                   onChange={(event) =>
@@ -858,7 +857,7 @@ function BrowseEvents() {
                       text-on-surface
                     "
                   >
-                    Filters
+                    {t('events.browse.filters')}
                   </span>
                 </motion.div>
 
@@ -891,7 +890,7 @@ function BrowseEvents() {
                       hover:text-violet-800
                     "
                   >
-                    Clear all
+                    {t('events.browse.clearAll')}
                   </motion.button>
                 )}
               </div>
@@ -900,7 +899,7 @@ function BrowseEvents() {
                   CATEGORY
               ================================================= */}
 
-              <FilterSection title="Category">
+              <FilterSection title={t('events.browse.category')}>
                 {EVENT_CATEGORIES.map(
                   (
                     category,
@@ -991,7 +990,7 @@ function BrowseEvents() {
                         </span>
 
                         <span>
-                          {category}
+                          {t(`events.categories.${category}`)}
                         </span>
                       </motion.label>
                     )
@@ -1003,7 +1002,7 @@ function BrowseEvents() {
                   PRICE
               ================================================= */}
 
-              <FilterSection title="Price">
+              <FilterSection title={t('events.browse.price')}>
                 {PRICE_OPTIONS.map(
                   (
                     option,
@@ -1090,7 +1089,7 @@ function BrowseEvents() {
                         </span>
 
                         <span>
-                          {option.label}
+                          {t(option.labelKey)}
                         </span>
                       </motion.label>
                     )
@@ -1102,7 +1101,7 @@ function BrowseEvents() {
                   DATE
               ================================================= */}
 
-              <FilterSection title="Date">
+              <FilterSection title={t('events.browse.date')}>
                 {DATE_OPTIONS.map(
                   (
                     option,
@@ -1193,7 +1192,7 @@ function BrowseEvents() {
                         </span>
 
                         <span>
-                          {option.label}
+                          {t(option.labelKey)}
                         </span>
                       </motion.label>
                     )
@@ -1253,7 +1252,7 @@ function BrowseEvents() {
                         text-on-surface
                       "
                     >
-                      Popular right now
+                      {t('events.browse.popularTitle')}
                     </h2>
 
                     <p
@@ -1264,8 +1263,7 @@ function BrowseEvents() {
                         mt-1
                       "
                     >
-                      The events most people
-                      are booking this week.
+                      {t('events.browse.popularSubtitle')}
                     </p>
                   </div>
 
@@ -1284,7 +1282,7 @@ function BrowseEvents() {
                       trending_up
                     </span>
 
-                    Trending
+                    {t('events.browse.trending')}
                   </span>
                 </div>
 
@@ -1334,7 +1332,7 @@ function BrowseEvents() {
                       text-on-surface
                     "
                   >
-                    All events
+                    {t('events.browse.allEvents')}
                   </h2>
 
                   <p
@@ -1364,7 +1362,7 @@ function BrowseEvents() {
                     text-on-surface-variant
                   "
                 >
-                  Sort by
+                  {t('events.browse.sortBy')}
 
                   <select
                     value={sort}
@@ -1400,7 +1398,7 @@ function BrowseEvents() {
                           }
                         >
                           {
-                            option.label
+                            t(option.labelKey)
                           }
                         </option>
                       ),
@@ -1464,8 +1462,7 @@ function BrowseEvents() {
                       text-on-surface
                     "
                   >
-                    No events match your
-                    filters
+                    {t('events.browse.emptyTitle')}
                   </h3>
 
                   <p
@@ -1476,10 +1473,7 @@ function BrowseEvents() {
                       max-w-sm
                     "
                   >
-                    Try widening your search
-                    — remove a category or
-                    switch the date range
-                    back to any date.
+                    {t('events.browse.emptySubtitle')}
                   </p>
 
                   <button
@@ -1500,7 +1494,7 @@ function BrowseEvents() {
                       transition-all
                     "
                   >
-                    Clear all filters
+                    {t('events.browse.clearFilters')}
                   </button>
                 </div>
               )}

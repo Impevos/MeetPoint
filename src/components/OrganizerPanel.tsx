@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
@@ -74,11 +75,11 @@ type PriceKey = 'priceFree' | 'priceDefault' | 'priceVip' | 'priceVipPlus'
 type EnabledKey = 'enabledFree' | 'enabledDefault' | 'enabledVip' | 'enabledVipPlus'
 
 /** Ties each price form field to the ticket_tiers row it maps to (id stays 'student' in the DB — see 0007 migration). */
-const PRICE_TIER_FIELDS: { tierId: string; priceKey: PriceKey; enabledKey: EnabledKey; label: string }[] = [
-  { tierId: 'free', priceKey: 'priceFree', enabledKey: 'enabledFree', label: 'Free' },
-  { tierId: 'student', priceKey: 'priceDefault', enabledKey: 'enabledDefault', label: 'Default' },
-  { tierId: 'vip', priceKey: 'priceVip', enabledKey: 'enabledVip', label: 'VIP' },
-  { tierId: 'vip-plus', priceKey: 'priceVipPlus', enabledKey: 'enabledVipPlus', label: 'VIP+' },
+const PRICE_TIER_FIELDS: { tierId: string; priceKey: PriceKey; enabledKey: EnabledKey; labelKey: string }[] = [
+  { tierId: 'free', priceKey: 'priceFree', enabledKey: 'enabledFree', labelKey: 'organizerPanel.tierFree' },
+  { tierId: 'student', priceKey: 'priceDefault', enabledKey: 'enabledDefault', labelKey: 'organizerPanel.tierDefault' },
+  { tierId: 'vip', priceKey: 'priceVip', enabledKey: 'enabledVip', labelKey: 'organizerPanel.tierVip' },
+  { tierId: 'vip-plus', priceKey: 'priceVipPlus', enabledKey: 'enabledVipPlus', labelKey: 'organizerPanel.tierVipPlus' },
 ]
 
 const EMPTY_FORM: EventForm = {
@@ -127,6 +128,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function SignInPrompt() {
+  const { t } = useTranslation()
   return (
     <div className="min-h-screen flex flex-col bg-surface">
       <TopNavBar />
@@ -134,10 +136,10 @@ function SignInPrompt() {
         <div>
           <span className="material-symbols-outlined text-[40px] text-outline">storefront</span>
           <p className="mt-4 font-body-md text-body-md text-on-surface-variant">
-            Sign in with your organizer account to manage events.
+            {t('organizerPanel.signInPrompt')}
           </p>
           <Link to="/login" className={`${ADMIN_BUTTON_PRIMARY} inline-flex mt-6`}>
-            Log in
+            {t('organizerPanel.logIn')}
           </Link>
         </div>
       </main>
@@ -155,15 +157,17 @@ function LoadingScreen({ label }: { label: string }) {
 }
 
 function OrganizerPanel() {
+  const { t } = useTranslation()
   const { session, loading } = useAuth()
 
-  if (loading) return <LoadingScreen label="Loading…" />
+  if (loading) return <LoadingScreen label={t('events.payment.loading')} />
   if (!session) return <SignInPrompt />
 
   return <OrganizerPanelContent userId={session.user.id} />
 }
 
 function OrganizerPanelContent({ userId }: { userId: string }) {
+  const { t } = useTranslation()
   const [organizer, setOrganizer] = useState<OrganizerRow | null | undefined>(undefined)
   const [events, setEvents] = useState<OrganizerEvent[]>([])
   const [eventsLoading, setEventsLoading] = useState(true)
@@ -219,8 +223,8 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
     setFormError('')
 
     const tierPrices = await fetchTierPricesForEvent({ id: event.id, price: event.price })
-    const priceFor = (tierId: string) => String(tierPrices.find((t) => t.id === tierId)?.price ?? 0)
-    const enabledFor = (tierId: string) => tierPrices.some((t) => t.id === tierId)
+    const priceFor = (tierId: string) => String(tierPrices.find((tier) => tier.id === tierId)?.price ?? 0)
+    const enabledFor = (tierId: string) => tierPrices.some((tier) => tier.id === tierId)
 
     setForm({
       title: event.title,
@@ -262,19 +266,19 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
       !form.location.trim() ||
       !form.venue.trim()
     ) {
-      setFormError('Please fill in all required fields.')
+      setFormError(t('organizerPanel.errRequired'))
       return
     }
 
     const capacity = Number(form.capacity)
     if (!Number.isFinite(capacity) || capacity < 1) {
-      setFormError('Capacity must be at least 1.')
+      setFormError(t('organizerPanel.errCapacity'))
       return
     }
 
     const workerLimit = Number(form.workerLimit)
     if (!Number.isFinite(workerLimit) || workerLimit < 0 || !Number.isInteger(workerLimit)) {
-      setFormError('Door staff needed must be a non-negative whole number.')
+      setFormError(t('organizerPanel.errDoorStaff'))
       return
     }
 
@@ -282,7 +286,7 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
     const disabledFields = PRICE_TIER_FIELDS.filter((field) => !form[field.enabledKey])
 
     if (enabledFields.length === 0) {
-      setFormError('Offer at least one ticket type.')
+      setFormError(t('organizerPanel.errTicketType'))
       return
     }
 
@@ -290,7 +294,7 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
     for (const field of enabledFields) {
       const value = Number(form[field.priceKey])
       if (!Number.isFinite(value) || value < 0) {
-        setFormError(`${field.label} price must be a non-negative number.`)
+        setFormError(t('organizerPanel.errTierPrice', { tier: t(field.labelKey) }))
         return
       }
       tierPrices[field.tierId] = value
@@ -399,7 +403,7 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
     if (organizer) loadEvents(organizer.id)
   }
 
-  if (organizer === undefined) return <LoadingScreen label="Loading organizer panel…" />
+  if (organizer === undefined) return <LoadingScreen label={t('organizerPanel.loading')} />
 
   if (!organizer) {
     return (
@@ -408,13 +412,12 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
         <main className="flex-1 flex items-center justify-center px-6 py-20 text-center">
           <div className="max-w-md">
             <span className="material-symbols-outlined text-[40px] text-outline">storefront</span>
-            <h1 className="mt-4 font-headline-md text-headline-md text-on-surface">No organizer account here</h1>
+            <h1 className="mt-4 font-headline-md text-headline-md text-on-surface">{t('organizerPanel.noAccountTitle')}</h1>
             <p className="mt-2 font-body-md text-body-md text-on-surface-variant">
-              The account you're signed in with isn't registered as an organizer. If you have a separate organizer
-              account, log out and sign back in with that one — or apply below to turn this account into one.
+              {t('organizerPanel.noAccountBody')}
             </p>
             <Link to="/organizer-onboarding" className={`${ADMIN_BUTTON_PRIMARY} inline-flex mt-6`}>
-              Register as organizer
+              {t('organizerPanel.registerAsOrganizer')}
             </Link>
           </div>
         </main>
@@ -424,23 +427,23 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
   }
 
   const stats: StatCard[] = [
-    { label: 'Total Events', value: String(events.length), icon: 'event', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
+    { label: t('organizerPanel.totalEvents'), value: String(events.length), icon: 'event', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
     {
-      label: 'Live',
+      label: t('organizerPanel.live'),
       value: String(events.filter((e) => e.published && e.approved).length),
       icon: 'visibility',
       iconBg: 'bg-emerald-100',
       iconColor: 'text-emerald-700',
     },
     {
-      label: 'Pending Approval',
+      label: t('organizerPanel.pendingApproval'),
       value: String(events.filter((e) => e.published && !e.approved).length),
       icon: 'hourglass_top',
       iconBg: 'bg-tertiary-container/10',
       iconColor: 'text-tertiary',
     },
     {
-      label: 'Total Attendees',
+      label: t('organizerPanel.totalAttendees'),
       value: String(events.reduce((sum, e) => sum + e.attendees, 0)),
       icon: 'group',
       iconBg: 'bg-primary/10',
@@ -459,7 +462,7 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
               <h1 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">{organizer.name}</h1>
               <p className="font-body-md text-body-md text-on-surface-variant mt-1">
                 {organizer.approved
-                  ? 'Approved organizer'
+                  ? t('organizerPanel.approvedOrganizer')
                   : "Pending admin approval — you can draft events now, but can't publish until approved."}
               </p>
             </div>
@@ -467,11 +470,11 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
               type="button"
               onClick={openCreateForm}
               disabled={!organizer.approved}
-              title={organizer.approved ? undefined : 'Wait for admin approval before creating events'}
+              title={organizer.approved ? undefined : t('organizerPanel.waitForApproval')}
               className={`${ADMIN_BUTTON_PRIMARY} disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               <span className="material-symbols-outlined text-[18px] align-middle mr-1">add</span>
-              Create event
+              {t('organizerPanel.createEvent')}
             </button>
           </header>
 
@@ -483,12 +486,12 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
 
           {actionError && <p className="font-body-sm text-body-sm text-error">{actionError}</p>}
 
-          <Panel title="Your Events">
+          <Panel title={t('organizerPanel.yourEvents')}>
             {eventsLoading ? (
-              <div className="p-stack-lg text-center font-body-md text-body-md text-on-surface-variant">Loading events…</div>
+              <div className="p-stack-lg text-center font-body-md text-body-md text-on-surface-variant">{t('organizerPanel.loadingEvents')}</div>
             ) : events.length === 0 ? (
               <div className="p-stack-lg text-center font-body-md text-body-md text-on-surface-variant">
-                You haven't created any events yet.
+                {t('organizerPanel.noEvents')}
               </div>
             ) : (
               <div className="divide-y divide-outline-variant">
@@ -512,17 +515,17 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       {!event.published ? (
-                        <StatusBadge label="Draft" tone="neutral" />
+                        <StatusBadge label={t('organizerPanel.draft')} tone="neutral" />
                       ) : event.approved ? (
-                        <StatusBadge label="Live" tone="success" />
+                        <StatusBadge label={t('organizerPanel.live')} tone="success" />
                       ) : (
-                        <StatusBadge label="Pending Approval" tone="warning" />
+                        <StatusBadge label={t('organizerPanel.pendingApproval')} tone="warning" />
                       )}
                       <button type="button" onClick={() => togglePublished(event)} className={ADMIN_BUTTON_GHOST}>
-                        {event.published ? 'Withdraw' : 'Submit for approval'}
+                        {event.published ? t('organizerPanel.withdraw') : t('organizerPanel.submitForApproval')}
                       </button>
                       <button type="button" onClick={() => openEditForm(event)} className={ADMIN_BUTTON_GHOST}>
-                        Edit
+                        {t('organizerPanel.edit')}
                       </button>
                     </div>
                   </div>
@@ -543,19 +546,19 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="font-headline-md text-headline-md text-on-surface mb-4">
-              {editingId ? 'Edit event' : 'Create event'}
+              {editingId ? t('organizerPanel.editEvent') : t('organizerPanel.createEvent')}
             </h2>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Title *">
+                <Field label={t('organizerPanel.title')}>
                   <input
                     className={`${ADMIN_INPUT} w-full`}
                     value={form.title}
                     onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
                   />
                 </Field>
-                <Field label="Category *">
+                <Field label={t('organizerPanel.category')}>
                   <select
                     className={`${ADMIN_INPUT} w-full`}
                     value={form.category}
@@ -570,7 +573,7 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
                 </Field>
               </div>
 
-              <Field label="Description *">
+              <Field label={t('organizerPanel.description')}>
                 <textarea
                   rows={3}
                   className={`${ADMIN_TEXTAREA} w-full`}
@@ -579,7 +582,7 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
                 />
               </Field>
 
-              <Field label="Event image *">
+              <Field label={t('organizerPanel.image')}>
                 <div className="flex items-start gap-4">
                   {form.image && (
                     <img
@@ -601,29 +604,29 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
                       className="block w-full font-body-sm text-body-sm text-on-surface-variant file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border file:border-outline-variant file:bg-white file:font-label-sm file:text-label-sm file:cursor-pointer"
                     />
                     {uploadingImage && (
-                      <p className="font-body-sm text-body-sm text-on-surface-variant">Uploading…</p>
+                      <p className="font-body-sm text-body-sm text-on-surface-variant">{t('organizerPanel.uploading')}</p>
                     )}
                     {imageUploadError && <p className="font-body-sm text-body-sm text-error">{imageUploadError}</p>}
                     <input
                       className={`${ADMIN_INPUT} w-full`}
                       value={form.image}
                       onChange={(e) => setForm((f) => ({ ...f, image: e.target.value }))}
-                      placeholder="…or paste an image URL"
+                      placeholder={t('organizerPanel.imageUrlPlaceholder')}
                     />
                   </div>
                 </div>
               </Field>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Date label *">
+                <Field label={t('organizerPanel.dateLabel')}>
                   <input
                     className={`${ADMIN_INPUT} w-full`}
                     value={form.dateLabel}
                     onChange={(e) => setForm((f) => ({ ...f, dateLabel: e.target.value }))}
-                    placeholder="Aug 3-5"
+                    placeholder={t('organizerPanel.dateLabelPlaceholder')}
                   />
                 </Field>
-                <Field label="Start date *">
+                <Field label={t('organizerPanel.startDate')}>
                   <input
                     type="date"
                     className={`${ADMIN_INPUT} w-full`}
@@ -633,36 +636,36 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
                 </Field>
               </div>
 
-              <Field label="Time label *">
+              <Field label={t('organizerPanel.timeLabel')}>
                 <input
                   className={`${ADMIN_INPUT} w-full`}
                   value={form.timeLabel}
                   onChange={(e) => setForm((f) => ({ ...f, timeLabel: e.target.value }))}
-                  placeholder="9:00 AM - 6:00 PM PST"
+                  placeholder={t('organizerPanel.timeLabelPlaceholder')}
                 />
               </Field>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Location *">
+                <Field label={t('organizerPanel.location')}>
                   <input
                     className={`${ADMIN_INPUT} w-full`}
                     value={form.location}
                     onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
-                    placeholder="San Francisco, CA"
+                    placeholder={t('organizerPanel.locationPlaceholder')}
                   />
                 </Field>
-                <Field label="Venue *">
+                <Field label={t('organizerPanel.venue')}>
                   <input
                     className={`${ADMIN_INPUT} w-full`}
                     value={form.venue}
                     onChange={(e) => setForm((f) => ({ ...f, venue: e.target.value }))}
-                    placeholder="Moscone Center"
+                    placeholder={t('organizerPanel.venuePlaceholder')}
                   />
                 </Field>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-md">
-                <Field label="Capacity *">
+                <Field label={t('organizerPanel.capacity')}>
                   <input
                     type="number"
                     min="1"
@@ -671,7 +674,7 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
                     onChange={(e) => setForm((f) => ({ ...f, capacity: e.target.value }))}
                   />
                 </Field>
-                <Field label="Door staff needed">
+                <Field label={t('organizerPanel.doorStaff')}>
                   <input
                     type="number"
                     min="0"
@@ -683,13 +686,12 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
                 </Field>
               </div>
               <p className="-mt-2 font-body-sm text-body-sm text-on-surface-variant">
-                How many check-in staff this event needs. Set 0 if you don't need dedicated door staff — the admin
-                will assign staff before approving.
+                {t('organizerPanel.doorStaffHint')}
               </p>
 
               <div>
                 <span className="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">
-                  Ticket types — uncheck any you don't want to offer
+                  {t('organizerPanel.ticketTypes')}
                 </span>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {PRICE_TIER_FIELDS.map((field) => {
@@ -702,7 +704,7 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
                             checked={enabled}
                             onChange={(e) => setForm((f) => ({ ...f, [field.enabledKey]: e.target.checked }))}
                           />
-                          <span className="font-label-sm text-label-sm text-on-surface-variant">{field.label}</span>
+                          <span className="font-label-sm text-label-sm text-on-surface-variant">{t(field.labelKey)}</span>
                         </label>
                         <input
                           type="number"
@@ -718,16 +720,16 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
                 </div>
               </div>
 
-              <Field label="Highlight badge">
+              <Field label={t('organizerPanel.highlight')}>
                 <input
                   className={`${ADMIN_INPUT} w-full`}
                   value={form.highlight}
                   onChange={(e) => setForm((f) => ({ ...f, highlight: e.target.value }))}
-                  placeholder="Tomorrow"
+                  placeholder={t('organizerPanel.highlightPlaceholder')}
                 />
               </Field>
 
-              <Field label="Message to attendees">
+              <Field label={t('organizerPanel.attendeeMessage')}>
                 <textarea
                   rows={2}
                   className={`${ADMIN_TEXTAREA} w-full`}
@@ -740,10 +742,10 @@ function OrganizerPanelContent({ userId }: { userId: string }) {
 
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setFormOpen(false)} className={ADMIN_BUTTON_GHOST}>
-                  Cancel
+                  {t('organizerPanel.cancel')}
                 </button>
                 <button type="submit" disabled={saving} className={ADMIN_BUTTON_PRIMARY}>
-                  {saving ? 'Saving…' : editingId ? 'Save changes' : 'Create event'}
+                  {saving ? 'Saving…' : editingId ? t('organizerPanel.saveChanges') : t('organizerPanel.createEvent')}
                 </button>
               </div>
             </form>

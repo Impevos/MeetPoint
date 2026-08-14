@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import { BrowserQRCodeReader, type IScannerControls } from '@zxing/browser'
 
 function QrScanner({ active, onDecode }: { active: boolean; onDecode: (text: string) => void }) {
+  const { t } = useTranslation()
   const videoRef = useRef<HTMLVideoElement>(null)
   const controlsRef = useRef<IScannerControls | null>(null)
   const onDecodeRef = useRef(onDecode)
@@ -30,7 +32,7 @@ function QrScanner({ active, onDecode }: { active: boolean; onDecode: (text: str
         }
       })
       .catch(() => {
-        if (!cancelled) setError('Camera access denied or unavailable.')
+        if (!cancelled) setError(t('misc.cameraDenied'))
       })
 
     return () => {

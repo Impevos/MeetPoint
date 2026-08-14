@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useNavigate } from "react-router-dom";
 import { LogoMark } from "./Logo";
 
 export default function SignUp() {
+  const { t } = useTranslation()
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -32,7 +34,7 @@ export default function SignUp() {
     }
 
     if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
+      setError(t('auth.signUp.passwordHint'));
       return;
     }
 
@@ -69,7 +71,7 @@ export default function SignUp() {
 
         <img
           src="https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1400&q=85"
-          alt="Event atmosphere"
+          alt={t('auth.signUp.heroImageAlt')}
           className="
             absolute
             inset-0
@@ -118,7 +120,7 @@ export default function SignUp() {
                 text-white/80
               "
             >
-              JOIN · DISCOVER · EXPERIENCE
+              {t('auth.signUp.heroKicker')}
             </span>
 
             <h1
@@ -131,7 +133,7 @@ export default function SignUp() {
                 xl:text-5xl
               "
             >
-              Your next
+              {t('auth.signUp.heroTitleLead')}
               <br />
 
               <span className="text-violet-200">
@@ -140,7 +142,7 @@ export default function SignUp() {
 
               <br />
 
-              starts here.
+              {t('auth.signUp.heroTitleHighlight')}
             </h1>
 
             <p
@@ -152,9 +154,7 @@ export default function SignUp() {
                 text-white/80
               "
             >
-              Create your account and discover events,
-              communities, and experiences that match
-              what you love.
+              {t('auth.signUp.heroSubtitle')}
             </p>
           </div>
         </div>
@@ -211,7 +211,7 @@ export default function SignUp() {
                 arrow_back
               </span>
 
-              Back to Home
+              {t('auth.backToHome')}
             </button>
           </div>
 
@@ -245,7 +245,7 @@ export default function SignUp() {
                 text-violet-600
               "
             >
-              MeetPoint
+              {t('auth.brand')}
             </span>
           </div>
 
@@ -265,7 +265,7 @@ export default function SignUp() {
                 text-violet-600
               "
             >
-              GET STARTED
+              {t('auth.signUp.kicker')}
             </span>
 
             <h2
@@ -276,7 +276,7 @@ export default function SignUp() {
                 text-slate-900
               "
             >
-              Create your account
+              {t('auth.signUp.title')}
             </h2>
 
             <p
@@ -287,8 +287,7 @@ export default function SignUp() {
                 text-slate-500
               "
             >
-              Join MeetPoint and start discovering
-              experiences made for you.
+              {t('auth.signUp.subtitle')}
             </p>
           </div>
 
@@ -316,14 +315,14 @@ export default function SignUp() {
                   text-slate-900
                 "
               >
-                Email
+                {t('auth.emailLabel')}
               </label>
 
               <input
                 id="email"
                 type="email"
                 autoComplete="email"
-                placeholder="info@gmail.com"
+                placeholder={t('auth.emailPlaceholder')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="
@@ -360,7 +359,7 @@ export default function SignUp() {
                   text-slate-900
                 "
               >
-                Password
+                {t('auth.passwordLabel')}
               </label>
 
               <div className="relative">
@@ -368,7 +367,7 @@ export default function SignUp() {
                   id="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
-                  placeholder="••••••••"
+                  placeholder={t('auth.passwordPlaceholder')}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="
@@ -399,8 +398,8 @@ export default function SignUp() {
                   }
                   aria-label={
                     showPassword
-                      ? "Hide password"
-                      : "Show password"
+                      ? t('auth.hidePassword')
+                      : t('auth.showPassword')
                   }
                   className="
                     absolute
@@ -429,7 +428,7 @@ export default function SignUp() {
               </div>
 
               <p className="mt-2 text-xs text-slate-400">
-                Password must be at least 6 characters.
+                {t('auth.signUp.passwordHint')}
               </p>
             </div>
 
@@ -554,11 +553,11 @@ export default function SignUp() {
                     progress_activity
                   </span>
 
-                  Please wait...
+                  {t('auth.pleaseWait')}
                 </>
               ) : (
                 <>
-                  Create Account
+                  {t('auth.signUp.submit')}
 
                   <span
                     className="
@@ -630,7 +629,7 @@ export default function SignUp() {
                 hover:shadow-sm
               "
             >
-              Register as Organizer
+              {t('auth.signUp.registerAsOrganizer')}
 
               <span
                 className="
@@ -652,7 +651,7 @@ export default function SignUp() {
 
           <div className="mt-8 text-center">
             <p className="text-sm text-slate-500">
-              Already have an account?
+              {t('auth.signUp.haveAccount')}
             </p>
 
             <button
@@ -670,7 +669,7 @@ export default function SignUp() {
                 hover:text-violet-700
               "
             >
-              Login
+              {t('auth.signUp.login')}
 
               <span
                 className="
@@ -687,7 +686,7 @@ export default function SignUp() {
 
           <div className="mt-10 text-center lg:hidden">
             <p className="text-xs text-slate-400">
-              MeetPoint · Discover your next experience
+              {t('auth.footerTagline')}
             </p>
           </div>
         </div>

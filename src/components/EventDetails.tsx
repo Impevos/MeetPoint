@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -103,6 +104,7 @@ function QuickInfo({
 }
 
 function EventNotFound() {
+  const { t } = useTranslation()
   return (
     <div className="min-h-screen flex flex-col bg-[#f8f9ff]">
       <TopNavBar />
@@ -160,7 +162,7 @@ function EventNotFound() {
               text-slate-900
             "
           >
-            This event doesn't exist
+            {t('events.details.notFoundTitle')}
           </h1>
 
           <p
@@ -171,7 +173,7 @@ function EventNotFound() {
               text-slate-500
             "
           >
-            The link may be out of date, or the event was removed by its organizer.
+            {t('events.details.notFoundSubtitle')}
           </p>
 
           <Link
@@ -200,7 +202,7 @@ function EventNotFound() {
               arrow_back
             </span>
 
-            Browse all events
+            {t('events.details.browseAll')}
           </Link>
         </motion.div>
       </main>
@@ -211,6 +213,7 @@ function EventNotFound() {
 }
 
 function EventDetails() {
+  const { t } = useTranslation()
   const { eventId } = useParams()
   const navigate = useNavigate()
 
@@ -320,7 +323,7 @@ function EventDetails() {
     if (fallbackLoading) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-surface">
-          <p className="font-body-md text-body-md text-on-surface-variant">Loading…</p>
+          <p className="font-body-md text-body-md text-on-surface-variant">{t('events.payment.loading')}</p>
         </div>
       )
     }
@@ -422,7 +425,7 @@ function EventDetails() {
               arrow_back
             </span>
 
-            Back to events
+            {t('events.details.backToEvents')}
           </Link>
 
           <ShareButton
@@ -587,7 +590,7 @@ function EventDetails() {
                     shadow-lg
                   "
                 >
-                  {event.category}
+                  {t(`events.categories.${event.category}`)}
                 </span>
               </motion.div>
 
@@ -747,7 +750,7 @@ function EventDetails() {
                   text-violet-600
                 "
               >
-                About
+                {t('events.details.about')}
               </p>
 
               <h2
@@ -759,7 +762,7 @@ function EventDetails() {
                   md:text-3xl
                 "
               >
-                About this event
+                {t('events.details.aboutTitle')}
               </h2>
 
               <p
@@ -852,7 +855,7 @@ function EventDetails() {
                         text-slate-400
                       "
                     >
-                      Organized by
+                      {t('events.details.organizedBy')}
                     </p>
 
                     <h3
@@ -906,7 +909,7 @@ function EventDetails() {
                     mail
                   </span>
 
-                  Message
+                  {t('events.details.message')}
                 </button>
               </div>
 
@@ -931,7 +934,7 @@ function EventDetails() {
                     text-violet-600
                   "
                 >
-                  Message from the organizer
+                  {t('events.details.messageTitle')}
                 </p>
 
                 <p
@@ -975,7 +978,7 @@ function EventDetails() {
                   text-violet-600
                 "
               >
-                Location
+                {t('events.details.location')}
               </p>
 
               <h2
@@ -987,7 +990,7 @@ function EventDetails() {
                   mb-5
                 "
               >
-                Where it's happening
+                {t('events.details.locationTitle')}
               </h2>
 
               <div
@@ -1104,7 +1107,7 @@ function EventDetails() {
                       directions
                     </span>
 
-                    Get directions
+                    {t('events.details.getDirections')}
                   </a>
                 </div>
               </div>
@@ -1172,7 +1175,7 @@ function EventDetails() {
                         text-slate-400
                       "
                     >
-                      Admission
+                      {t('events.details.admission')}
                     </p>
 
                     <h3
@@ -1195,7 +1198,7 @@ function EventDetails() {
                         text-slate-400
                       "
                     >
-                      per person
+                      {t('events.details.perPerson')}
                     </span>
                   )}
                 </div>
@@ -1261,8 +1264,8 @@ function EventDetails() {
                   `}
                 >
                   {isFull
-                    ? 'Event full'
-                    : 'Join this event'}
+                    ? t('events.details.eventFull')
+                    : t('events.details.join')}
 
                   {!isFull && (
                     <motion.span
@@ -1286,8 +1289,8 @@ function EventDetails() {
                   "
                 >
                   {isFull
-                    ? 'Follow the organizer to hear about the next one.'
-                    : 'Free cancellation any time before the event starts.'}
+                    ? t('events.details.followOrganizer')
+                    : t('events.details.freeCancellation')}
                 </p>
               </div>
             </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from "react";
 import DiscoverModal from "./DiscoverModal";
 
@@ -6,6 +7,7 @@ type DiscoverMenuProps = {
 };
 
 export default function DiscoverMenu({ onOpen }: DiscoverMenuProps) {
+  const { t } = useTranslation()
 
   const [open, setOpen] = useState(false);
 
@@ -33,7 +35,7 @@ export default function DiscoverMenu({ onOpen }: DiscoverMenuProps) {
           transition-colors
         "
       >
-        Discover
+        {t('nav.discover')}
       </button>
 
 

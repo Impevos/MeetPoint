@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 
 type ShareButtonProps = {
@@ -49,6 +50,7 @@ export default function ShareButton({
   url,
   className = '',
 }: ShareButtonProps) {
+  const { t } = useTranslation()
   const [status, setStatus] = useState<Status>('idle')
   const resetTimer = useRef<number | undefined>(undefined)
 
@@ -87,10 +89,10 @@ export default function ShareButton({
 
   const label =
     status === 'copied'
-      ? 'Link copied'
+      ? t('events.share.copied')
       : status === 'error'
-        ? 'Could not copy'
-        : 'Share'
+        ? t('events.share.failed')
+        : t('events.share.share')
 
   const icon =
     status === 'copied'
@@ -103,7 +105,7 @@ export default function ShareButton({
     <button
       type="button"
       onClick={handleShare}
-      aria-label={`Share ${title}`}
+      aria-label={`${t('events.share.share')} ${title}`}
       className={`
         group
         inline-flex
@@ -143,8 +145,8 @@ export default function ShareButton({
 
       {/* Durum değişimi ekran okuyucuya da bildirilsin */}
       <span aria-live="polite" className="sr-only">
-        {status === 'copied' ? 'Link copied to clipboard' : ''}
-        {status === 'error' ? 'Could not copy the link' : ''}
+        {status === 'copied' ? t('events.share.copiedAria') : ''}
+        {status === 'error' ? t('events.share.failedAria') : ''}
       </span>
     </button>
   )
