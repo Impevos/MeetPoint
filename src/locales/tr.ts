@@ -571,6 +571,7 @@ export const tr = {
     category: 'Kategori *',
     description: 'Açıklama *',
     image: 'Etkinlik görseli *',
+    titleBeforeImage: 'Görsel yüklemeden önce etkinlik başlığını yaz — klasör adı ondan türetiliyor.',
     imageUrlPlaceholder: '…veya bir görsel bağlantısı yapıştır',
     dateLabel: 'Tarih etiketi *',
     dateLabelPlaceholder: '3-5 Ağu',

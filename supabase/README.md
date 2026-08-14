@@ -20,6 +20,7 @@ Uygulama bağlantısı (`src/lib/supabase.ts`, `VITE_SUPABASE_URL` /
 | `migrations/0012_become_worker.sql` | Kullanıcının kendi kendine worker olması — **0013 tarafından kapatıldı** |
 | `migrations/0013_worker_applications.sql` | Worker başvuru formu, admin onayı ve başvuruları açıp kapatan ayar |
 | `migrations/0014_checkin_scoping.sql` | Doğru görevli sayımı + biletin etkinliğine bağlı giriş kontrolü |
+| `migrations/0015_events_images_bucket.sql` | `events-images` bucket adı düzeltmesi + etkinlik başına klasör |
 | `seed.sql` | `src/data/*.ts` içindeki demo içeriğin tablo karşılığı |
 | `functions/send-support-email/` | Destek mesajını e-postaya ileten Edge Function |
 

@@ -571,6 +571,7 @@ export const en: typeof tr = {
     category: 'Category *',
     description: 'Description *',
     image: 'Event image *',
+    titleBeforeImage: 'Enter the event title before uploading an image — the folder name comes from it.',
     imageUrlPlaceholder: '…or paste an image URL',
     dateLabel: 'Date label *',
     dateLabelPlaceholder: 'Aug 3-5',
