@@ -13,7 +13,7 @@
 -- ---------------------------------------------------------------------------
 insert into public.ticket_tiers (id, name, description, multiplier, badge, sort_order) values
   ('free', 'Free entry', 'Access to the main sessions. Seating is first come, first served.', 0, null, 1),
-  ('student', 'Student', 'Half price with a valid student ID shown at the door.', 0.5, null, 2),
+  ('student', 'Default', 'Standard admission — no discount or upgrade attached.', 0.5, null, 2),
   ('vip', 'VIP', 'Reserved seating, priority entry, and the networking hour afterwards.', 2, 'Popular', 3),
   ('vip-plus', 'VIP+', 'Everything in VIP plus backstage access, the speaker dinner, and merch.', 3, null, 4)
 on conflict (id) do nothing;
@@ -43,7 +43,7 @@ on conflict (id) do nothing;
 insert into public.events (
   id, organizer_id, title, description, image, category,
   date_label, start_date, time_label, location, venue,
-  price, attendees, capacity, organizer_message, highlight, published
+  price, attendees, capacity, organizer_message, highlight, published, approved
 ) values
   (
     'global-dev-summit', '11111111-0000-4000-8000-000000000001',
@@ -54,7 +54,7 @@ insert into public.events (
     'San Francisco, CA', 'Moscone Center',
     199, 2397, 3000,
     'Doors open at 8:00 AM on day one — come early if you want a seat at the keynote. Bring a laptop for the afternoon workshop tracks.',
-    'Tomorrow', true
+    'Tomorrow', true, true
   ),
   (
     'mastering-ceramics', '11111111-0000-4000-8000-000000000002',
@@ -65,7 +65,7 @@ insert into public.events (
     'Portland, OR', 'Riverside Clay Studio',
     0, 48, 50,
     'Clay, tools, and firing are all included — just wear something you do not mind getting messy. Pieces are ready for pickup two weeks later.',
-    null, true
+    null, true, true
   ),
   (
     'indie-night-live', '11111111-0000-4000-8000-000000000003',
@@ -76,7 +76,7 @@ insert into public.events (
     'Brooklyn, NY', 'The Warehouse on Wythe',
     35, 918, 1000,
     'Strictly 18+, ID required at the door. The surprise headliner goes on at midnight — do not leave early.',
-    null, true
+    null, true, true
   ),
   (
     'ai-product-conf', '11111111-0000-4000-8000-000000000004',
@@ -87,7 +87,7 @@ insert into public.events (
     'Austin, TX', 'Palmer Events Center',
     149, 1848, 2000,
     'Every talk ends with a live teardown, so bring questions about your own product. Slides are shared with attendees the same evening.',
-    null, true
+    null, true, true
   ),
   (
     'urban-sketching', '11111111-0000-4000-8000-000000000005',
@@ -98,7 +98,7 @@ insert into public.events (
     'Chicago, IL', 'Millennium Park — North Gate',
     25, 120, 120,
     'We meet at the north gate and walk about two kilometers over the afternoon — comfortable shoes help. Sketchbooks and pencils are provided.',
-    null, true
+    null, true, true
   ),
   (
     'startup-pitch-day', '11111111-0000-4000-8000-000000000006',
@@ -109,7 +109,7 @@ insert into public.events (
     'New York, NY', 'Flatiron Founders Hall',
     0, 640, 800,
     'Pitches start at 6:30 PM sharp. If you are a founder hoping for feedback, stay for the open networking hour afterwards.',
-    null, true
+    null, true, true
   ),
   (
     'design-systems-workshop', '11111111-0000-4000-8000-000000000007',
@@ -120,7 +120,7 @@ insert into public.events (
     'Remote', 'Online — link sent before the session',
     89, 310, 400,
     'The join link goes out 24 hours in advance. Install Figma and Node 20 beforehand so you can follow the build along live.',
-    null, true
+    null, true, true
   ),
   (
     'sunrise-half-marathon', '11111111-0000-4000-8000-000000000008',
@@ -131,7 +131,7 @@ insert into public.events (
     'San Diego, CA', 'Mission Bay Park',
     60, 3100, 3500,
     'Packet pickup is the day before at Mission Bay Park. Pace groups from 1:30 to 2:45 line up behind the start banner.',
-    null, true
+    null, true, true
   ),
   (
     'jazz-in-the-park', '11111111-0000-4000-8000-000000000009',
@@ -142,7 +142,7 @@ insert into public.events (
     'New Orleans, LA', 'Louis Armstrong Park',
     0, 5400, 6000,
     'Bring a blanket and come hungry — twelve food trucks line the east lawn from 5:00 PM. The event runs rain or shine.',
-    null, true
+    null, true, true
   ),
   (
     'modern-art-after-hours', '11111111-0000-4000-8000-000000000010',
@@ -153,7 +153,7 @@ insert into public.events (
     'Los Angeles, CA', 'LA Museum of Contemporary Art',
     20, 460, 500,
     'Tours leave the atrium every 30 minutes and the last one starts at 9:00 PM. Photography without flash is welcome.',
-    null, true
+    null, true, true
   ),
   (
     'growth-marketing-summit', '11111111-0000-4000-8000-000000000011',
@@ -164,7 +164,7 @@ insert into public.events (
     'Seattle, WA', 'Bell Harbor Conference Center',
     249, 780, 900,
     'Day two is entirely workshop format with a cap of 40 people per room — pick your sessions early once the schedule opens.',
-    null, true
+    null, true, true
   ),
   (
     'rust-systems-bootcamp', '11111111-0000-4000-8000-000000000012',
@@ -175,7 +175,7 @@ insert into public.events (
     'Remote', 'Online — link sent before the session',
     129, 540, 600,
     'Install the latest stable Rust toolchain before Saturday — we start writing code in the first twenty minutes and there is no setup time.',
-    null, true
+    null, true, true
   )
 on conflict (id) do nothing;
 

@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import Footer from './Footer'
 import TopNavBar from './TopNavBar'
 import { formatPrice, getEventById } from '../data/events'
-import { TICKET_TIERS, ticketPrice } from '../data/tickets'
+import { fetchTierPricesForEvent, type ResolvedTicketTier } from '../data/eventPricing'
 
 function SelectTicket() {
   const { eventId } = useParams()
@@ -11,7 +11,26 @@ function SelectTicket() {
 
   const event = eventId ? getEventById(eventId) : undefined
 
-  const [selected, setSelected] = useState(TICKET_TIERS[0]?.id)
+  const [tiers, setTiers] = useState<ResolvedTicketTier[]>([])
+  const [tiersLoading, setTiersLoading] = useState(true)
+  const [selected, setSelected] = useState<string>()
+
+  useEffect(() => {
+    if (!event) return
+    let cancelled = false
+    setTiersLoading(true)
+
+    fetchTierPricesForEvent({ id: event.id, price: event.price }).then((resolved) => {
+      if (cancelled) return
+      setTiers(resolved)
+      setSelected((current) => current ?? resolved[0]?.id)
+      setTiersLoading(false)
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [event])
 
   if (!event) {
     return (
@@ -45,13 +64,23 @@ function SelectTicket() {
     )
   }
 
-  const selectedTier = TICKET_TIERS.find(
-    (tier) => tier.id === selected,
-  )
+  if (tiersLoading) {
+    return (
+      <div className="min-h-screen bg-surface flex flex-col">
+        <TopNavBar />
+        <main className="flex flex-1 items-center justify-center px-6 py-20">
+          <p className="font-body-md text-body-md text-on-surface-variant">Loading tickets…</p>
+        </main>
+        <Footer />
+      </div>
+    )
+  }
+
+  const selectedTier = tiers.find((tier) => tier.id === selected)
 
   if (!selectedTier) return null
 
-  const selectedPrice = ticketPrice(event.price, selectedTier)
+  const selectedPrice = selectedTier.price
 
   return (
     <div className="min-h-screen bg-surface flex flex-col">
@@ -150,8 +179,8 @@ function SelectTicket() {
               </div>
 
               <div className="flex flex-col gap-4">
-                {TICKET_TIERS.map((tier) => {
-                  const price = ticketPrice(event.price, tier)
+                {tiers.map((tier) => {
+                  const price = tier.price
                   const isSelected = selected === tier.id
 
                   return (

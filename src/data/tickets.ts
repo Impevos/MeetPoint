@@ -17,8 +17,8 @@ export const TICKET_TIERS: TicketTier[] = [
   },
   {
     id: 'student',
-    name: 'Student',
-    description: 'Half price with a valid student ID shown at the door.',
+    name: 'Default',
+    description: 'Standard admission — no discount or upgrade attached.',
     multiplier: 0.5,
   },
   {

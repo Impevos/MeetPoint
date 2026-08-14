@@ -1,53 +1,49 @@
-import { useMemo, useState } from 'react'
-import { QRCodeSVG } from 'qrcode.react'
-import { getEventById } from '../data/events'
-import {
-  findTicketByPnr,
-  findTicketByQrPayload,
-  getTicketsForEvent,
-  qrPayloadFor,
-  type AttendeeTicket,
-} from '../data/checkins'
-import type { WorkerAccount } from '../data/workers'
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { DayPicker } from 'react-day-picker'
+import 'react-day-picker/style.css'
+import { supabase } from '../lib/supabase'
+import { formatIsoDate, parseIsoDate } from '../data/workers'
+import type { CurrentWorker } from '../hooks/useCurrentWorker'
 import { LogoMark } from './Logo'
 import QrScanner from './QrScanner'
-import WorkerTeamSchedule from './WorkerTeamSchedule'
 
-type Tab = 'dashboard' | 'checkin' | 'calendar'
+type Tab = 'dashboard' | 'checkin' | 'find' | 'calendar'
+
+type AssignedEvent = {
+  id: string
+  title: string
+  date_label: string
+  start_date: string
+  venue: string
+  worker_limit: number
+}
+
+type OpenEvent = AssignedEvent & { assignedCount: number; joined: boolean }
 
 type CheckInResult =
-  | { type: 'success'; ticket: AttendeeTicket }
-  | { type: 'already'; ticket: AttendeeTicket }
-  | { type: 'wrong-event'; ticket: AttendeeTicket }
-  | { type: 'invalid'; input: string }
+  | { type: 'success'; attendeeName: string; pnr: string; sameEvent: boolean }
+  | { type: 'already'; attendeeName: string; pnr: string; sameEvent: boolean }
+  | { type: 'error'; message: string }
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
   { id: 'checkin', label: 'Check-In', icon: 'qr_code_scanner' },
+  { id: 'find', label: 'Find Events', icon: 'search' },
   { id: 'calendar', label: 'Calendar', icon: 'calendar_month' },
 ]
 
-function ResultBanner({
-  result,
-  eventTitle,
-}: {
-  result: CheckInResult
-  eventTitle: string
-}) {
+function ResultBanner({ result, selectedEventTitle }: { result: CheckInResult; selectedEventTitle?: string }) {
   if (result.type === 'success') {
     return (
       <div className="flex items-center gap-3 p-4 rounded-2xl bg-green-50 border border-green-200">
-        <span className="material-symbols-outlined text-green-600 text-[28px]">
-          check_circle
-        </span>
-
+        <span className="material-symbols-outlined text-green-600 text-[28px]">check_circle</span>
         <div>
-          <p className="text-sm font-semibold text-green-800">
-            Checked in — {result.ticket.attendeeName}
-          </p>
-          <p className="text-sm text-green-700 mt-0.5">
-            PNR {result.ticket.pnr}
-          </p>
+          <p className="text-sm font-semibold text-green-800">Checked in — {result.attendeeName}</p>
+          <p className="text-sm text-green-700 mt-0.5">PNR {result.pnr}</p>
+          {!result.sameEvent && (
+            <p className="text-sm text-green-700 mt-0.5">Note: this ticket was for a different event than {selectedEventTitle}.</p>
+          )}
         </div>
       </div>
     )
@@ -56,37 +52,10 @@ function ResultBanner({
   if (result.type === 'already') {
     return (
       <div className="flex items-center gap-3 p-4 rounded-2xl bg-orange-50 border border-orange-200">
-        <span className="material-symbols-outlined text-orange-500 text-[28px]">
-          warning
-        </span>
-
+        <span className="material-symbols-outlined text-orange-500 text-[28px]">warning</span>
         <div>
-          <p className="text-sm font-semibold text-slate-900">
-            Already checked in — {result.ticket.attendeeName}
-          </p>
-          <p className="text-sm text-slate-500 mt-0.5">
-            PNR {result.ticket.pnr}
-          </p>
-        </div>
-      </div>
-    )
-  }
-
-  if (result.type === 'wrong-event') {
-    return (
-      <div className="flex items-center gap-3 p-4 rounded-2xl bg-orange-50 border border-orange-200">
-        <span className="material-symbols-outlined text-orange-500 text-[28px]">
-          event_busy
-        </span>
-
-        <div>
-          <p className="text-sm font-semibold text-slate-900">
-            Wrong event — {result.ticket.attendeeName}
-          </p>
-
-          <p className="text-sm text-slate-500 mt-0.5">
-            This ticket is for a different event, not {eventTitle}.
-          </p>
+          <p className="text-sm font-semibold text-slate-900">Already checked in — {result.attendeeName}</p>
+          <p className="text-sm text-slate-500 mt-0.5">PNR {result.pnr}</p>
         </div>
       </div>
     )
@@ -94,145 +63,159 @@ function ResultBanner({
 
   return (
     <div className="flex items-center gap-3 p-4 rounded-2xl bg-red-50 border border-red-200">
-      <span className="material-symbols-outlined text-red-500 text-[28px]">
-        cancel
-      </span>
-
-      <div>
-        <p className="text-sm font-semibold text-slate-900">
-          Ticket not found
-        </p>
-
-        <p className="text-sm text-slate-500 mt-0.5">
-          "{result.input}" doesn't match any ticket.
-        </p>
-      </div>
+      <span className="material-symbols-outlined text-red-500 text-[28px]">cancel</span>
+      <p className="text-sm text-slate-700">{result.message}</p>
     </div>
   )
 }
 
-function WorkerConsole({
-  worker,
-  onLogout,
-}: {
-  worker: WorkerAccount
-  onLogout: () => void
-}) {
+function WorkerConsole({ worker, onLogout }: { worker: CurrentWorker; onLogout: () => void }) {
   const [tab, setTab] = useState<Tab>('dashboard')
-  const [selectedEventId, setSelectedEventId] = useState(
-    worker.assignedEventIds[0],
-  )
 
+  const [assignedEvents, setAssignedEvents] = useState<AssignedEvent[]>([])
+  const [ticketCounts, setTicketCounts] = useState<Record<string, { total: number; checkedIn: number }>>({})
+  const [openEvents, setOpenEvents] = useState<OpenEvent[]>([])
+  const [unavailableDates, setUnavailableDates] = useState<string[]>([])
+  const [loading, setLoading] = useState(true)
+  const [actionError, setActionError] = useState('')
+
+  const [selectedEventId, setSelectedEventId] = useState<string>('')
   const [scanning, setScanning] = useState(false)
   const [pnrInput, setPnrInput] = useState('')
-
-  const [checkedInIds, setCheckedInIds] = useState<Set<string>>(
-    () =>
-      new Set(
-        worker.assignedEventIds.flatMap((id) =>
-          getTicketsForEvent(id)
-            .filter((t) => t.checkedIn)
-            .map((t) => t.id),
-        ),
-      ),
-  )
-
-  const [localUnavailable, setLocalUnavailable] = useState<Set<string>>(
-    () => new Set(worker.unavailableDates),
-  )
-
   const [result, setResult] = useState<CheckInResult | null>(null)
 
-  const [recent, setRecent] = useState<
-    { ticket: AttendeeTicket; at: string }[]
-  >([])
-
-  const event = selectedEventId
-    ? getEventById(selectedEventId)
-    : undefined
-
-  const eventTickets = useMemo(
-    () =>
-      selectedEventId
-        ? getTicketsForEvent(selectedEventId)
-        : [],
-    [selectedEventId],
-  )
-
-  function isCheckedIn(ticket: AttendeeTicket) {
-    return ticket.checkedIn || checkedInIds.has(ticket.id)
+  async function refreshTicketCounts(eventIds: string[]) {
+    if (eventIds.length === 0) {
+      setTicketCounts({})
+      return
+    }
+    const { data } = await supabase.from('tickets').select('event_id, checked_in').in('event_id', eventIds)
+    const counts: Record<string, { total: number; checkedIn: number }> = {}
+    for (const t of data ?? []) {
+      const c = counts[t.event_id] ?? { total: 0, checkedIn: 0 }
+      c.total += 1
+      if (t.checked_in) c.checkedIn += 1
+      counts[t.event_id] = c
+    }
+    setTicketCounts(counts)
   }
 
-  function processTicket(
-    ticket: AttendeeTicket | undefined,
-    rawInput: string,
-  ) {
-    if (!ticket) {
-      setResult({
-        type: 'invalid',
-        input: rawInput,
-      })
+  async function loadAssignedEvents() {
+    const { data } = await supabase
+      .from('worker_event_assignments')
+      .select('events(id, title, date_label, start_date, venue, worker_limit)')
+      .eq('worker_id', worker.id)
+
+    const events = ((data ?? []) as unknown as { events: AssignedEvent | null }[])
+      .map((row) => row.events)
+      .filter((e): e is AssignedEvent => Boolean(e))
+      .sort((a, b) => a.start_date.localeCompare(b.start_date))
+
+    setAssignedEvents(events)
+    setSelectedEventId((current) => current || events[0]?.id || '')
+    refreshTicketCounts(events.map((e) => e.id))
+  }
+
+  async function loadOpenEvents() {
+    const { data } = await supabase
+      .from('events')
+      .select('id, title, date_label, start_date, venue, worker_limit, worker_event_assignments(worker_id)')
+      .eq('published', true)
+      .eq('approved', true)
+      .gt('worker_limit', 0)
+      .order('start_date', { ascending: true })
+
+    type Row = AssignedEvent & { worker_event_assignments: { worker_id: string }[] }
+    const events: OpenEvent[] = ((data ?? []) as unknown as Row[]).map((e) => ({
+      id: e.id,
+      title: e.title,
+      date_label: e.date_label,
+      start_date: e.start_date,
+      venue: e.venue,
+      worker_limit: e.worker_limit,
+      assignedCount: e.worker_event_assignments.length,
+      joined: e.worker_event_assignments.some((a) => a.worker_id === worker.id),
+    }))
+    setOpenEvents(events)
+  }
+
+  async function loadUnavailable() {
+    const { data } = await supabase.from('worker_unavailable_dates').select('unavailable_on').eq('worker_id', worker.id)
+    setUnavailableDates((data ?? []).map((d) => d.unavailable_on as string))
+  }
+
+  async function loadAll() {
+    setLoading(true)
+    await Promise.all([loadAssignedEvents(), loadOpenEvents(), loadUnavailable()])
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    loadAll()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [worker.id])
+
+  async function joinEvent(eventId: string) {
+    setActionError('')
+    const { error } = await supabase.from('worker_event_assignments').insert({ worker_id: worker.id, event_id: eventId })
+    if (error) {
+      setActionError(error.message)
       return
     }
+    await Promise.all([loadAssignedEvents(), loadOpenEvents()])
+  }
 
-    if (ticket.eventId !== selectedEventId) {
-      setResult({
-        type: 'wrong-event',
-        ticket,
-      })
+  async function leaveEvent(eventId: string) {
+    setActionError('')
+    const { error } = await supabase
+      .from('worker_event_assignments')
+      .delete()
+      .eq('worker_id', worker.id)
+      .eq('event_id', eventId)
+    if (error) {
+      setActionError(error.message)
       return
     }
+    await Promise.all([loadAssignedEvents(), loadOpenEvents()])
+  }
 
-    if (isCheckedIn(ticket)) {
-      setResult({
-        type: 'already',
-        ticket,
-      })
+  async function toggleUnavailable(iso: string) {
+    if (unavailableDates.includes(iso)) {
+      await supabase.from('worker_unavailable_dates').delete().eq('worker_id', worker.id).eq('unavailable_on', iso)
+    } else {
+      await supabase.from('worker_unavailable_dates').insert({ worker_id: worker.id, unavailable_on: iso })
+    }
+    loadUnavailable()
+  }
+
+  async function processCode(raw: string) {
+    const { data, error } = await supabase.rpc('check_in_ticket', { code: raw })
+    if (error) {
+      setResult({ type: 'error', message: error.message })
       return
     }
-
-    setCheckedInIds((current) => {
-      const next = new Set(current)
-      next.add(ticket.id)
-      return next
-    })
-
-    setRecent((current) => [
-      {
-        ticket,
-        at: new Date().toLocaleTimeString([], {
-          hour: '2-digit',
-          minute: '2-digit',
-        }),
-      },
-      ...current,
-    ])
-
-    setResult({
-      type: 'success',
-      ticket,
-    })
-
-    setScanning(false)
+    const row = data?.[0]
+    if (!row) {
+      setResult({ type: 'error', message: `"${raw}" doesn't match any ticket.` })
+      return
+    }
+    const sameEvent = row.event_id === selectedEventId
+    if (row.already_checked_in) {
+      setResult({ type: 'already', attendeeName: row.attendee_name, pnr: row.pnr, sameEvent })
+    } else {
+      setResult({ type: 'success', attendeeName: row.attendee_name, pnr: row.pnr, sameEvent })
+      refreshTicketCounts(assignedEvents.map((e) => e.id))
+    }
   }
 
   function handleDecode(text: string) {
     if (result) return
-
-    processTicket(
-      findTicketByQrPayload(text),
-      text,
-    )
+    processCode(text)
   }
 
   function handlePnrLookup() {
     if (!pnrInput.trim()) return
-
-    processTicket(
-      findTicketByPnr(pnrInput),
-      pnrInput,
-    )
-
+    processCode(pnrInput.trim())
     setPnrInput('')
   }
 
@@ -242,374 +225,143 @@ function WorkerConsole({
     setTab('checkin')
   }
 
-  function toggleUnavailable(isoDate: string) {
-    setLocalUnavailable((current) => {
-      const next = new Set(current)
+  const selectedEvent = assignedEvents.find((e) => e.id === selectedEventId)
+  const selectedCounts = selectedEventId ? ticketCounts[selectedEventId] ?? { total: 0, checkedIn: 0 } : { total: 0, checkedIn: 0 }
 
-      if (next.has(isoDate)) {
-        next.delete(isoDate)
-      } else {
-        next.add(isoDate)
-      }
-
-      return next
-    })
-  }
-
-  const checkedInCount =
-    eventTickets.filter(isCheckedIn).length
-
-  const sampleTickets = eventTickets
-    .filter((t) => !isCheckedIn(t))
-    .slice(0, 2)
-
-  const eventStats = worker.assignedEventIds
-    .map((id) => {
-      const ev = getEventById(id)
-
-      if (!ev) return null
-
-      const tickets = getTicketsForEvent(id)
-
-      return {
-        event: ev,
-        total: tickets.length,
-        checkedIn: tickets.filter(isCheckedIn).length,
-      }
-    })
-    .filter(
-      (
-        s,
-      ): s is {
-        event: NonNullable<
-          ReturnType<typeof getEventById>
-        >
-        total: number
-        checkedIn: number
-      } => s !== null,
-    )
+  const assignedDates = useMemo(() => assignedEvents.map((e) => parseIsoDate(e.start_date)), [assignedEvents])
+  const unavailableDayDates = useMemo(() => unavailableDates.map(parseIsoDate), [unavailableDates])
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
-
-      {/* HEADER */}
       <header className="flex items-center justify-between px-margin-mobile md:px-margin-desktop h-16 bg-white border-b border-slate-200 shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center">
+          <Link to="/" aria-label="MeetPoint home" className="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center shrink-0">
             <LogoMark className="w-5 h-5" />
-          </div>
-
+          </Link>
           <div>
-            <p className="text-sm font-semibold text-slate-900 leading-tight">
-              {worker.name}
-            </p>
-
-            <p className="text-xs text-slate-500 leading-tight mt-0.5">
-              Worker Check-In
-            </p>
+            <p className="text-sm font-semibold text-slate-900 leading-tight">{worker.name}</p>
+            <p className="text-xs text-slate-500 leading-tight mt-0.5">Worker Console</p>
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={onLogout}
-          className="
-            text-sm
-            font-medium
-            text-slate-500
-            transition-colors
-            duration-300
-            hover:text-violet-600
-          "
-        >
+        <button type="button" onClick={onLogout} className="text-sm font-medium text-slate-500 transition-colors duration-300 hover:text-violet-600">
           Log Out
         </button>
       </header>
 
-      {/* TABS */}
       <div className="flex gap-1 px-margin-mobile md:px-margin-desktop border-b border-slate-200 bg-white overflow-x-auto shrink-0">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`
-              flex
-              items-center
-              gap-1.5
-              px-4
-              py-3
-              text-sm
-              font-semibold
-              border-b-2
-              transition-all
-              duration-300
-              whitespace-nowrap
-              ${
-                tab === t.id
-                  ? 'border-violet-600 text-violet-600'
-                  : 'border-transparent text-slate-500 hover:text-violet-600'
-              }
-            `}
+            className={`flex items-center gap-1.5 px-4 py-3 text-sm font-semibold border-b-2 transition-all duration-300 whitespace-nowrap ${
+              tab === t.id ? 'border-violet-600 text-violet-600' : 'border-transparent text-slate-500 hover:text-violet-600'
+            }`}
           >
-            <span className="material-symbols-outlined text-[18px]">
-              {t.icon}
-            </span>
-
+            <span className="material-symbols-outlined text-[18px]">{t.icon}</span>
             {t.label}
           </button>
         ))}
       </div>
 
-      <main
-        className={`
-          flex-1
-          w-full
-          mx-auto
-          px-margin-mobile
-          md:px-margin-desktop
-          py-stack-xl
-          space-y-stack-xl
-          ${
-            tab === 'calendar'
-              ? 'max-w-container-max'
-              : 'max-w-2xl'
-          }
-        `}
-      >
+      <main className={`flex-1 w-full mx-auto px-margin-mobile md:px-margin-desktop py-stack-xl space-y-stack-xl ${tab === 'calendar' ? 'max-w-2xl' : 'max-w-2xl'}`}>
+        {actionError && (
+          <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">{actionError}</div>
+        )}
 
-        {/* DASHBOARD */}
         {tab === 'dashboard' &&
-          (worker.assignedEventIds.length === 0 ? (
+          (loading ? (
+            <p className="text-sm text-slate-500 text-center py-stack-xl">Loading…</p>
+          ) : assignedEvents.length === 0 ? (
             <div className="text-center py-stack-xl">
-              <span className="material-symbols-outlined text-[40px] text-slate-400">
-                event_busy
-              </span>
-
+              <span className="material-symbols-outlined text-[40px] text-slate-400">event_busy</span>
               <p className="text-sm leading-6 text-slate-500 mt-3">
-                You have no assigned events yet. Contact an admin to get assigned.
+                You have no assigned events yet. Check the <span className="font-semibold">Find Events</span> tab, or wait for an admin to assign you.
               </p>
             </div>
           ) : (
             <div className="space-y-stack-md">
-
               <div>
-                <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-                  Your Events
-                </h1>
-
-                <p className="text-sm leading-6 text-slate-500 mt-1">
-                  Events you're assigned to check attendees in for.
-                </p>
+                <h1 className="text-3xl font-bold tracking-tight text-slate-900">Your Events</h1>
+                <p className="text-sm leading-6 text-slate-500 mt-1">Events you're assigned to check attendees in for.</p>
               </div>
 
-              {eventStats.map(
-                ({ event: ev, total, checkedIn }) => {
-                  const percent =
-                    total > 0
-                      ? Math.round(
-                          (checkedIn / total) * 100,
-                        )
-                      : 0
-
-                  return (
-                    <div
-                      key={ev.id}
-                      className="
-                        bg-white
-                        border
-                        border-slate-200
-                        rounded-2xl
-                        shadow-sm
-                        p-stack-lg
-                        space-y-stack-sm
-                        transition-all
-                        duration-300
-                        hover:-translate-y-0.5
-                        hover:shadow-md
-                      "
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="text-xl font-bold tracking-tight text-slate-900">
-                            {ev.title}
-                          </p>
-
-                          <p className="text-sm text-slate-500 mt-1">
-                            {ev.date} • {ev.venue}
-                          </p>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            goToCheckIn(ev.id)
-                          }
-                          className="
-                            px-4
-                            py-2
-                            bg-violet-600
-                            text-white
-                            rounded-xl
-                            text-sm
-                            font-semibold
-                            transition-all
-                            duration-300
-                            hover:bg-violet-700
-                            hover:-translate-y-0.5
-                            hover:shadow-lg
-                            hover:shadow-violet-500/20
-                            shrink-0
-                          "
-                        >
-                          Check In
-                        </button>
-                      </div>
-
+              {assignedEvents.map((ev) => {
+                const counts = ticketCounts[ev.id] ?? { total: 0, checkedIn: 0 }
+                const percent = counts.total > 0 ? Math.round((counts.checkedIn / counts.total) * 100) : 0
+                return (
+                  <div key={ev.id} className="bg-white border border-slate-200 rounded-2xl shadow-sm p-stack-lg space-y-stack-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+                    <div className="flex items-start justify-between gap-3">
                       <div>
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-xs font-medium text-slate-500">
-                            {checkedIn} of {total} checked in
-                          </span>
-
-                          <span className="text-xs font-semibold text-slate-500">
-                            {percent}%
-                          </span>
-                        </div>
-
-                        <div className="w-full bg-slate-100 rounded-full h-2">
-                          <div
-                            className="bg-violet-600 h-2 rounded-full transition-all duration-500"
-                            style={{
-                              width: `${percent}%`,
-                            }}
-                          />
-                        </div>
+                        <p className="text-xl font-bold tracking-tight text-slate-900">{ev.title}</p>
+                        <p className="text-sm text-slate-500 mt-1">{ev.date_label} • {ev.venue}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => goToCheckIn(ev.id)}
+                        className="px-4 py-2 bg-violet-600 text-white rounded-xl text-sm font-semibold transition-all duration-300 hover:bg-violet-700 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-500/20 shrink-0"
+                      >
+                        Check In
+                      </button>
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <span className="text-xs font-medium text-slate-500">{counts.checkedIn} of {counts.total} checked in</span>
+                        <span className="text-xs font-semibold text-slate-500">{percent}%</span>
+                      </div>
+                      <div className="w-full bg-slate-100 rounded-full h-2">
+                        <div className="bg-violet-600 h-2 rounded-full transition-all duration-500" style={{ width: `${percent}%` }} />
                       </div>
                     </div>
-                  )
-                },
-              )}
+                  </div>
+                )
+              })}
             </div>
           ))}
 
-        {/* CHECK-IN */}
         {tab === 'checkin' &&
-          (worker.assignedEventIds.length === 0 ? (
+          (assignedEvents.length === 0 ? (
             <div className="text-center py-stack-xl">
-              <span className="material-symbols-outlined text-[40px] text-slate-400">
-                event_busy
-              </span>
-
-              <p className="text-sm leading-6 text-slate-500 mt-3">
-                You have no assigned events yet. Contact an admin to get assigned.
-              </p>
+              <span className="material-symbols-outlined text-[40px] text-slate-400">event_busy</span>
+              <p className="text-sm leading-6 text-slate-500 mt-3">You have no assigned events yet.</p>
             </div>
           ) : (
             <>
-              {worker.assignedEventIds.length > 1 && (
+              {assignedEvents.length > 1 && (
                 <select
-                  className="
-                    h-12
-                    w-full
-                    px-4
-                    rounded-xl
-                    bg-white
-                    border
-                    border-slate-200
-                    text-sm
-                    text-slate-900
-                    outline-none
-                    transition
-                    focus:border-violet-600
-                    focus:ring-4
-                    focus:ring-violet-600/20
-                  "
+                  className="h-12 w-full px-4 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 outline-none transition focus:border-violet-600 focus:ring-4 focus:ring-violet-600/20"
                   value={selectedEventId}
                   onChange={(e) => {
                     setSelectedEventId(e.target.value)
                     setResult(null)
                   }}
                 >
-                  {worker.assignedEventIds.map(
-                    (id) => (
-                      <option
-                        key={id}
-                        value={id}
-                      >
-                        {getEventById(id)?.title ??
-                          id}
-                      </option>
-                    ),
-                  )}
+                  {assignedEvents.map((ev) => (
+                    <option key={ev.id} value={ev.id}>{ev.title}</option>
+                  ))}
                 </select>
               )}
 
-              {event && (
-                <div
-                  className="
-                    bg-white
-                    border
-                    border-slate-200
-                    rounded-2xl
-                    shadow-sm
-                    p-stack-lg
-                    flex
-                    items-center
-                    justify-between
-                    gap-4
-                  "
-                >
+              {selectedEvent && (
+                <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-stack-lg flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-xl font-bold tracking-tight text-slate-900">
-                      {event.title}
-                    </p>
-
-                    <p className="text-sm text-slate-500 mt-1">
-                      {event.date} • {event.venue}
-                    </p>
+                    <p className="text-xl font-bold tracking-tight text-slate-900">{selectedEvent.title}</p>
+                    <p className="text-sm text-slate-500 mt-1">{selectedEvent.date_label} • {selectedEvent.venue}</p>
                   </div>
-
                   <div className="text-right shrink-0">
-                    <p className="text-4xl font-bold tracking-tight text-violet-600">
-                      {checkedInCount}
-                    </p>
-
-                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
-                      of {eventTickets.length} checked in
-                    </p>
+                    <p className="text-4xl font-bold tracking-tight text-violet-600">{selectedCounts.checkedIn}</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">of {selectedCounts.total} checked in</p>
                   </div>
                 </div>
               )}
 
               {result && (
                 <div className="space-y-stack-sm">
-                  <ResultBanner
-                    result={result}
-                    eventTitle={event?.title ?? ''}
-                  />
-
+                  <ResultBanner result={result} selectedEventTitle={selectedEvent?.title} />
                   <button
                     type="button"
-                    onClick={() =>
-                      setResult(null)
-                    }
-                    className="
-                      w-full
-                      h-12
-                      rounded-xl
-                      border
-                      border-slate-200
-                      bg-white
-                      text-sm
-                      font-semibold
-                      text-slate-700
-                      transition-all
-                      duration-300
-                      hover:border-violet-300
-                      hover:text-violet-600
-                      hover:-translate-y-0.5
-                    "
+                    onClick={() => setResult(null)}
+                    className="w-full h-12 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 transition-all duration-300 hover:border-violet-300 hover:text-violet-600 hover:-translate-y-0.5"
                   >
                     Scan Next Ticket
                   </button>
@@ -618,142 +370,38 @@ function WorkerConsole({
 
               {!result && (
                 <>
-                  {/* QR SCANNER */}
-                  <div
-                    className="
-                      bg-white
-                      border
-                      border-slate-200
-                      rounded-2xl
-                      shadow-sm
-                      p-stack-lg
-                      space-y-stack-md
-                    "
-                  >
+                  <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-stack-lg space-y-stack-md">
                     <div className="flex items-center justify-between">
-                      <h2 className="text-xl font-bold tracking-tight text-slate-900">
-                        Scan QR Code
-                      </h2>
-
+                      <h2 className="text-xl font-bold tracking-tight text-slate-900">Scan QR Code</h2>
                       <button
                         type="button"
-                        onClick={() =>
-                          setScanning(
-                            (wasScanning) =>
-                              !wasScanning,
-                          )
-                        }
-                        className="
-                          px-4
-                          py-2
-                          bg-violet-600
-                          text-white
-                          rounded-xl
-                          text-sm
-                          font-semibold
-                          transition-all
-                          duration-300
-                          hover:bg-violet-700
-                          hover:-translate-y-0.5
-                          hover:shadow-lg
-                          hover:shadow-violet-500/20
-                        "
+                        onClick={() => setScanning((s) => !s)}
+                        className="px-4 py-2 bg-violet-600 text-white rounded-xl text-sm font-semibold transition-all duration-300 hover:bg-violet-700 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-500/20"
                       >
-                        {scanning
-                          ? 'Stop Camera'
-                          : 'Start Camera'}
+                        {scanning ? 'Stop Camera' : 'Start Camera'}
                       </button>
                     </div>
-
-                    <QrScanner
-                      active={scanning}
-                      onDecode={handleDecode}
-                    />
-
-                    {!scanning && (
-                      <p className="text-sm leading-6 text-slate-500 text-center">
-                        Start the camera to scan a ticket QR code.
-                      </p>
-                    )}
+                    <QrScanner active={scanning} onDecode={handleDecode} />
+                    {!scanning && <p className="text-sm leading-6 text-slate-500 text-center">Start the camera to scan a ticket QR code.</p>}
                   </div>
 
-                  {/* PNR */}
-                  <div
-                    className="
-                      bg-white
-                      border
-                      border-slate-200
-                      rounded-2xl
-                      shadow-sm
-                      p-stack-lg
-                      space-y-stack-md
-                    "
-                  >
+                  <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-stack-lg space-y-stack-md">
                     <div>
-                      <h2 className="text-xl font-bold tracking-tight text-slate-900">
-                        Enter PNR
-                      </h2>
-
-                      <p className="text-sm leading-6 text-slate-500 mt-1">
-                        If the QR code won't scan, check the attendee in with their PNR.
-                      </p>
+                      <h2 className="text-xl font-bold tracking-tight text-slate-900">Enter PNR</h2>
+                      <p className="text-sm leading-6 text-slate-500 mt-1">If the QR code won't scan, check the attendee in with their PNR.</p>
                     </div>
-
                     <div className="flex gap-2">
                       <input
-                        className="
-                          flex-1
-                          h-12
-                          px-4
-                          rounded-xl
-                          bg-slate-50
-                          border
-                          border-slate-200
-                          text-sm
-                          text-slate-900
-                          uppercase
-                          placeholder:normal-case
-                          placeholder:text-slate-400
-                          outline-none
-                          transition
-                          focus:border-violet-600
-                          focus:ring-4
-                          focus:ring-violet-600/20
-                        "
+                        className="flex-1 h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 uppercase placeholder:normal-case placeholder:text-slate-400 outline-none transition focus:border-violet-600 focus:ring-4 focus:ring-violet-600/20"
                         placeholder="e.g. GDS-4F2K"
                         value={pnrInput}
-                        onChange={(e) =>
-                          setPnrInput(
-                            e.target.value,
-                          )
-                        }
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            handlePnrLookup()
-                          }
-                        }}
+                        onChange={(e) => setPnrInput(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === 'Enter') handlePnrLookup() }}
                       />
-
                       <button
                         type="button"
-                        onClick={
-                          handlePnrLookup
-                        }
-                        className="
-                          px-5
-                          h-12
-                          bg-violet-600
-                          text-white
-                          rounded-xl
-                          text-sm
-                          font-semibold
-                          transition-all
-                          duration-300
-                          hover:bg-violet-700
-                          hover:-translate-y-0.5
-                          hover:shadow-lg
-                          hover:shadow-violet-500/20
-                        "
+                        onClick={handlePnrLookup}
+                        className="px-5 h-12 bg-violet-600 text-white rounded-xl text-sm font-semibold transition-all duration-300 hover:bg-violet-700 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-500/20"
                       >
                         Check In
                       </button>
@@ -761,131 +409,76 @@ function WorkerConsole({
                   </div>
                 </>
               )}
-
-              {/* RECENT CHECK-INS */}
-              {recent.length > 0 && (
-                <div
-                  className="
-                    bg-white
-                    border
-                    border-slate-200
-                    rounded-2xl
-                    shadow-sm
-                    overflow-hidden
-                  "
-                >
-                  <div className="p-stack-lg border-b border-slate-200">
-                    <h2 className="text-xl font-bold tracking-tight text-slate-900">
-                      Recent Check-Ins
-                    </h2>
-                  </div>
-
-                  <div className="divide-y divide-slate-100">
-                    {recent.map(
-                      ({ ticket, at }) => (
-                        <div
-                          key={`${ticket.id}-${at}`}
-                          className="
-                            p-stack-md
-                            flex
-                            items-center
-                            justify-between
-                            transition-colors
-                            duration-300
-                            hover:bg-slate-50
-                          "
-                        >
-                          <div>
-                            <p className="text-sm font-semibold text-slate-900">
-                              {ticket.attendeeName}
-                            </p>
-
-                            <p className="text-sm text-slate-500 mt-0.5">
-                              PNR {ticket.pnr}
-                            </p>
-                          </div>
-
-                          <p className="text-sm text-slate-400">
-                            {at}
-                          </p>
-                        </div>
-                      ),
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* SAMPLE TICKETS */}
-              {sampleTickets.length > 0 && (
-                <div
-                  className="
-                    border
-                    border-dashed
-                    border-slate-300
-                    rounded-2xl
-                    p-stack-lg
-                    space-y-stack-md
-                    bg-slate-50
-                  "
-                >
-                  <div>
-                    <p className="text-sm font-semibold text-slate-900">
-                      Sample tickets for testing
-                    </p>
-
-                    <p className="text-sm leading-6 text-slate-500 mt-1">
-                      Point the camera (from another device or screen) at one of these to test a real scan.
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-stack-md">
-                    {sampleTickets.map(
-                      (ticket) => (
-                        <div
-                          key={ticket.id}
-                          className="
-                            flex
-                            flex-col
-                            items-center
-                            gap-2
-                            p-stack-sm
-                            bg-white
-                            rounded-xl
-                            border
-                            border-slate-200
-                            shadow-sm
-                          "
-                        >
-                          <QRCodeSVG
-                            value={qrPayloadFor(
-                              ticket,
-                            )}
-                            size={104}
-                          />
-
-                          <p className="text-xs font-semibold text-slate-500">
-                            {ticket.pnr}
-                          </p>
-                        </div>
-                      ),
-                    )}
-                  </div>
-                </div>
-              )}
             </>
           ))}
 
-        {/* CALENDAR */}
+        {tab === 'find' && (
+          <div className="space-y-stack-md">
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight text-slate-900">Find Events</h1>
+              <p className="text-sm leading-6 text-slate-500 mt-1">Live events still looking for door staff.</p>
+            </div>
+
+            {loading ? (
+              <p className="text-sm text-slate-500 text-center py-stack-xl">Loading…</p>
+            ) : openEvents.length === 0 ? (
+              <p className="text-sm leading-6 text-slate-500 text-center py-stack-xl">No events are looking for staff right now.</p>
+            ) : (
+              openEvents.map((ev) => (
+                <div key={ev.id} className="bg-white border border-slate-200 rounded-2xl shadow-sm p-stack-lg flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-lg font-bold tracking-tight text-slate-900">{ev.title}</p>
+                    <p className="text-sm text-slate-500 mt-1">{ev.date_label} • {ev.venue}</p>
+                    <p className="text-xs text-slate-400 mt-1">{ev.assignedCount} / {ev.worker_limit} staff assigned</p>
+                  </div>
+                  {ev.joined ? (
+                    <button type="button" onClick={() => leaveEvent(ev.id)} className="px-4 py-2 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 hover:border-red-300 hover:text-red-600 transition-colors shrink-0">
+                      Leave
+                    </button>
+                  ) : ev.assignedCount >= ev.worker_limit ? (
+                    <span className="px-3 py-1.5 rounded-full bg-slate-100 text-slate-500 text-xs font-semibold shrink-0">Full</span>
+                  ) : (
+                    <button type="button" onClick={() => joinEvent(ev.id)} className="px-4 py-2 bg-violet-600 text-white rounded-xl text-sm font-semibold hover:bg-violet-700 transition-colors shrink-0">
+                      Join
+                    </button>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
         {tab === 'calendar' && (
-          <WorkerTeamSchedule
-            worker={worker}
-            localUnavailable={
-              localUnavailable
-            }
-            onToggleUnavailable={
-              toggleUnavailable
-            }
-          />
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-stack-lg space-y-stack-sm">
+            <div>
+              <h2 className="text-xl font-bold tracking-tight text-slate-900">Your Availability</h2>
+              <p className="text-sm leading-6 text-slate-500 mt-1">
+                Click a day to mark yourself unavailable. Days you're already assigned to an event can't be toggled.
+              </p>
+            </div>
+            <div className="meetpoint-datepicker">
+              <DayPicker
+                mode="single"
+                selected={undefined}
+                defaultMonth={assignedDates[0] ?? new Date()}
+                modifiers={{ assigned: assignedDates, unavailable: unavailableDayDates }}
+                modifiersClassNames={{ assigned: 'rdp-day-assigned', unavailable: 'rdp-day-unavailable' }}
+                disabled={assignedDates}
+                onDayClick={(day, modifiers) => {
+                  if (modifiers.assigned) return
+                  toggleUnavailable(formatIsoDate(day))
+                }}
+              />
+            </div>
+            <div className="flex flex-wrap gap-stack-md px-2 pb-2">
+              <span className="flex items-center gap-1.5 text-sm text-slate-500">
+                <span className="w-3 h-3 rounded-full bg-violet-600" /> Assigned to an event
+              </span>
+              <span className="flex items-center gap-1.5 text-sm text-slate-500">
+                <span className="w-3 h-3 rounded-full bg-red-500" /> Marked unavailable
+              </span>
+            </div>
+          </div>
         )}
       </main>
     </div>

@@ -1,20 +1,43 @@
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth'
+import { useIsAdmin } from '../hooks/useIsAdmin'
+import { supabase } from '../lib/supabase'
 import AdminLayout from './AdminLayout'
-
-const AUTH_KEY = 'meetpoint_admin_auth'
 
 function AdminRoute() {
   const navigate = useNavigate()
-  const authenticated = sessionStorage.getItem(AUTH_KEY) === 'true'
+  const location = useLocation()
+  const { session, loading } = useAuth()
+  const isAdmin = useIsAdmin(session?.user.id)
 
-  if (!authenticated) {
-    return <Navigate to="/login" replace />
+  if (loading || (session && isAdmin === null)) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-surface">
+        <p className="font-body-md text-body-md text-on-surface-variant">Loading…</p>
+      </div>
+    )
+  }
+
+  if (!session) {
+    return <Navigate to="/login" replace state={{ from: location }} />
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-2 bg-surface px-6 text-center">
+        <p className="font-headline-sm text-headline-sm text-on-surface">This account isn't an admin</p>
+        <p className="font-body-md text-body-md text-on-surface-variant max-w-md">
+          You're signed in as {session.user.email}, but it has no admin role in <code>user_roles</code>. Grant it from
+          the Supabase SQL Editor, then reload this page.
+        </p>
+      </div>
+    )
   }
 
   return (
     <AdminLayout
-      onLogout={() => {
-        sessionStorage.removeItem(AUTH_KEY)
+      onLogout={async () => {
+        await supabase.auth.signOut()
         navigate('/')
       }}
     />

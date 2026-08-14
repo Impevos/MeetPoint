@@ -34,15 +34,32 @@ import OrganizerOnboarding from './components/OrganizerOnboarding'
 import RequireAuth from './components/RequireAuth'
 import WorkerRoute from './components/WorkerRoute'
 import UserProfile from './components/UserProfile'
+import OrganizerPanel from './components/OrganizerPanel'
 import EventAssistant from './components/EventAssistant'
+import { loadEventsFromSupabase } from './data/events'
 
 function App() {
   const [showIntro, setShowIntro] = useState(true)
 
   useEffect(() => {
+    let minTimeElapsed = false
+    let eventsLoaded = false
+
+    function maybeHideIntro() {
+      if (minTimeElapsed && eventsLoaded) {
+        setShowIntro(false)
+      }
+    }
+
     const timer = window.setTimeout(() => {
-      setShowIntro(false)
+      minTimeElapsed = true
+      maybeHideIntro()
     }, 2300)
+
+    loadEventsFromSupabase().finally(() => {
+      eventsLoaded = true
+      maybeHideIntro()
+    })
 
     return () => {
       window.clearTimeout(timer)
@@ -115,6 +132,8 @@ function App() {
             <Route path="/events/:eventId/tickets" element={<SelectTicket />} />
 
             <Route path="/events/:eventId/payment" element={<PaymentInformation />} />
+
+            <Route path="/organizer" element={<OrganizerPanel />} />
           </Route>
 
           {/* =========================

@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import Footer from './Footer'
 import TopNavBar from './TopNavBar'
 import { formatPrice, getEventById } from '../data/events'
-import { getTicketTier, ticketPrice } from '../data/tickets'
+import { fetchTierPricesForEvent, type ResolvedTicketTier } from '../data/eventPricing'
 
 /* -----------------------------
    Card formatting helpers
@@ -292,7 +292,23 @@ function PaymentInformation() {
     ? getEventById(eventId)
     : undefined
 
-  const tier = getTicketTier(searchParams.get('ticket'))
+  const [tiers, setTiers] = useState<ResolvedTicketTier[]>([])
+  const [tiersLoading, setTiersLoading] = useState(true)
+
+  useEffect(() => {
+    if (!event) return
+    let cancelled = false
+
+    fetchTierPricesForEvent({ id: event.id, price: event.price }).then((resolved) => {
+      if (cancelled) return
+      setTiers(resolved)
+      setTiersLoading(false)
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [event])
 
   const [number, setNumber] = useState('')
   const [name, setName] = useState('')
@@ -306,6 +322,20 @@ function PaymentInformation() {
     return <Navigate replace to="/events" />
   }
 
+  if (tiersLoading) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#f8f9ff]">
+        <TopNavBar />
+        <main className="flex flex-1 items-center justify-center px-6 py-20">
+          <p className="text-sm text-slate-500">Loading…</p>
+        </main>
+        <Footer />
+      </div>
+    )
+  }
+
+  const tier = tiers.find((t) => t.id === searchParams.get('ticket'))
+
   if (!tier) {
     return (
       <Navigate
@@ -315,7 +345,7 @@ function PaymentInformation() {
     )
   }
 
-  const total = ticketPrice(event.price, tier)
+  const total = tier.price
 
   function handleSubmit(submitEvent: React.FormEvent) {
     submitEvent.preventDefault()

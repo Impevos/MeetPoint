@@ -1,12 +1,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import { getWorkerByEmail } from "../data/workers";
-import { ADMIN_AUTH_KEY, WORKER_AUTH_KEY } from "../lib/session";
 import { LogoMark } from "./Logo";
-
-const ADMIN_USERNAME = "admin";
-const ADMIN_PASSWORD = "admin";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -37,42 +32,9 @@ export default function Login() {
 
     setLoading(true);
 
-    // -----------------------------
-    // ADMIN LOGIN
-    // -----------------------------
-    if (email === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
-      sessionStorage.setItem(ADMIN_AUTH_KEY, "true");
-
-      setLoading(false);
-      navigate(redirectTo, { replace: true });
-      return;
-    }
-
-    // -----------------------------
-    // WORKER LOGIN
-    // -----------------------------
-    const worker = getWorkerByEmail(email);
-
-    if (worker && worker.accessCode === password) {
-      if (worker.status === "Passive") {
-        setError(
-          "This worker account is no longer active. Contact an admin.",
-        );
-
-        setLoading(false);
-        return;
-      }
-
-      sessionStorage.setItem(WORKER_AUTH_KEY, worker.id);
-
-      setLoading(false);
-      navigate(redirectTo, { replace: true });
-      return;
-    }
-
-    // -----------------------------
-    // USER / ORGANIZER LOGIN
-    // -----------------------------
+    // Kullanıcı, organizatör, worker ve admin — hepsi aynı Supabase oturumunu
+    // kullanıyor. Hangi panele düşeceği (RequireAuth/AdminRoute/WorkerRoute)
+    // giriş sonrası role sorgusuna göre belirleniyor, burada değil.
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password,
@@ -356,14 +318,14 @@ export default function Login() {
                   text-slate-900
                 "
               >
-                Email or Username
+                Email
               </label>
 
               <input
                 id="email"
                 type="text"
                 autoComplete="username"
-                placeholder="info@gmail.com or admin"
+                placeholder="info@gmail.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="
@@ -390,33 +352,18 @@ export default function Login() {
             {/* PASSWORD */}
 
             <div>
-              <div className="mb-2 flex items-center justify-between">
-                <label
-                  htmlFor="password"
-                  className="
-                    block
-                    text-sm
-                    font-semibold
-                    text-slate-900
-                  "
-                >
-                  Password
-                </label>
-
-                <button
-                  type="button"
-                  onClick={() => navigate("/forgot-password")}
-                  className="
-                    text-xs
-                    font-semibold
-                    text-violet-600
-                    transition-colors
-                    hover:text-violet-700
-                  "
-                >
-                  Forgot password?
-                </button>
-              </div>
+              <label
+                htmlFor="password"
+                className="
+                  mb-2
+                  block
+                  text-sm
+                  font-semibold
+                  text-slate-900
+                "
+              >
+                Password
+              </label>
 
               <div className="relative">
                 <input
@@ -482,6 +429,21 @@ export default function Login() {
                   </span>
                 </button>
               </div>
+
+              <button
+                type="button"
+                onClick={() => navigate("/forgot-password")}
+                className="
+                  mt-2
+                  text-xs
+                  font-semibold
+                  text-violet-600
+                  transition-colors
+                  hover:text-violet-700
+                "
+              >
+                Forgot password?
+              </button>
             </div>
 
             {/* ERROR */}

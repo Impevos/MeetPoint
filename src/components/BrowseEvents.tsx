@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import EventCard from './EventCard'
@@ -10,6 +10,7 @@ import DatePicker from './DatePicker'
 import {
   EVENTS,
   EVENT_CATEGORIES,
+  loadEventsFromSupabase,
   type EventCategory,
 } from '../data/events'
 
@@ -209,6 +210,27 @@ function BrowseEvents() {
     useState<SortOption>('popular')
 
   // =========================================================
+  // REFRESH FROM SUPABASE
+  // =========================================================
+  // App boot already fetched events once, but that cache can go stale —
+  // e.g. an organizer publishes a new event after the app already loaded.
+  // Re-fetch every time this page is visited so newly published events show up.
+
+  const [refreshKey, setRefreshKey] = useState(0)
+
+  useEffect(() => {
+    let cancelled = false
+
+    loadEventsFromSupabase().then(() => {
+      if (!cancelled) setRefreshKey((key) => key + 1)
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  // =========================================================
   // ACTIVE FILTERS
   // =========================================================
 
@@ -268,7 +290,7 @@ function BrowseEvents() {
             0,
             POPULAR_COUNT,
           ),
-      [],
+      [refreshKey],
     )
 
   // =========================================================
@@ -448,6 +470,7 @@ function BrowseEvents() {
       dateRange,
       selectedDate,
       sort,
+      refreshKey,
     ])
 
   return (

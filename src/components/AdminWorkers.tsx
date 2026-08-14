@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   ADMIN_BUTTON_GHOST,
   ADMIN_BUTTON_PRIMARY,
@@ -12,102 +12,62 @@ import {
   type StatCard,
   type Tone,
 } from './AdminUI'
-import { EVENTS, getEventById } from '../data/events'
-import { WORKERS, isWorkerAvailableForEvent, type WorkerAccount, type WorkerAccountType, type WorkerStatus } from '../data/workers'
-import WorkerCalendar from './WorkerCalendar'
+import { supabase } from '../lib/supabase'
+
+type WorkerStatus = 'Active' | 'Passive'
+type WorkerType = 'Staff' | 'Organizer-provided'
+
+type AdminWorker = {
+  id: string
+  name: string
+  email: string
+  status: WorkerStatus
+  type: WorkerType
+  temporary: boolean
+  providedByOrganizer: string | null
+  linked: boolean
+  createdAt: string
+  assignedEvents: { id: string; title: string }[]
+}
+
+type EventOption = { id: string; title: string; date_label: string }
 
 const STATUS_TONE: Record<WorkerStatus, Tone> = {
   Active: 'success',
   Passive: 'neutral',
 }
 
-const TYPE_TONE: Record<WorkerAccountType, Tone> = {
+const TYPE_TONE: Record<WorkerType, Tone> = {
   Staff: 'primary',
   'Organizer-provided': 'warning',
 }
 
-const TYPE_FILTERS: (WorkerAccountType | 'All')[] = ['All', 'Staff', 'Organizer-provided']
+const TYPE_FILTERS: (WorkerType | 'All')[] = ['All', 'Staff', 'Organizer-provided']
 const STATUS_FILTERS: (WorkerStatus | 'All')[] = ['All', 'Active', 'Passive']
 
-function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-inverse-surface/40 px-margin-mobile" onClick={onClose}>
-      <div
-        className="w-full max-w-md bg-surface-lowest rounded-2xl shadow-modal border border-outline-variant overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="p-stack-lg border-b border-outline-variant flex items-center justify-between">
-          <h2 className="font-headline-md text-headline-md text-on-surface">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-on-surface-variant hover:text-primary transition-colors">
-            <span className="material-symbols-outlined">close</span>
-          </button>
-        </div>
-        <div className="p-stack-lg">{children}</div>
-      </div>
-    </div>
-  )
-}
-
-function AssignedEvents({
-  worker,
-  onRemove,
-}: {
-  worker: WorkerAccount
-  onRemove: (eventId: string) => void
-}) {
-  if (worker.assignedEventIds.length === 0) {
-    return <span className="font-body-sm text-body-sm text-on-surface-variant">Unassigned</span>
-  }
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {worker.assignedEventIds.map((eventId) => (
-        <span
-          key={eventId}
-          className="inline-flex items-center gap-1 pl-2.5 pr-1.5 py-1 rounded-full bg-surface-variant text-on-surface-variant font-label-sm text-label-sm"
-        >
-          {getEventById(eventId)?.title ?? eventId}
-          <button
-            type="button"
-            onClick={() => onRemove(eventId)}
-            aria-label="Unassign"
-            className="w-4 h-4 rounded-full hover:bg-outline-variant flex items-center justify-center"
-          >
-            <span className="material-symbols-outlined text-[14px]">close</span>
-          </button>
-        </span>
-      ))}
-    </div>
-  )
-}
-
-function AddWorkerForm({ onAdd }: { onAdd: (worker: WorkerAccount) => void }) {
+function AddWorkerForm({ onAdd }: { onAdd: (worker: { name: string; email: string; type: WorkerType; organizer: string }) => Promise<void> }) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [type, setType] = useState<WorkerAccountType>('Staff')
+  const [type, setType] = useState<WorkerType>('Staff')
   const [organizer, setOrganizer] = useState('')
-  const [eventId, setEventId] = useState(EVENTS[0]?.id ?? '')
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     if (!name.trim() || !email.trim()) return
-
-    onAdd({
-      id: `w-${Date.now()}`,
-      name: name.trim(),
-      email: email.trim(),
-      accessCode: Math.random().toString(36).slice(2, 8),
-      status: 'Active',
-      type,
-      assignedEventIds: eventId ? [eventId] : [],
-      unavailableDates: [],
-      temporary: type === 'Organizer-provided',
-      providedByOrganizer: type === 'Organizer-provided' ? organizer.trim() || undefined : undefined,
-      createdAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-    })
-
-    setName('')
-    setEmail('')
-    setOrganizer('')
+    setSubmitting(true)
+    setError('')
+    try {
+      await onAdd({ name: name.trim(), email: email.trim(), type, organizer: organizer.trim() })
+      setName('')
+      setEmail('')
+      setOrganizer('')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not create worker.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -130,23 +90,13 @@ function AddWorkerForm({ onAdd }: { onAdd: (worker: WorkerAccount) => void }) {
         </div>
         <div className="flex flex-col gap-1">
           <label className="font-label-sm text-label-sm text-on-surface-variant">Account type</label>
-          <select className={ADMIN_INPUT} value={type} onChange={(e) => setType(e.target.value as WorkerAccountType)}>
+          <select className={ADMIN_INPUT} value={type} onChange={(e) => setType(e.target.value as WorkerType)}>
             <option value="Staff">Staff</option>
             <option value="Organizer-provided">Organizer-provided (temporary)</option>
           </select>
         </div>
-        <div className="flex flex-col gap-1">
-          <label className="font-label-sm text-label-sm text-on-surface-variant">Assign to event</label>
-          <select className={ADMIN_INPUT} value={eventId} onChange={(e) => setEventId(e.target.value)}>
-            {EVENTS.map((event) => (
-              <option key={event.id} value={event.id}>
-                {event.title}
-              </option>
-            ))}
-          </select>
-        </div>
         {type === 'Organizer-provided' && (
-          <div className="flex flex-col gap-1 md:col-span-2">
+          <div className="flex flex-col gap-1">
             <label className="font-label-sm text-label-sm text-on-surface-variant">Provided by (organizer)</label>
             <input
               className={ADMIN_INPUT}
@@ -157,71 +107,146 @@ function AddWorkerForm({ onAdd }: { onAdd: (worker: WorkerAccount) => void }) {
           </div>
         )}
       </div>
-      {type === 'Organizer-provided' && (
-        <p className="font-body-sm text-body-sm text-on-surface-variant">
-          This account will be marked temporary — remember to set it Passive once the event is over.
-        </p>
-      )}
-      <button type="submit" className={`${ADMIN_BUTTON_PRIMARY} self-start`}>
-        Create Worker Account
+      <p className="font-body-sm text-body-sm text-on-surface-variant">
+        This creates the worker's record, but they can't sign in yet — invite them from{' '}
+        <span className="font-bold">Authentication → Users</span> in the Supabase dashboard with this email, then run the
+        linking SQL from <span className="font-bold">supabase/README.md</span> to connect the account.
+      </p>
+      {error && <p className="font-body-sm text-body-sm text-error">{error}</p>}
+      <button type="submit" disabled={submitting} className={`${ADMIN_BUTTON_PRIMARY} self-start`}>
+        {submitting ? 'Creating…' : 'Create Worker Record'}
       </button>
     </form>
   )
 }
 
 function AdminWorkers() {
-  const [workers, setWorkers] = useState<WorkerAccount[]>(WORKERS)
+  const [workers, setWorkers] = useState<AdminWorker[]>([])
+  const [events, setEvents] = useState<EventOption[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [actionError, setActionError] = useState('')
   const [search, setSearch] = useState('')
-  const [type, setType] = useState<WorkerAccountType | 'All'>('All')
+  const [type, setType] = useState<WorkerType | 'All'>('All')
   const [status, setStatus] = useState<WorkerStatus | 'All'>('All')
   const [assigningId, setAssigningId] = useState<string | null>(null)
-  const [calendarWorkerId, setCalendarWorkerId] = useState<string | null>(null)
 
-  function toggleStatus(worker: WorkerAccount) {
-    setWorkers((current) =>
-      current.map((w) => (w.id === worker.id ? { ...w, status: w.status === 'Active' ? 'Passive' : 'Active' } : w)),
-    )
+  async function loadWorkers() {
+    setLoading(true)
+    setLoadError('')
+
+    const [{ data: workerRows, error: workersErr }, { data: eventRows, error: eventsErr }] = await Promise.all([
+      supabase
+        .from('workers')
+        .select('id, name, email, status, type, temporary, provided_by_organizer, user_id, created_at, worker_event_assignments(event_id, events(id, title))')
+        .order('created_at', { ascending: false }),
+      supabase.from('events').select('id, title, date_label').order('start_date', { ascending: true }),
+    ])
+
+    if (workersErr) {
+      setLoadError(workersErr.message)
+      setLoading(false)
+      return
+    }
+
+    setEvents(eventsErr ? [] : ((eventRows as unknown as EventOption[]) ?? []))
+
+    type RawAssignment = { event_id: string; events: { id: string; title: string } | null }
+    type RawWorker = {
+      id: string
+      name: string
+      email: string
+      status: WorkerStatus
+      type: WorkerType
+      temporary: boolean
+      provided_by_organizer: string | null
+      user_id: string | null
+      created_at: string
+      worker_event_assignments: RawAssignment[]
+    }
+
+    const merged: AdminWorker[] = ((workerRows as unknown as RawWorker[]) ?? []).map((w) => ({
+      id: w.id,
+      name: w.name,
+      email: w.email,
+      status: w.status,
+      type: w.type,
+      temporary: w.temporary,
+      providedByOrganizer: w.provided_by_organizer,
+      linked: Boolean(w.user_id),
+      createdAt: new Date(w.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      assignedEvents: (w.worker_event_assignments ?? [])
+        .map((a) => (a.events ? { id: a.events.id, title: a.events.title } : { id: a.event_id, title: a.event_id }))
+        .filter(Boolean),
+    }))
+
+    setWorkers(merged)
+    setLoading(false)
   }
 
-  function assignEvent(worker: WorkerAccount, eventId: string) {
-    if (!eventId || worker.assignedEventIds.includes(eventId)) return
-    if (!isWorkerAvailableForEvent(worker, eventId)) return
-    setWorkers((current) =>
-      current.map((w) => (w.id === worker.id ? { ...w, assignedEventIds: [...w.assignedEventIds, eventId] } : w)),
-    )
+  useEffect(() => {
+    loadWorkers()
+  }, [])
+
+  async function addWorker(input: { name: string; email: string; type: WorkerType; organizer: string }) {
+    setActionError('')
+    const { error } = await supabase.from('workers').insert({
+      name: input.name,
+      email: input.email,
+      type: input.type,
+      temporary: input.type === 'Organizer-provided',
+      provided_by_organizer: input.type === 'Organizer-provided' ? input.organizer || null : null,
+    })
+    if (error) throw new Error(error.message)
+    await loadWorkers()
+  }
+
+  async function toggleStatus(worker: AdminWorker) {
+    setActionError('')
+    const nextStatus: WorkerStatus = worker.status === 'Active' ? 'Passive' : 'Active'
+    const { error } = await supabase.from('workers').update({ status: nextStatus }).eq('id', worker.id)
+    if (error) {
+      setActionError(error.message)
+      return
+    }
+    loadWorkers()
+  }
+
+  async function assignEvent(worker: AdminWorker, eventId: string) {
+    if (!eventId) return
+    setActionError('')
+    const { error } = await supabase.from('worker_event_assignments').insert({ worker_id: worker.id, event_id: eventId })
+    if (error) {
+      setActionError(error.message)
+      return
+    }
     setAssigningId(null)
+    loadWorkers()
   }
 
-  function unassignEvent(worker: WorkerAccount, eventId: string) {
-    setWorkers((current) =>
-      current.map((w) => (w.id === worker.id ? { ...w, assignedEventIds: w.assignedEventIds.filter((id) => id !== eventId) } : w)),
-    )
+  async function unassignEvent(worker: AdminWorker, eventId: string) {
+    setActionError('')
+    const { error } = await supabase
+      .from('worker_event_assignments')
+      .delete()
+      .eq('worker_id', worker.id)
+      .eq('event_id', eventId)
+    if (error) {
+      setActionError(error.message)
+      return
+    }
+    loadWorkers()
   }
-
-  function toggleUnavailable(worker: WorkerAccount, isoDate: string) {
-    setWorkers((current) =>
-      current.map((w) => {
-        if (w.id !== worker.id) return w
-        const isUnavailable = w.unavailableDates.includes(isoDate)
-        return {
-          ...w,
-          unavailableDates: isUnavailable ? w.unavailableDates.filter((d) => d !== isoDate) : [...w.unavailableDates, isoDate],
-        }
-      }),
-    )
-  }
-
-  const calendarWorker = calendarWorkerId ? workers.find((w) => w.id === calendarWorkerId) : undefined
 
   const stats: StatCard[] = useMemo(() => {
     const active = workers.filter((w) => w.status === 'Active').length
     const passive = workers.filter((w) => w.status === 'Passive').length
-    const temporary = workers.filter((w) => w.temporary).length
-    const assigned = workers.filter((w) => w.assignedEventIds.length > 0).length
+    const unlinked = workers.filter((w) => !w.linked).length
+    const assigned = workers.filter((w) => w.assignedEvents.length > 0).length
     return [
       { label: 'Active Workers', value: `${active}`, icon: 'badge', iconBg: 'bg-primary-container/10', iconColor: 'text-primary' },
       { label: 'Passive', value: `${passive}`, icon: 'block', iconBg: 'bg-surface-variant', iconColor: 'text-on-surface-variant' },
-      { label: 'Organizer-provided', value: `${temporary}`, icon: 'group_add', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
+      { label: 'Awaiting Account Link', value: `${unlinked}`, icon: 'link_off', iconBg: 'bg-tertiary-container/10', iconColor: 'text-tertiary' },
       { label: 'Assigned to an Event', value: `${assigned}`, icon: 'event_available', iconBg: 'bg-primary/10', iconColor: 'text-primary' },
     ]
   }, [workers])
@@ -238,8 +263,7 @@ function AdminWorkers() {
 
   return (
     <>
-      <PageHeader title="Workers" subtitle="Assign check-in staff to events and manage account access.">
-      </PageHeader>
+      <PageHeader title="Workers" subtitle="Assign check-in staff to events and manage account access." />
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
         {stats.map((stat) => (
@@ -247,12 +271,15 @@ function AdminWorkers() {
         ))}
       </section>
 
+      {loadError && <p className="font-body-sm text-body-sm text-error">Couldn't load workers: {loadError}</p>}
+      {actionError && <p className="font-body-sm text-body-sm text-error">{actionError}</p>}
+
       <Panel title="Add a worker" padded>
-        <AddWorkerForm onAdd={(worker) => setWorkers((current) => [worker, ...current])} />
+        <AddWorkerForm onAdd={addWorker} />
       </Panel>
 
       <Panel
-        title={`${visibleWorkers.length} ${visibleWorkers.length === 1 ? 'worker' : 'workers'}`}
+        title={loading ? 'Loading…' : `${visibleWorkers.length} ${visibleWorkers.length === 1 ? 'worker' : 'workers'}`}
         action={
           <div className="flex flex-wrap items-center gap-2">
             <input
@@ -261,7 +288,7 @@ function AdminWorkers() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
-            <select className={ADMIN_INPUT} value={type} onChange={(event) => setType(event.target.value as WorkerAccountType | 'All')}>
+            <select className={ADMIN_INPUT} value={type} onChange={(event) => setType(event.target.value as WorkerType | 'All')}>
               {TYPE_FILTERS.map((option) => (
                 <option key={option} value={option}>
                   {option === 'All' ? 'All types' : option}
@@ -278,7 +305,7 @@ function AdminWorkers() {
           </div>
         }
       >
-        {visibleWorkers.length === 0 ? (
+        {!loading && visibleWorkers.length === 0 ? (
           <EmptyState message="No workers match those filters." />
         ) : (
           <div className="overflow-x-auto">
@@ -304,6 +331,9 @@ function AdminWorkers() {
                           {worker.providedByOrganizer && (
                             <p className="font-body-sm text-body-sm text-on-surface-variant">via {worker.providedByOrganizer}</p>
                           )}
+                          {!worker.linked && (
+                            <p className="font-body-sm text-body-sm text-tertiary">Account not linked yet</p>
+                          )}
                         </div>
                       </div>
                     </td>
@@ -314,7 +344,28 @@ function AdminWorkers() {
                       <StatusBadge label={worker.status} tone={STATUS_TONE[worker.status]} />
                     </td>
                     <td className="px-stack-md py-3 max-w-xs">
-                      <AssignedEvents worker={worker} onRemove={(eventId) => unassignEvent(worker, eventId)} />
+                      {worker.assignedEvents.length === 0 ? (
+                        <span className="font-body-sm text-body-sm text-on-surface-variant">Unassigned</span>
+                      ) : (
+                        <div className="flex flex-wrap gap-1.5">
+                          {worker.assignedEvents.map((event) => (
+                            <span
+                              key={event.id}
+                              className="inline-flex items-center gap-1 pl-2.5 pr-1.5 py-1 rounded-full bg-surface-variant text-on-surface-variant font-label-sm text-label-sm"
+                            >
+                              {event.title}
+                              <button
+                                type="button"
+                                onClick={() => unassignEvent(worker, event.id)}
+                                aria-label="Unassign"
+                                className="w-4 h-4 rounded-full hover:bg-outline-variant flex items-center justify-center"
+                              >
+                                <span className="material-symbols-outlined text-[14px]">close</span>
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      )}
                       {assigningId === worker.id ? (
                         <select
                           autoFocus
@@ -326,14 +377,13 @@ function AdminWorkers() {
                           <option value="" disabled>
                             Choose event…
                           </option>
-                          {EVENTS.filter((event) => !worker.assignedEventIds.includes(event.id)).map((event) => {
-                            const available = isWorkerAvailableForEvent(worker, event.id)
-                            return (
-                              <option key={event.id} value={event.id} disabled={!available}>
-                                {event.title} ({event.date}){available ? '' : ' — unavailable'}
+                          {events
+                            .filter((event) => !worker.assignedEvents.some((a) => a.id === event.id))
+                            .map((event) => (
+                              <option key={event.id} value={event.id}>
+                                {event.title} ({event.date_label})
                               </option>
-                            )
-                          })}
+                            ))}
                         </select>
                       ) : (
                         <button type="button" onClick={() => setAssigningId(worker.id)} className="mt-2 font-label-sm text-label-sm text-primary hover:underline">
@@ -343,9 +393,6 @@ function AdminWorkers() {
                     </td>
                     <td className="px-stack-md py-3">
                       <div className="flex justify-end gap-2">
-                        <button type="button" onClick={() => setCalendarWorkerId(worker.id)} className={ADMIN_BUTTON_GHOST}>
-                          Calendar
-                        </button>
                         <button type="button" onClick={() => toggleStatus(worker)} className={ADMIN_BUTTON_GHOST}>
                           {worker.status === 'Active' ? 'Set Passive' : 'Reactivate'}
                         </button>
@@ -358,12 +405,6 @@ function AdminWorkers() {
           </div>
         )}
       </Panel>
-
-      {calendarWorker && (
-        <Modal title={`${calendarWorker.name}'s calendar`} onClose={() => setCalendarWorkerId(null)}>
-          <WorkerCalendar worker={calendarWorker} onToggleUnavailable={(isoDate) => toggleUnavailable(calendarWorker, isoDate)} />
-        </Modal>
-      )}
     </>
   )
 }
