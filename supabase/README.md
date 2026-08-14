@@ -16,6 +16,7 @@ Uygulama bağlantısı (`src/lib/supabase.ts`, `VITE_SUPABASE_URL` /
 | `migrations/0008_event_approval.sql` | Organizatör etkinlikleri admin onayından geçmeden yayınlanamaz |
 | `migrations/0009_admin_visibility.sql` | Admin panelinin kullanıcı e-postalarını ve rollerini görebilmesi |
 | `migrations/0010_worker_assignment_workflow.sql` | Etkinlik başına worker kontenjanı, admin ataması ve worker'ın kendi kendine katılması |
+| `migrations/0011_notifications.sql` | Genel bildirimler — etkinlik onaya gönderilince adminlere, onaylanınca organizatöre |
 | `seed.sql` | `src/data/*.ts` içindeki demo içeriğin tablo karşılığı |
 | `functions/send-support-email/` | Destek mesajını e-postaya ileten Edge Function |
 

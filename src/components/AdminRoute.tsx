@@ -37,8 +37,12 @@ function AdminRoute() {
   return (
     <AdminLayout
       onLogout={async () => {
+        // Navigate away from the /admin route first — otherwise this
+        // component's own guard sees the session drop to null while still
+        // mounted and redirects to /login carrying `state.from: '/admin'`,
+        // which then hijacks the *next* person's login on this browser.
+        navigate('/', { replace: true })
         await supabase.auth.signOut()
-        navigate('/')
       }}
     />
   )
